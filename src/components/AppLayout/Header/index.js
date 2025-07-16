@@ -83,7 +83,7 @@ const headerItems = [
 
 export function Header() {
   return (
-    <div className="bg-[#267ff8] text-white flex shadow-lg sticky top-0 left-0 right-0">
+    <div className="bg-[#267ff8] text-white flex shadow-lg z-10">
       <div className="inline-flex items-center gap-1.5 p-[14px] bg-[#1a6fe3] w-[228px]">
         <Image
           src={Logo}

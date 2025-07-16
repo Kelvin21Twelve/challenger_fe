@@ -10,7 +10,7 @@ import UserAndVersionInfo from "./UserAndVersionInfo";
 import menuItems from "./items.js";
 
 export function Sidebar() {
-  const pageId = "settings";
+  const pageId = "reports";
 
   const pageWiseMenuItems =
     menuItems.find((item) => item.pageId === pageId)?.items || [];

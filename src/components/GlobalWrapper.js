@@ -20,6 +20,14 @@ export default function GlobalWrapper({ children }) {
           token: {
             colorPrimary: "#267ff8",
           },
+          components: {
+            Table: {
+              fontWeightStrong: 700,
+            },
+            Button: {
+              fontSize: 14,
+            },
+          },
         }}
       >
         <StyledComponentsRegistry>

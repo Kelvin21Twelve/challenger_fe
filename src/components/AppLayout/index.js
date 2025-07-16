@@ -7,7 +7,12 @@ export default function AppLayout({ children }) {
       <Header />
       <div className="flex grow">
         <Sidebar />
-        <div className="grow p-6">{children}</div>
+        <div
+          className="grow py-6 px-12"
+          style={{ width: "calc(100% - 228px)" }}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
