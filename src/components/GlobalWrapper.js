@@ -15,7 +15,13 @@ export default function GlobalWrapper({ children }) {
 
   return (
     <AntdRegistry>
-      <ConfigProvider>
+      <ConfigProvider
+        theme={{
+          token: {
+            colorPrimary: "#267ff8",
+          },
+        }}
+      >
         <StyledComponentsRegistry>
           <QueryClientProvider client={queryClient}>
             {children}

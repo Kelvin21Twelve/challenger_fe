@@ -1,10 +1,13 @@
+import { Header } from "./Header";
+import { Sidebar } from "./Sidebar";
+
 export default function AppLayout({ children }) {
   return (
-    <div>
-      <div>Header</div>
-      <div className="flex">
-        <div>Sidebar</div>
-        <div className="grow">{children}</div>
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      <div className="flex grow">
+        <Sidebar />
+        <div className="grow p-6">{children}</div>
       </div>
     </div>
   );
