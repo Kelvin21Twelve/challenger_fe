@@ -1,15 +1,14 @@
 export default function Icon() {
   return (
     <svg
-      xmlns="http://www.w3.org/2000/svg"
       width="45"
       height="18"
       viewBox="0 0 24 24"
       fill="none"
       stroke="#f4eeee"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
       <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
       <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
