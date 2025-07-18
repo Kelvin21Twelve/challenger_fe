@@ -9,7 +9,7 @@ export default function AppLayout({ children }) {
         <Sidebar />
         <div
           className="grow py-6 px-12"
-          style={{ width: "calc(100% - 228px)" }}
+          style={{ width: "calc(100% - 229px)" }}
         >
           {children}
         </div>

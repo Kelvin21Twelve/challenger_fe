@@ -16,7 +16,7 @@ export function Sidebar() {
     menuItems.find((item) => item.pageId === pageId)?.items || [];
 
   return (
-    <div className="w-[228px] border-r border-[#dfe0e1] bg-[#f8f9fa] text-[#414141]">
+    <div className="w-[229px] border-r border-[#dfe0e1] bg-[#f8f9fa] text-[#414141]">
       <div className="pt-2">
         {pageWiseMenuItems.map((item) => (
           <MenuItem key={item.label} {...item} />
