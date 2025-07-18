@@ -25,14 +25,17 @@ const menuItems = [
     pageId: "dashboard",
     items: [
       {
+        href: "/dashboard",
         label: "Dashboard",
         icon: <HomeIcon />,
       },
       {
+        href: "/dashboard/complete-jobs",
         label: "Complete Jobs",
         icon: <FileIcon />,
       },
       {
+        href: "/dashboard/cab-history",
         label: "Cab History",
         icon: <FileIcon />,
       },
@@ -42,10 +45,12 @@ const menuItems = [
     pageId: "jobs",
     items: [
       {
+        href: "/jobs",
         label: "Manage Jobs",
         icon: <HomeIcon />,
       },
       {
+        href: "/jobs/complete-jobs",
         label: "Complete Jobs",
         icon: <FileIcon />,
       },
@@ -55,6 +60,7 @@ const menuItems = [
     pageId: "memo",
     items: [
       {
+        href: "/memo",
         label: "Manage Memo",
         icon: <UserIcon />,
       },
@@ -64,6 +70,7 @@ const menuItems = [
     pageId: "cars",
     items: [
       {
+        href: "/cars",
         label: "Manage Cars",
         icon: <CarsIcon />,
       },
@@ -72,21 +79,24 @@ const menuItems = [
   {
     pageId: "inventory",
     items: [
-      { label: "Used Spare Parts" },
-      { label: "New Spare Parts" },
+      { label: "Used Spare Parts", href: "/inventory/used-spare-parts" },
+      { label: "New Spare Parts", href: "/inventory/new-spare-parts" },
       { label: "Spare Parts", isLabel: true },
-      { label: "Spare Parts Return" },
+      { label: "Spare Parts Return", href: "/inventory/spare-parts-return" },
       { label: "Spare Parts Purchase", isLabel: true },
-      { label: "Spare Parts Purchase" },
+      {
+        label: "Spare Parts Purchase",
+        href: "/inventory/spare-parts-purchase",
+      },
       { label: "Purchase Return", isLabel: true },
-      { label: "Purchase Return" },
+      { label: "Purchase Return", href: "/inventory/purchase-return" },
     ].map((item) => ({
       ...item,
       icon: !item.isLabel ? <RightArrowIcon /> : null,
     })),
   },
   {
-    pageId: "accounts",
+    pageId: "accounting",
     items: [
       {
         label: "Accounts",
@@ -94,17 +104,20 @@ const menuItems = [
         hasBorder: true,
         hasPadding: true,
       },
-      { label: "Tree of Accounts" },
+      { label: "Tree of Accounts", href: "/accounting/tree-of-accounts" },
       { label: "Account Statement", isLabel: true },
-      { label: "Print Account Statement" },
+      {
+        label: "Print Account Statement",
+        href: "/accounting/print-account-statement",
+      },
       { label: "General Ledger", isLabel: true },
-      { label: "General Ledger" },
+      { label: "General Ledger", href: "/accounting/general-ledger" },
       { label: "Supplier Payment", isLabel: true },
-      { label: "Supplier Payment" },
+      { label: "Supplier Payment", href: "/accounting/supplier-payment" },
       { label: "Post Invoices", isLabel: true },
-      { label: "Post Invoices" },
+      { label: "Post Invoices", href: "/accounting/post-invoices" },
       { label: "Expense", isLabel: true },
-      { label: "User Expense" },
+      { label: "User Expense", href: "/accounting/user-expense" },
     ].map((item) => ({
       ...item,
       icon: !item.isLabel ? <RightArrowIcon /> : null,
@@ -119,14 +132,14 @@ const menuItems = [
         hasBorder: true,
         hasPadding: true,
       },
-      { label: "Add Employee" },
+      { label: "Add Employee", href: "/hrms/add-employee" },
       {
         label: "Manage Payroll",
         isLabel: true,
         hasBorder: true,
         hasPadding: true,
       },
-      { label: "Generate Payroll" },
+      { label: "Generate Payroll", href: "/hrms/generate-payroll" },
 
       {
         label: "Manage HRMS",
@@ -134,8 +147,8 @@ const menuItems = [
         hasBorder: true,
         hasPadding: true,
       },
-      { label: "Announcement" },
-      { label: "Holidays" },
+      { label: "Announcement", href: "/hrms/announcement" },
+      { label: "Holidays", href: "/hrms/holidays" },
     ].map((item) => ({
       ...item,
       icon: !item.isLabel ? <RightArrowIcon /> : null,
@@ -145,6 +158,7 @@ const menuItems = [
     pageId: "customers",
     items: [
       {
+        href: "/customers",
         label: "Manage Customers",
         icon: <UserIcon />,
       },
@@ -154,6 +168,7 @@ const menuItems = [
     pageId: "reports",
     items: [
       {
+        href: "/reports",
         label: "Reports",
         icon: <PrintIcon />,
       },
@@ -168,44 +183,56 @@ const menuItems = [
         hasBorder: true,
         hasPadding: true,
       },
-      { label: "Manage Make" },
-      { label: "Manage Model" },
-      { label: "Manage Engine Type" },
+      { label: "Manage Make", href: "/settings/make" },
+      { label: "Manage Model", href: "/settings/model" },
+      { label: "Manage Engine Type", href: "/settings/engine-type" },
       {
         label: "Manage Color",
+        href: "/settings/color",
       },
       {
         label: "Manage Nationality",
+        href: "/settings/nationality",
       },
       {
         label: "Manage Visa Type",
+        href: "/settings/visa-type",
       },
       {
         label: "Manage Vacation Type",
+        href: "/settings/vacation-type",
       },
       {
         label: "Manage Labours",
+        href: "/settings/labour",
       },
       {
         label: "Manage Service Type",
+        href: "/settings/service-type",
       },
       {
         label: "Manage Supplier",
+        href: "/settings/supplier",
       },
       {
         label: "Manage Agencies",
+        href: "/settings/agencies",
       },
       {
         label: "Manage Job Title",
+        href: "/settings/job-title",
       },
       {
         label: "Manage Brand",
+        href: "/settings/brand",
       },
       {
         label: "Manage Invoice Type",
+        href: "/settings/invoice-type",
       },
       {
         label: "Manage Expense Type",
+        href: "/settings/expense-type",
       },
       {
         label: "Administration",
@@ -216,15 +243,21 @@ const menuItems = [
       },
       {
         label: "System User",
+        href: "/settings/system-user",
       },
       {
         label: "Department",
+        href: "/settings/department",
       },
       {
         label: "Clear Inventory",
+        href: "#",
+        action: "clear-inventory",
       },
       {
         label: "Reset system to default",
+        href: "#",
+        action: "reset-system-to-default",
       },
     ].map((item) => ({
       ...item,

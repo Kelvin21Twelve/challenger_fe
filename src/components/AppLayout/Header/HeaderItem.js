@@ -1,6 +1,7 @@
 import clsx from "clsx";
+import Link from "next/link";
 
-export default function HeaderItem({ text, icon, isActive }) {
+function ItemWrapper({ label, icon, isActive }) {
   return (
     <div
       className={clsx(
@@ -14,8 +15,20 @@ export default function HeaderItem({ text, icon, isActive }) {
             {icon}
           </div>
         </div>
-        <div className="leading-none pt-0.5">{text}</div>
+        <div className="leading-none pt-0.5">{label}</div>
       </div>
     </div>
+  );
+}
+
+export default function HeaderItem({ path, subPath = "", ...rest }) {
+  return path !== "#" ? (
+    <Link href={path + subPath} className="h-full">
+      <ItemWrapper {...rest} />
+    </Link>
+  ) : (
+    <button type="button" onClick={() => {}}>
+      <ItemWrapper {...rest} />
+    </button>
   );
 }

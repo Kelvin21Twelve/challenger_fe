@@ -1,36 +1,9 @@
 import { clsx } from "clsx";
+import Link from "next/link";
 
-export default function MenuItem({
-  icon,
-  label,
-  isLabel,
-  onClick,
-  isActive,
-  href = "#",
-  hasPadding = false,
-  hasBorder = false,
-  withSpaceAbove = false,
-}) {
-  if (isLabel) {
-    return (
-      <div
-        className={clsx(
-          hasPadding ? "pb-2" : "",
-          withSpaceAbove ? "mt-3" : "",
-          "font-medium text-[17px] text-[#333] px-6",
-          hasBorder ? "border-[#dfe0e1] border-b" : "",
-          "flex items-center gap-1 group cursor-pointer",
-        )}
-      >
-        {label}
-      </div>
-    );
-  }
-
+function ItemWrapper({ icon, label, isActive }) {
   return (
-    <a
-      href={href}
-      onClick={onClick}
+    <div
       className={clsx(
         isActive ? "bg-[#f4f4f4]" : "",
         "flex items-start gap-1 group cursor-pointer py-3.5 px-6 text-sm",
@@ -52,6 +25,47 @@ export default function MenuItem({
       >
         {label}
       </div>
-    </a>
+    </div>
+  );
+}
+
+export default function MenuItem(props) {
+  const {
+    label,
+    isLabel,
+    onClick,
+    href = "#",
+    hasBorder = false,
+    hasPadding = false,
+    withSpaceAbove = false,
+  } = props;
+
+  if (isLabel) {
+    return (
+      <div
+        className={clsx(
+          hasPadding ? "pb-2" : "",
+          withSpaceAbove ? "mt-3" : "",
+          "font-medium text-[17px] text-[#333] px-6",
+          hasBorder ? "border-[#dfe0e1] border-b" : "",
+          "flex items-center gap-1 group",
+        )}
+      >
+        {label}
+      </div>
+    );
+  }
+
+  if (href === "#")
+    return (
+      <button type="button" onClick={onClick} className="w-full">
+        <ItemWrapper {...props} />
+      </button>
+    );
+
+  return (
+    <Link href={href}>
+      <ItemWrapper {...props} />
+    </Link>
   );
 }

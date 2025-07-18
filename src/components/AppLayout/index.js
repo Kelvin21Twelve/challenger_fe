@@ -3,7 +3,7 @@ import { Sidebar } from "./Sidebar";
 
 export default function AppLayout({ children }) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col border-[#dfdfdf]">
       <Header />
       <div className="flex grow">
         <Sidebar />

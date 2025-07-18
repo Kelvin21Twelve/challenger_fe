@@ -1,5 +1,8 @@
-import Image from "next/image";
+"use client";
+
 import { Badge } from "antd";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 import {
   CarsIcon,
@@ -24,64 +27,95 @@ import HeaderItem from "./HeaderItem";
 
 const headerItems = [
   {
+    id: 1,
+    path: "/dashboard",
     label: "Dashboard",
     icon: <DashboardIcon />,
   },
   {
+    id: 2,
+    path: "/jobs",
     label: "Jobs",
     icon: <JobsIcon />,
   },
   {
-    label: "Empty Jobs",
-    icon: <JobsIcon />,
-  },
-  {
+    id: 4,
+    path: "#",
     label: "Spare Parts",
     icon: <SparePartsIcon />,
+    action: "header_spare_parts",
   },
   {
+    id: 5,
+    path: "/memo",
     label: "Memo",
     icon: <CustomersIcon />,
   },
   {
+    id: 6,
+    path: "/cars",
     label: "Cars",
     icon: <CarsIcon />,
   },
   {
+    id: 7,
+    path: "/inventory",
     label: "Inventory",
     icon: <InventoryIcon />,
+    subPath: "/used-spare-parts",
   },
   {
+    id: 8,
+    path: "/accounting",
+    subPath: "/tree-of-accounts",
     label: "Accounting",
     icon: <AccountingIcon />,
   },
   {
+    id: 9,
+    path: "/hrms",
+    subPath: "/add-employee",
     label: "HRMS",
     icon: <HrmsIcon />,
   },
   {
+    id: 10,
+    path: "/customers",
     label: "Customers",
     icon: <CustomersIcon />,
   },
   {
+    id: 11,
+    path: "/reports",
     label: "Reports",
     icon: <ReportsIcon />,
   },
   {
+    id: 12,
+    path: "/settings",
+    subPath: "/make",
     label: "Settings",
     icon: <SettingsIcon />,
   },
   {
+    id: 13,
+    path: "#",
     label: "Search",
     icon: <SearchIcon />,
+    action: "header_search",
   },
   {
+    id: 14,
+    path: "#",
     label: "Sync DB",
     icon: <SyncDbIcon />,
+    action: "header_sync_db",
   },
 ];
 
 export function Header() {
+  const pathName = usePathname();
+
   return (
     <div className="bg-[#267ff8] text-white flex shadow-lg z-10">
       <div className="inline-flex items-center gap-1.5 p-[14px] bg-[#1a6fe3] w-[228px]">
@@ -97,12 +131,11 @@ export function Header() {
 
       <div className="grow">
         <div className="flex h-full items-center">
-          {headerItems.map((item, index) => (
+          {headerItems.map((item) => (
             <HeaderItem
-              key={index}
-              icon={item.icon}
-              text={item.label}
-              isActive={index === 0}
+              {...item}
+              key={item.id}
+              isActive={item.path !== "#" && pathName.includes(item.path)}
             />
           ))}
 
