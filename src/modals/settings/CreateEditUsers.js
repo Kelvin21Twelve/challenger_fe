@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import TextArea from "antd/es/input/TextArea";
-import { Button, Modal, Form, Select, Input, Checkbox, Radio } from "antd";
+import { Button, Modal, Form, Select, Input, Radio } from "antd";
 
 import { useCreateEditMakeMutation } from "@/queries";
 
