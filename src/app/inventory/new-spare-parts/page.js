@@ -19,10 +19,9 @@ export default function Page() {
           </div>
 
           <Button type="primary">Create</Button>
+          <Button type="primary">Download Sample File</Button>
         </div>
       </div>
-
-      <div className="flex justify-end"></div>
 
       <Table
         bordered
