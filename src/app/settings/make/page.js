@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import CreateEditMakeModal from "@/modals/CreateEditMake";
+import CreateEditMakeModal from "@/modals/settings/CreateEditMake";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
