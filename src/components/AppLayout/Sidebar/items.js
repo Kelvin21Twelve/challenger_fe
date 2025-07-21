@@ -115,7 +115,7 @@ const menuItems = [
       { label: "Supplier Payment", isLabel: true },
       { label: "Supplier Payment", href: "/accounting/supplier-payment" },
       { label: "Post Invoices", isLabel: true },
-      { label: "Post Invoices", href: "/accounting/post-invoices" },
+      { label: "Posting Invoices", href: "/accounting/posting-invoices" },
       { label: "Expense", isLabel: true },
       { label: "User Expense", href: "/accounting/user-expense" },
     ].map((item) => ({
@@ -243,7 +243,7 @@ const menuItems = [
       },
       {
         label: "System User",
-        href: "/settings/system-user",
+        href: "/settings/system-users",
       },
       {
         label: "Department",
