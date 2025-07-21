@@ -37,3 +37,26 @@ body {
 .ant-table-column-title {
   font-size: 14px;
 }
+
+.ant-modal-content {
+  padding: 0 !important;
+}
+
+.ant-modal-header,
+.ant-modal-footer {
+  padding: 20px 24px !important;
+}
+
+.ant-modal-header {
+  border-bottom: 1px solid #dee2e6 !important;
+  margin-bottom: 0px !important;
+}
+
+.ant-modal-footer {
+  margin-top: 0px !important;
+  border-top: 1px solid #dee2e6 !important;
+}
+
+.ant-modal-body {
+  padding: 16px !important;
+}

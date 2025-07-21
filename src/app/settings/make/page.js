@@ -1,12 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
+
+import CreateEditMakeModal from "@/modals/CreateEditMake";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const [isPopupVisible, setIsPopupVisible] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -18,11 +23,11 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary">Create New</Button>
+          <Button type="primary" onClick={() => setIsPopupVisible(true)}>
+            Create New
+          </Button>
         </div>
       </div>
-
-      <div className="flex justify-end"></div>
 
       <Table
         bordered
@@ -69,6 +74,11 @@ export default function Page() {
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
+      />
+
+      <CreateEditMakeModal
+        open={isPopupVisible}
+        onClose={() => setIsPopupVisible(false)}
       />
     </div>
   );

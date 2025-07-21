@@ -27,6 +27,9 @@ export default function GlobalWrapper({ children }) {
             Button: {
               fontSize: 14,
             },
+            Modal: {
+              fontSizeHeading5: 20,
+            },
           },
         }}
       >
