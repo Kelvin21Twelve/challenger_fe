@@ -1,8 +1,11 @@
 "use client";
 
+import { useContext } from "react";
 import { usePathname } from "next/navigation";
 
 import { LogoutIcon, ChangePasswordIcon } from "@/assets/icons";
+
+import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 
 import MenuItem from "./MenuItem";
 import JobActions from "./JobActions";
@@ -14,6 +17,7 @@ import menuItems from "./items";
 
 export function Sidebar() {
   const pageId = usePathname();
+  const [_, dispatch] = useContext(ModelContext);
 
   const pageWiseMenu = menuItems.find((item) => pageId.includes(item.pageId));
   const { items = [] } = pageWiseMenu || {};
@@ -36,7 +40,15 @@ export function Sidebar() {
         <div className="-my-2">
           <MenuItemSeparator />
         </div>
-        <MenuItem label="Change Password" icon={<ChangePasswordIcon />} />
+
+        <MenuItem
+          href="#"
+          label="Change Password"
+          icon={<ChangePasswordIcon />}
+          onClick={() =>
+            dispatch({ type: ACTIONS.toggleIsChangePasswordModalOpen })
+          }
+        />
         <MenuItem label="Logout" icon={<LogoutIcon />} />
         <LanguageSwitcher />
       </div>
