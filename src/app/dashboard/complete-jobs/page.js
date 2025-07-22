@@ -4,6 +4,8 @@ import { Button, Typography, Table, Input } from "antd";
 
 import { ViewIcon } from "@/assets/icons/actions";
 
+import CompletedJobCardDetailsModal from "@/modals/jobs/CompletedJobCardDetails";
+
 const { Title } = Typography;
 
 export default function Page() {
@@ -19,8 +21,6 @@ export default function Page() {
           </div>
         </div>
       </div>
-
-      <div className="flex justify-end"></div>
 
       <Table
         bordered
@@ -118,6 +118,8 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
+      <CompletedJobCardDetailsModal open={false} onClose={() => {}} />
     </div>
   );
 }
