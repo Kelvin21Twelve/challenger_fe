@@ -1,12 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
+
+import CreateEditMemoModal from "@/modals/memo/CreateEditMemo";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const [isCreateMemoModalOpen, setIsCreateMemoModalOpen] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -18,7 +23,9 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary">Create Customer</Button>
+          <Button onClick={() => setIsCreateMemoModalOpen(true)} type="primary">
+            Create Memo
+          </Button>
         </div>
       </div>
 
@@ -83,6 +90,11 @@ export default function Page() {
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
+      />
+
+      <CreateEditMemoModal
+        open={isCreateMemoModalOpen}
+        onClose={() => setIsCreateMemoModalOpen(false)}
       />
     </div>
   );
