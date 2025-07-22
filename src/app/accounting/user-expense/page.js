@@ -1,12 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
+import CreateEditExpenseModal from "@/modals/accounts/CreateEditExpense";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -18,7 +23,9 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary">Create</Button>
+          <Button type="primary" onClick={() => setIsOpen(true)}>
+            Create
+          </Button>
         </div>
       </div>
 
@@ -96,6 +103,8 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
+      <CreateEditExpenseModal onClose={() => setIsOpen(false)} open={isOpen} />
     </div>
   );
 }
