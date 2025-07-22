@@ -1,12 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
+import CreateNewSparePartsModal from "@/modals/inventory/CreateNewSpareParts";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const [isCreateNewSparePartsModalOpen, setIsCreateNewSparePartsModalOpen] =
+    useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -18,7 +24,12 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary">Create</Button>
+          <Button
+            type="primary"
+            onClick={() => setIsCreateNewSparePartsModalOpen(true)}
+          >
+            Create
+          </Button>
           <Button type="primary">Download Sample File</Button>
         </div>
       </div>
@@ -28,7 +39,6 @@ export default function Page() {
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
-            // Edit	Delete
             title: "Item Name",
             dataIndex: "plate_no",
             sorter: (a, b) => a.age - b.age,
@@ -98,6 +108,11 @@ export default function Page() {
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
+      />
+
+      <CreateNewSparePartsModal
+        open={isCreateNewSparePartsModalOpen}
+        onClose={() => setIsCreateNewSparePartsModalOpen(false)}
       />
     </div>
   );
