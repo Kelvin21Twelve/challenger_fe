@@ -62,3 +62,12 @@ body {
 .ant-modal-body {
   padding: 16px !important;
 }
+
+hr {
+  color: rgba(0, 0, 0, 0.1);
+  margin: 16px 0px;
+}
+
+.ant-form-item-label {
+  font-weight: 500;
+}

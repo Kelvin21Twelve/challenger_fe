@@ -3,6 +3,11 @@
 import { clsx } from "clsx";
 import { Typography } from "antd";
 
+import SearchCabModal from "@/modals/jobs/SearchCab";
+import TransferCabModal from "@/modals/jobs/TransferCab";
+import CreateJobCardModal from "@/modals/jobs/CreateJobCard";
+import JobCardDetailsModal from "@/modals/jobs/JobCardDetails";
+
 const { Title } = Typography;
 
 function Card({ label, value, color }) {
@@ -59,7 +64,7 @@ const items = [
   },
 ];
 
-export default function Home() {
+export default function Page() {
   return (
     <div>
       <Title level={2}>Manage Jobs</Title>
@@ -68,6 +73,11 @@ export default function Home() {
           <Card key={item.label} {...item} />
         ))}
       </div>
+
+      <SearchCabModal open={false} onClose={() => {}} />
+      <TransferCabModal open={false} onClose={() => {}} />
+      <CreateJobCardModal open={false} onClose={() => {}} />
+      <JobCardDetailsModal open={true} onClose={() => {}} />
     </div>
   );
 }

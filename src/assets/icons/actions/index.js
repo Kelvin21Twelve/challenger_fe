@@ -1,3 +1,4 @@
+import RoundTickIcon from "./round-tick";
 import RefreshIcon from "./refresh";
 import PencilIcon from "./pencil";
 import PrintIcon from "./print";
@@ -8,6 +9,7 @@ import ViewIcon from "./view";
 import PlusIcon from "./plus";
 
 export {
+  RoundTickIcon,
   RefreshIcon,
   PencilIcon,
   PrintIcon,
