@@ -7,6 +7,8 @@ import {
   RightArrowIcon,
 } from "@/assets/icons/sidebar";
 
+import { ACTIONS } from "@/contexts/ModelContexts";
+
 export const pageIds = [
   "dashboard",
   "jobs",
@@ -250,14 +252,14 @@ const menuItems = [
         href: "/settings/department",
       },
       {
-        label: "Clear Inventory",
         href: "#",
-        action: "clear-inventory",
+        label: "Clear Inventory",
+        action: ACTIONS.clearInventoryAction,
       },
       {
-        label: "Reset system to default",
         href: "#",
-        action: "reset-system-to-default",
+        label: "Reset system to default",
+        action: ACTIONS.resetSystemToDefaultAction,
       },
     ].map((item) => ({
       ...item,
