@@ -105,14 +105,7 @@ const headerItems = [
     path: "#",
     label: "Search",
     icon: <SearchIcon />,
-    action: "header_search",
-  },
-  {
-    id: 14,
-    path: "#",
-    label: "Sync DB",
-    icon: <SyncDbIcon />,
-    action: "header_sync_db",
+    action: ACTIONS.toggleIsSearchModalOpen,
   },
 ];
 

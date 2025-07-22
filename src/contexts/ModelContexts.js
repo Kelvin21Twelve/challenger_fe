@@ -7,6 +7,7 @@ export const ACTIONS = {
   toggleIsChangePasswordModalOpen: "TICPMO",
   toggleSparePartsSalesFormModal: "TSPSFM",
   resetSystemToDefaultAction: "RSTDA",
+  toggleIsSearchModalOpen: "TISMO",
   clearInventoryAction: "CIA",
 };
 
@@ -56,6 +57,13 @@ function reducer(state, { type }) {
     };
   }
 
+  if (type === ACTIONS.toggleIsSearchModalOpen) {
+    return {
+      ...state,
+      isSearchModalOpen: !state.isSearchModalOpen,
+    };
+  }
+
   if (type === ACTIONS.resetSystemToDefaultAction)
     handleResetSystemToDefaultAction();
 
@@ -68,6 +76,7 @@ export default function ModelProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, {
     isSparePartsSalesFormModalOpen: false,
     isChangePasswordModalOpen: false,
+    isSearchModalOpen: true,
   });
 
   return (
