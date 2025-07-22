@@ -141,7 +141,10 @@ const menuItems = [
         hasBorder: true,
         hasPadding: true,
       },
-      { label: "Generate Payroll", href: "/hrms/generate-payroll" },
+      {
+        href: "/hrms/generate-payroll",
+        label: "Generate Payroll",
+      },
 
       {
         label: "Manage HRMS",

@@ -74,6 +74,7 @@ function reducer(state, { type }) {
 export default function ModelProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, {
     isSparePartsSalesFormModalOpen: false,
+    isGeneratePayrollModalOpen: false,
     isChangePasswordModalOpen: false,
     isSearchModalOpen: false,
   });

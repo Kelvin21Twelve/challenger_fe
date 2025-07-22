@@ -1,13 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+
 import { SearchIcon } from "@/assets/icons";
+
+import CreateHolidaysModal from "@/modals/hrms/CreateHolidays";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -19,7 +25,9 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary">Create</Button>
+          <Button type="primary" onClick={() => setIsOpen(true)}>
+            Create
+          </Button>
         </div>
       </div>
 
@@ -111,6 +119,8 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
+      <CreateHolidaysModal open={isOpen} onClose={() => setIsOpen(false)} />
     </div>
   );
 }
