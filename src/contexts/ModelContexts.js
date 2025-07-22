@@ -45,7 +45,6 @@ function reducer(state, { type }) {
   if (type === ACTIONS.toggleSparePartsSalesFormModal) {
     return {
       ...state,
-      isChangePasswordModalOpen: !state.isChangePasswordModalOpen,
       isSparePartsSalesFormModalOpen: !state.isSparePartsSalesFormModalOpen,
     };
   }
