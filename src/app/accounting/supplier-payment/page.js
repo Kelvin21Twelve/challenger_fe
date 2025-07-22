@@ -1,12 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+import SparePartsPaymentsModal from "@/modals/accounts/SparePartsPayment";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const [isOpenForm, setIsOpenForm] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -64,7 +67,7 @@ export default function Page() {
             title: "Action",
             dataIndex: "edit",
             render: () => (
-              <Button type="primary">
+              <Button type="primary" onClick={() => setIsOpenForm(true)}>
                 <div>Pay</div>
               </Button>
             ),
@@ -87,6 +90,11 @@ export default function Page() {
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
+      />
+
+      <SparePartsPaymentsModal
+        open={isOpenForm}
+        onClose={() => setIsOpenForm(false)}
       />
     </div>
   );
