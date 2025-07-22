@@ -28,7 +28,7 @@ export default function GlobalWrapper({ children }) {
               fontWeightStrong: 700,
             },
             Button: {
-              fontSize: 14,
+              fontSize: 16,
             },
             Modal: {
               fontSizeHeading5: 20,

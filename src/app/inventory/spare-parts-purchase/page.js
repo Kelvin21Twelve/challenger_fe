@@ -9,9 +9,14 @@ import {
   DatePicker,
   Typography,
 } from "antd";
+import { useState } from "react";
 
 import { faSave } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import { ViewIcon } from "@/assets/icons/actions";
+
+import AddSparePartsItemModal from "@/modals/inventory/AddSparePartsItem";
 
 const { Item } = Form;
 const { Title } = Typography;
@@ -93,9 +98,11 @@ function PartsForm() {
 }
 
 export default function Page() {
+  const [addItemOpen, setAddItemOpen] = useState(false);
+
   return (
     <div>
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center pb-4">
         <Title level={2}>Spare Parts Purchase Form</Title>
 
         <div className="flex items-center gap-0.5">
@@ -109,56 +116,77 @@ export default function Page() {
         <div>
           <PartsForm />
         </div>
-        <Table
-          bordered
-          className="mt-3 border-[#dfe0e1]"
-          columns={[
-            {
-              title: "ID",
-              dataIndex: "plate_no",
-            },
-            {
-              title: "Inv No",
-              dataIndex: "customer",
-            },
-            {
-              title: "Supplier",
-              dataIndex: "car_view",
-            },
-            {
-              title: "Purchased Quantity",
-              dataIndex: "car_type",
-            },
-            {
-              title: "Total Amount",
-              dataIndex: "model",
-            },
-            {
-              title: "Details",
-              dataIndex: "car_make",
-            },
-          ]}
-          dataSource={Array.from({ length: 100 }).map((item, index) => ({
-            id: index,
-            model: "2015",
-            customer: "210",
-            car_make: "2015",
-            plate_no: "1020",
-            car_color: "Blue",
-            engine_type: "V8",
-            car_view: "demo car",
-            car_type: "demo model",
-          }))}
-          pagination={{
-            pageSize: 10,
-            pageSizeOptions: [10, 25, 50, 100],
-            showTotal: (total, range) =>
-              `Showing ${range[0]}-${range[1]} of ${total} data`,
-          }}
-        />
+        <div>
+          <div className="flex justify-end">
+            <div className="flex items-center gap-2">
+              <div className="text-sm font-semibold">Search: </div>
+              <Input />
+            </div>
+          </div>
+          <Table
+            bordered
+            className="mt-3 border-[#dfe0e1]"
+            columns={[
+              {
+                title: "ID",
+                dataIndex: "plate_no",
+              },
+              {
+                title: "Inv No",
+                dataIndex: "customer",
+              },
+              {
+                title: "Supplier",
+                dataIndex: "car_view",
+              },
+              {
+                title: "Purchased Quantity",
+                dataIndex: "car_type",
+              },
+              {
+                title: "Total Amount",
+                dataIndex: "model",
+              },
+              {
+                title: "Details",
+                dataIndex: "car_make",
+                render: () => (
+                  <Button type="primary" size="small">
+                    <ViewIcon />
+                    <span>View</span>
+                  </Button>
+                ),
+              },
+            ]}
+            dataSource={Array.from({ length: 5 }).map((_, index) => ({
+              id: index,
+              model: "2015",
+              customer: "210",
+              car_make: "2015",
+              plate_no: "1020",
+              car_color: "Blue",
+              engine_type: "V8",
+              car_view: "demo car",
+              car_type: "demo model",
+            }))}
+            pagination={{
+              pageSize: 10,
+              hideOnSinglePage: true,
+              pageSizeOptions: [10, 25, 50, 100],
+              showTotal: (total, range) =>
+                `Showing ${range[0]}-${range[1]} of ${total} data`,
+            }}
+          />
+        </div>
       </div>
 
-      <div className="border-b mb-10 border-[#0000001a]" />
+      <hr />
+
+      <div className="flex justify-end items-center gap-2">
+        <Button type="primary" onClick={() => setAddItemOpen(true)}>
+          Add Item
+        </Button>
+      </div>
 
       <Table
         bordered
@@ -216,65 +244,9 @@ export default function Page() {
         }}
       />
 
-      <div className="border-b mb-10 border-[#0000001a]" />
-
-      <Table
-        bordered
-        className="mt-3 border-[#dfe0e1]"
-        columns={[
-          {
-            title: "Invoice No",
-            dataIndex: "plate_no",
-            sorter: (a, b) => a.age - b.age,
-          },
-          {
-            title: "Item Code",
-            dataIndex: "customer",
-            sorter: (a, b) => a.age - b.age,
-          },
-          {
-            title: "Item",
-            dataIndex: "car_view",
-            sorter: (a, b) => a.age - b.age,
-          },
-          {
-            title: "Quantity",
-            dataIndex: "car_type",
-            sorter: (a, b) => a.age - b.age,
-          },
-          {
-            title: "Price",
-            dataIndex: "model",
-            sorter: (a, b) => a.age - b.age,
-          },
-          {
-            title: "Discount",
-            dataIndex: "car_make",
-            sorter: (a, b) => a.age - b.age,
-          },
-          {
-            title: "Total",
-            dataIndex: "car_make",
-            sorter: (a, b) => a.age - b.age,
-          },
-        ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
-        pagination={{
-          pageSize: 10,
-          pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
-        }}
+      <AddSparePartsItemModal
+        open={addItemOpen}
+        onClose={() => setAddItemOpen(false)}
       />
     </div>
   );

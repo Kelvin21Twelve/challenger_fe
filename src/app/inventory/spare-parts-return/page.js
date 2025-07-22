@@ -1,14 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
 
 import { faSave } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+import SparePartsReturnForm from "@/modals/inventory/SparePartsReturnForm";
+import SparePartsSalesSearchFormModal from "@/modals/inventory/SparePartsSalesSearchForm";
+
 const { Item } = Form;
 const { Title } = Typography;
 
 export default function Page() {
+  const [isSparePartsSalesSearchFormOpen, setIsSparePartsSalesSearchFormOpen] =
+    useState(false);
+
+  const [isSparePartsReturnFormOpen, setIsSparePartsReturnFormOpen] =
+    useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -22,11 +32,19 @@ export default function Page() {
             <FontAwesomeIcon icon={faSave} className="!h-5" />
           </Button>
 
-          <Button type="primary" className="!bg-[#6c757d] !rounded-none">
+          <Button
+            type="primary"
+            className="!bg-[#6c757d] !rounded-none"
+            onClick={() => setIsSparePartsSalesSearchFormOpen(true)}
+          >
             Spare Parts Sales Search From
           </Button>
 
-          <Button type="primary" className="!bg-[#6c757d] !rounded-none">
+          <Button
+            type="primary"
+            className="!bg-[#6c757d] !rounded-none"
+            onClick={() => setIsSparePartsReturnFormOpen(true)}
+          >
             Spare Parts Return From
           </Button>
         </div>
@@ -95,7 +113,6 @@ export default function Page() {
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
-            // Edit	Delete
             title: "Invoice No",
             dataIndex: "plate_no",
             sorter: (a, b) => a.age - b.age,
@@ -148,6 +165,16 @@ export default function Page() {
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
+      />
+
+      <SparePartsSalesSearchFormModal
+        open={isSparePartsSalesSearchFormOpen}
+        onClose={() => setIsSparePartsSalesSearchFormOpen(false)}
+      />
+
+      <SparePartsReturnForm
+        open={isSparePartsReturnFormOpen}
+        onClose={() => setIsSparePartsReturnFormOpen(false)}
       />
     </div>
   );
