@@ -2,6 +2,7 @@
 
 import { Badge } from "antd";
 import Image from "next/image";
+import { useContext } from "react";
 import { usePathname } from "next/navigation";
 
 import {
@@ -19,6 +20,8 @@ import {
   AccountingIcon,
   NotificationIcon,
 } from "@/assets/icons";
+
+import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 
 import Logo from "@/assets/images/logo.png";
 import Mrafie from "@/assets/images/mrafie.png";
@@ -43,7 +46,7 @@ const headerItems = [
     path: "#",
     label: "Spare Parts",
     icon: <SparePartsIcon />,
-    action: "header_spare_parts",
+    action: ACTIONS.toggleSparePartsSalesFormModal,
   },
   {
     id: 5,
@@ -114,6 +117,7 @@ const headerItems = [
 ];
 
 export function Header() {
+  const [_, dispatch] = useContext(ModelContext);
   const pathName = usePathname();
 
   return (
@@ -135,6 +139,7 @@ export function Header() {
             <HeaderItem
               {...item}
               key={item.id}
+              onClick={() => dispatch({ type: item.action })}
               isActive={item.path !== "#" && pathName.includes(item.path)}
             />
           ))}

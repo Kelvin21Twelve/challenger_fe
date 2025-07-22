@@ -21,13 +21,13 @@ function ItemWrapper({ label, icon, isActive }) {
   );
 }
 
-export default function HeaderItem({ path, subPath = "", ...rest }) {
+export default function HeaderItem({ path, subPath = "", onClick, ...rest }) {
   return path !== "#" ? (
     <Link href={path + subPath} className="h-full">
       <ItemWrapper {...rest} />
     </Link>
   ) : (
-    <button type="button" onClick={() => {}}>
+    <button type="button" onClick={onClick} className="cursor-pointer">
       <ItemWrapper {...rest} />
     </button>
   );
