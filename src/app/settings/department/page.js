@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography } from "antd";
 
 import { TrashIcon, EditIcon } from "@/assets/icons/actions";
+import CreateEditDepartment from "@/modals/settings/CreateEditDepartment";
 
 const { Title } = Typography;
 
@@ -38,11 +40,14 @@ function Card({ item }) {
 }
 
 export default function Page() {
+  const [isPopupVisible, setIsPopupVisible] = useState(false);
   return (
     <div>
       <div className="flex justify-between items-center">
         <Title level={2}>Manage Permission</Title>
-        <Button type="primary">Create</Button>
+        <Button type="primary" onClick={() => setIsPopupVisible(true)}>
+          Create
+        </Button>
       </div>
 
       <div className="flex gap-4 flex-wrap">
@@ -50,6 +55,10 @@ export default function Page() {
           <Card key={item.id} item={item} />
         ))}
       </div>
+      <CreateEditDepartment
+        open={isPopupVisible}
+        onClose={() => setIsPopupVisible(false)}
+      />
     </div>
   );
 }
