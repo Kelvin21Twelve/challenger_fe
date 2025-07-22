@@ -1,20 +1,27 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Form, DatePicker } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import { SearchIcon } from "@/assets/icons";
 
+import CreateEditGeneralLedgerModal from "@/modals/accounts/CreateEditGeneralLedger";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
         <Title level={2}>Manage General Ledger</Title>
 
         <div className="flex items-center gap-3">
-          <Button type="primary">Create</Button>
+          <Button onClick={() => setIsModalOpen(true)} type="primary">
+            Create
+          </Button>
         </div>
       </div>
 
@@ -115,6 +122,11 @@ export default function Page() {
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
+      />
+
+      <CreateEditGeneralLedgerModal
+        open={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
       />
     </div>
   );

@@ -1,12 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
+
+import CreateEditAccountModal from "@/modals/accounts/CreateEditAccount";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -18,7 +23,9 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary">Create</Button>
+          <Button onClick={() => setIsOpen(true)} type="primary">
+            Create
+          </Button>
         </div>
       </div>
 
@@ -29,7 +36,6 @@ export default function Page() {
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
-            // Edit	Delete
             key: "note",
             dataIndex: "note",
             title: "Account Name",
@@ -103,6 +109,8 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
+      <CreateEditAccountModal open={isOpen} onClose={() => setIsOpen(false)} />
     </div>
   );
 }
