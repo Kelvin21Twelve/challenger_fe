@@ -94,7 +94,7 @@ export default function CreateUsedSparePartsModal({ open, onClose, data }) {
         <Item
           name="min_limit"
           label="Min Limit"
-          rules={[{ required: true, message: "Please enter Min Limit" }]}
+          rules={[{ required: true, message: "Please enter min limit" }]}
         >
           <Input size="large" placeholder="Min Limit" />
         </Item>
