@@ -1,15 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table } from "antd";
-
-import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import { faSave } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+import ReturnPurchaseFormModal from "@/modals/inventory/ReturnPurchaseForm";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const [isFormOpen, setIsFormOpen] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -23,7 +26,11 @@ export default function Page() {
             <FontAwesomeIcon icon={faSave} className="!h-5" />
           </Button>
 
-          <Button type="primary" className="!bg-[#6c757d] !rounded-none">
+          <Button
+            type="primary"
+            onClick={() => setIsFormOpen(true)}
+            className="!bg-[#6c757d] !rounded-none"
+          >
             Purchase Return Form
           </Button>
         </div>
@@ -78,6 +85,11 @@ export default function Page() {
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
+      />
+
+      <ReturnPurchaseFormModal
+        open={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
       />
     </div>
   );
