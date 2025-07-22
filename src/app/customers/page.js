@@ -1,12 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
+import CreateCustomerModal from "@/modals/customers/CreateCustomer";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const [isCreateCustomerModalOpen, setIsCreateCustomerModalOpen] =
+    useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -18,11 +24,14 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary">Create Customer</Button>
+          <Button
+            type="primary"
+            onClick={() => setIsCreateCustomerModalOpen(true)}
+          >
+            Create Customer
+          </Button>
         </div>
       </div>
-
-      <div className="flex justify-end"></div>
 
       <Table
         bordered
@@ -91,6 +100,11 @@ export default function Page() {
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
+      />
+
+      <CreateCustomerModal
+        open={isCreateCustomerModalOpen}
+        onClose={() => setIsCreateCustomerModalOpen(false)}
       />
     </div>
   );
