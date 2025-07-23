@@ -14,10 +14,7 @@ export default function CreateEditMake({ open, onClose, data }) {
 
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
+  const handleFinish = () => mutate();
 
   const handleClose = () => {
     form.resetFields();
@@ -45,7 +42,7 @@ export default function CreateEditMake({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}

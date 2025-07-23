@@ -1,16 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useContext, useEffect } from "react";
 import { Button, Typography, Table, Input } from "antd";
+
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 import CreateEditMakeModal from "@/modals/settings/CreateEditMake";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
+import { showConfirmBox } from "@/utils";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const [modalData, setModalData] = useState(null);
+  const { data, isLoading } = useContext(DataTableContext)?.make || {};
+
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+
+  useEffect(() => {
+    if (!isPopupVisible) setModalData(null);
+  }, [isPopupVisible]);
 
   return (
     <div>
@@ -31,6 +42,7 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
@@ -44,12 +56,20 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
+            render: (_, item) => {
+              return (
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    setModalData(item);
+                    setIsPopupVisible(true);
+                  }}
+                >
+                  <PencilIcon />
+                  <div>Edit</div>
+                </Button>
+              );
+            },
           },
           {
             width: 200,
@@ -57,19 +77,17 @@ export default function Page() {
             title: "Delete",
             dataIndex: "delete",
             render: () => (
-              <Button type="primary" danger>
+              <Button type="primary" danger onClick={() => showConfirmBox()}>
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          make: "label" + index,
-          id: index,
-        }))}
+        dataSource={data}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
@@ -77,8 +95,12 @@ export default function Page() {
       />
 
       <CreateEditMakeModal
+        data={modalData}
         open={isPopupVisible}
-        onClose={() => setIsPopupVisible(false)}
+        onClose={() => {
+          setModalData(null);
+          setIsPopupVisible(false);
+        }}
       />
     </div>
   );

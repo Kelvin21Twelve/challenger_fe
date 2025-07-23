@@ -9,7 +9,6 @@ import {
   CarsIcon,
   HrmsIcon,
   JobsIcon,
-  SyncDbIcon,
   SearchIcon,
   ReportsIcon,
   SettingsIcon,

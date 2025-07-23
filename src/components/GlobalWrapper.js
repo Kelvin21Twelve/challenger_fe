@@ -5,9 +5,6 @@ import { ConfigProvider } from "antd";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-import ModelContextProvider from "@/contexts/ModelContexts";
-
-import CommonModalWrapper from "./CommonModalWrapper";
 import StyledComponentsRegistry from "./StyledComponentsRegistry";
 
 const queryClient = new QueryClient();
@@ -38,10 +35,7 @@ export default function GlobalWrapper({ children }) {
       >
         <StyledComponentsRegistry>
           <QueryClientProvider client={queryClient}>
-            <ModelContextProvider>
-              <div>{children}</div>
-              <CommonModalWrapper />
-            </ModelContextProvider>
+            <div>{children}</div>
           </QueryClientProvider>
         </StyledComponentsRegistry>
       </ConfigProvider>
