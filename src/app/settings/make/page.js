@@ -52,7 +52,6 @@ export default function Page() {
             sorter: (a, b) => a.age - b.age,
           },
           {
-            width: 200,
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
@@ -72,7 +71,6 @@ export default function Page() {
             },
           },
           {
-            width: 200,
             key: "delete",
             title: "Delete",
             dataIndex: "delete",

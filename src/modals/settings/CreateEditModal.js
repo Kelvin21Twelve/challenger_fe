@@ -1,23 +1,23 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useContext } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
 import { useCreateEditMakeMutation } from "@/queries";
+
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditModal({ open, onClose, data }) {
   const [form] = useForm();
+  const { data: makeData } = useContext(DataTableContext)?.make || {};
 
   const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
 
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
+  const handleFinish = () => mutate();
 
   const handleClose = () => {
     form.resetFields();
@@ -56,13 +56,23 @@ export default function CreateEditModal({ open, onClose, data }) {
           label="Make"
           rules={[{ required: true, message: "Please enter make" }]}
         >
-          <Select showSearch size="large" placeholder="-- Select Car Make --" />
+          <Select
+            showSearch
+            size="large"
+            placeholder="-- Select Car Make --"
+            options={
+              makeData?.map((item) => ({
+                label: item.make,
+                value: String(item.id),
+              })) || []
+            }
+          />
         </Item>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Item name="fromYear" label="From Year">
+          <Item name="from_model_year" label="From Year">
             <Input size="large" placeholder="From Year" />
           </Item>
-          <Item name="toYear" label="To  Year">
+          <Item name="to_model_year" label="To  Year">
             <Input size="large" placeholder="To Year" />
           </Item>
         </div>

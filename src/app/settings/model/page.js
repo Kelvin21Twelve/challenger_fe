@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useContext, useEffect } from "react";
 import { Button, Typography, Table, Input } from "antd";
+
+import { showConfirmBox } from "@/utils";
+
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditModal from "@/modals/settings/CreateEditModal";
@@ -9,7 +13,16 @@ import CreateEditModal from "@/modals/settings/CreateEditModal";
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useContext(DataTableContext)?.model || {};
+
+  const [modalData, setModalData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+
+  useEffect(() => {
+    if (!isPopupVisible) setModalData(null);
+  }, [isPopupVisible]);
+
+  console.debug(">> data ", modalData);
 
   return (
     <div>
@@ -32,12 +45,13 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
             key: "make",
             title: "Make",
-            dataIndex: "make",
+            dataIndex: "make_name",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -49,57 +63,61 @@ export default function Page() {
           {
             key: "from",
             title: "From",
-            dataIndex: "from",
+            dataIndex: "from_model_year",
             sorter: (a, b) => a.age - b.age,
           },
           {
             key: "to",
             title: "To",
-            dataIndex: "to",
+            dataIndex: "to_model_year",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            width: 200,
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setModalData(item);
+                  setIsPopupVisible(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
             ),
           },
           {
-            width: 200,
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
             render: () => (
-              <Button type="primary" danger>
+              <Button type="primary" danger onClick={() => showConfirmBox()}>
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          to: "to" + index,
-          from: "from" + index,
-          model: "model" + index,
-          make: "make" + index,
-          id: index,
-        }))}
+        dataSource={data || []}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
       <CreateEditModal
+        data={modalData}
         open={isPopupVisible}
-        onClose={() => setIsPopupVisible(false)}
+        onClose={() => {
+          setModalData(null);
+          setIsPopupVisible(false);
+        }}
       />
     </div>
   );
