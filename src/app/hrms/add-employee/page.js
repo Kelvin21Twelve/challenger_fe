@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Form, Select, Input } from "antd";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -10,6 +11,13 @@ import {
   faEdit,
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
+
+import AdditionFormModal from "@/modals/hrms/AdditionForm";
+import DeductionFormModal from "@/modals/hrms/DeductionForm";
+import VacationFormModal from "@/modals/hrms/VacationForm";
+import AbsenceFormModal from "@/modals/hrms/AbsenceForm";
+import WarningFormModal from "@/modals/hrms/WarningForm";
+import ExcuseFormModal from "@/modals/hrms/ExcuseForm";
 
 const { Title } = Typography;
 const { Item } = Form;
@@ -61,40 +69,79 @@ function SearchForm() {
   );
 }
 
-function Sidebar() {
+function Sidebar({
+  onClickDeduction,
+  onClickSalaryRel,
+  onClickAddition,
+  onClickVacation,
+  onClickExcuses,
+  onClickAbsence,
+  onClickWarning,
+}) {
   return (
     <div className="flex flex-col gap-1 w-48">
       <div className="border rounded h-28 mb-4 border-[#e5e5e5]" />
 
       <Button
-        type="primary"
         className="!bg-[#6c757d] !rounded-bl-none !rounded-br-none"
+        onClick={onClickAddition}
+        type="primary"
         block
       >
         Additions
       </Button>
 
-      <Button type="primary" className="!bg-[#6c757d] !rounded-none" block>
+      <Button
+        className="!bg-[#6c757d] !rounded-none"
+        onClick={onClickDeduction}
+        type="primary"
+        block
+      >
         Deductions
       </Button>
 
-      <Button type="primary" className="!bg-[#6c757d] !rounded-none" block>
+      <Button
+        className="!bg-[#6c757d] !rounded-none"
+        onClick={onClickVacation}
+        type="primary"
+        block
+      >
         Vacations
       </Button>
 
-      <Button type="primary" className="!bg-[#6c757d] !rounded-none" block>
+      <Button
+        className="!bg-[#6c757d] !rounded-none"
+        onClick={onClickExcuses}
+        type="primary"
+        block
+      >
         Excuses
       </Button>
 
-      <Button type="primary" className="!bg-[#6c757d] !rounded-none" block>
+      <Button
+        className="!bg-[#6c757d] !rounded-none"
+        onClick={onClickAbsence}
+        type="primary"
+        block
+      >
         Absences
       </Button>
 
-      <Button type="primary" className="!bg-[#6c757d] !rounded-none" block>
+      <Button
+        className="!bg-[#6c757d] !rounded-none"
+        onClick={onClickWarning}
+        type="primary"
+        block
+      >
         Warnings
       </Button>
 
-      <Button type="primary" className="!bg-[#6c757d] !rounded-none" block>
+      <Button
+        className="!bg-[#6c757d] !rounded-none"
+        onClick={onClickSalaryRel}
+        type="primary"
+        block
+      >
         Salary Rel
       </Button>
     </div>
@@ -169,6 +216,13 @@ function EmployeeForm() {
 }
 
 export default function Page() {
+  const [isVacationFormModalOpen, setIsVacationFormModalOpen] = useState(false);
+  const [isAbsenceFormModalOpen, setIsAbsenceFormModalOpen] = useState(false);
+  const [isWarningFormModalOpen, setIsWarningFormModalOpen] = useState(false);
+  const [isExcuseFormModalOpen, setIsExcuseFormModalOpen] = useState(false);
+  const [isDeductionFormOpen, setIsDeductionFormOpen] = useState(false);
+  const [isAdditionFormOpen, setIsAdditionFormOpen] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -184,7 +238,45 @@ export default function Page() {
 
       <div className="pt-6 flex gap-8">
         <EmployeeForm />
-        <Sidebar />
+
+        <Sidebar
+          onClickAddition={() => setIsAdditionFormOpen(true)}
+          onClickDeduction={() => setIsDeductionFormOpen(true)}
+          onClickExcuses={() => setIsExcuseFormModalOpen(true)}
+          onClickAbsence={() => setIsAbsenceFormModalOpen(true)}
+          onClickWarning={() => setIsWarningFormModalOpen(true)}
+          onClickVacation={() => setIsVacationFormModalOpen(true)}
+        />
+
+        <AdditionFormModal
+          open={isAdditionFormOpen}
+          onClose={() => setIsAdditionFormOpen(false)}
+        />
+
+        <DeductionFormModal
+          open={isDeductionFormOpen}
+          onClose={() => setIsDeductionFormOpen(false)}
+        />
+
+        <VacationFormModal
+          open={isVacationFormModalOpen}
+          onClose={() => setIsVacationFormModalOpen(false)}
+        />
+
+        <AbsenceFormModal
+          open={isAbsenceFormModalOpen}
+          onClose={() => setIsAbsenceFormModalOpen(false)}
+        />
+
+        <WarningFormModal
+          open={isWarningFormModalOpen}
+          onClose={() => setIsWarningFormModalOpen(false)}
+        />
+
+        <ExcuseFormModal
+          open={isExcuseFormModalOpen}
+          onClose={() => setIsExcuseFormModalOpen(false)}
+        />
       </div>
     </div>
   );
