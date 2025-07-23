@@ -16,10 +16,12 @@ export default function AppLayout({ children }) {
 
   if (pathName === "/login") return children;
 
-  axios.defaults.baseURL =
-    localStorage.getItem("base_url") || process.env.NEXT_PUBLIC_API_URL || "";
-  axios.defaults.headers.common["Authorization"] =
-    "Bearer " + localStorage.getItem("token");
+  if (typeof window !== "undefined") {
+    axios.defaults.baseURL =
+      localStorage.getItem("base_url") || process.env.NEXT_PUBLIC_API_URL || "";
+    axios.defaults.headers.common["Authorization"] =
+      "Bearer " + localStorage.getItem("token");
+  }
 
   return (
     <DataTableProvider>
