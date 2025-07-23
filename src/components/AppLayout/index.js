@@ -1,3 +1,8 @@
+"use client";
+
+import axios from "axios";
+import { usePathname } from "next/navigation";
+
 import DataTableProvider from "@/contexts/DataTableContext";
 import ModelContextProvider from "@/contexts/ModelContexts";
 
@@ -7,6 +12,15 @@ import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
 
 export default function AppLayout({ children }) {
+  const pathName = usePathname();
+
+  if (pathName === "/login") return children;
+
+  axios.defaults.baseURL =
+    localStorage.getItem("base_url") || process.env.NEXT_PUBLIC_API_URL || "";
+  axios.defaults.headers.common["Authorization"] =
+    "Bearer " + localStorage.getItem("token");
+
   return (
     <DataTableProvider>
       <ModelContextProvider>
