@@ -7,3 +7,4 @@ export * from "./useCommonDelete";
 export * from "./useGetJobCount";
 export * from "./useGetLogo";
 export * from "./useGetUsedSparePartsCount";
+export * from "./useGetCompleteJobs";

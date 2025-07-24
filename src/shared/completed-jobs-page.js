@@ -1,0 +1,119 @@
+"use client";
+
+import { Button, Typography, Table, Input } from "antd";
+
+import { useGetCompleteJobs } from "@/queries";
+
+import { ViewIcon } from "@/assets/icons/actions";
+
+import CompletedJobCardDetailsModal from "@/modals/jobs/CompletedJobCardDetails";
+
+const { Title } = Typography;
+
+export default function Page() {
+  const { data, isLoading } = useGetCompleteJobs();
+
+  return (
+    <div>
+      <div className="flex justify-between items-center">
+        <Title level={2}>Complete Jobs</Title>
+
+        <div className="flex items-center gap-3">
+          <div className="inline-flex gap-2 py-2">
+            <div>Search:</div>
+            <Input />
+          </div>
+        </div>
+      </div>
+
+      <Table
+        bordered
+        loading={isLoading}
+        className="mt-3 border-[#dfe0e1]"
+        columns={[
+          {
+            key: "id",
+            title: "Job Id",
+            dataIndex: "id",
+            sorter: (a, b) => a.age - b.age,
+          },
+          {
+            key: "job_no",
+            title: "Job No",
+            dataIndex: "job_no",
+            sorter: (a, b) => a.age - b.age,
+          },
+          {
+            key: "cab_no",
+            title: "Cab No",
+            dataIndex: "cab_no",
+            sorter: (a, b) => a.age - b.age,
+          },
+          {
+            key: "customer",
+            title: "Customer Name",
+            dataIndex: "customer",
+            sorter: (a, b) => a.age - b.age,
+          },
+
+          {
+            key: "phone",
+            title: "Customer Phone",
+            dataIndex: "phone",
+            sorter: (a, b) => a.age - b.age,
+          },
+
+          {
+            key: "total_amount",
+            title: "Total Payments",
+            dataIndex: "total_amount",
+            sorter: (a, b) => a.age - b.age,
+          },
+
+          {
+            key: "status",
+            title: "Status",
+            dataIndex: "status",
+            sorter: (a, b) => a.age - b.age,
+          },
+
+          {
+            key: "created_at",
+            title: "Created Date",
+            dataIndex: "created_at",
+            sorter: (a, b) => a.age - b.age,
+          },
+
+          {
+            key: "delivery_date",
+            title: "Delivery Date",
+            dataIndex: "delivery_date",
+            sorter: (a, b) => a.age - b.age,
+          },
+
+          {
+            key: "edit",
+            title: "View",
+            dataIndex: "edit",
+            render: () => (
+              <Button type="primary">
+                <ViewIcon />
+                <div>View</div>
+              </Button>
+            ),
+          },
+        ]}
+        dataSource={data || []}
+        pagination={{
+          pageSize: 10,
+          hideOnSinglePage: true,
+          pageSizeOptions: [10, 25, 50, 100],
+          showTotal: (total, range) =>
+            `Showing ${range[0]}-${range[1]} of ${total} data`,
+        }}
+      />
+
+      <CompletedJobCardDetailsModal open={false} onClose={() => {}} />
+    </div>
+  );
+}

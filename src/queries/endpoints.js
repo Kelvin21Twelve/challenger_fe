@@ -9,3 +9,5 @@ export const newSparePartsCountEndpoint = "get_newspare_count";
 export const usedSparePartsCountEndpoint = "get_usedspare_count";
 
 export const createMakeEndpoint = "/make";
+
+export const getCompleteJobsEndpoint = "/get_complete_jobs";
