@@ -7,9 +7,13 @@ import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateUsedSparePartsModal from "@/modals/inventory/CreateUsedSpareParts";
 
+import { useGetUsedSpareParts } from "@/queries";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useGetUsedSpareParts();
+
   const [isUsedSparePartsOpen, setIsUsedSparePartsOpen] = useState(false);
 
   return (
@@ -33,36 +37,37 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
             title: "Item Name",
-            dataIndex: "plate_no",
+            dataIndex: "item_name",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Car View",
-            dataIndex: "customer",
-            sorter: (a, b) => a.age - b.age,
-          },
-          {
-            title: "Car Type",
             dataIndex: "car_view",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            title: "Sale Price",
+            title: "Car Type",
             dataIndex: "car_type",
             sorter: (a, b) => a.age - b.age,
           },
           {
+            title: "Sale Price",
+            dataIndex: "sale_price",
+            sorter: (a, b) => a.age - b.age,
+          },
+          {
             title: "Balance",
-            dataIndex: "model",
+            dataIndex: "balance",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Min Limit",
-            dataIndex: "car_make",
+            dataIndex: "min_limit",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -88,17 +93,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
+        dataSource={data || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
