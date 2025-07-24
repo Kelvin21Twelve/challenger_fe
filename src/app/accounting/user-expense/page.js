@@ -1,16 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useContext, useMemo } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
+import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
+
 import CreateEditExpenseModal from "@/modals/accounts/CreateEditExpense";
+
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useSyncDbQuery("Expense");
+  const { data: expenseType } = useContext(DataTableContext)?.expenseType || {};
+
   const [isOpen, setIsOpen] = useState(false);
+
+  const tableData = data?.data?.map?.((item) => ({
+    ...item,
+    expense_type_name: expenseType?.find(
+      (type) => String(type.id) == item.expense_type,
+    )?.type,
+  }));
 
   return (
     <div>
@@ -33,36 +47,37 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
-            key: "note",
-            dataIndex: "note",
             title: "Date",
+            key: "exp_date",
+            dataIndex: "exp_date",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "date",
-            dataIndex: "date",
+            key: "user_account",
             title: "Account Name",
+            dataIndex: "user_account",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
             title: "Expense Type",
-            dataIndex: "username",
+            key: "expense_type_name",
+            dataIndex: "expense_type_name",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
+            key: "vendor",
+            dataIndex: "vendor",
             title: "Account Number",
-            dataIndex: "username",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
+            key: "amount",
             title: "Amount",
-            dataIndex: "username",
+            dataIndex: "amount",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -90,14 +105,10 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          username: "Admin",
-          date: "2025-02-17",
-          note: "asfasfasfasfasf",
-        }))}
+        dataSource={tableData || []}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
