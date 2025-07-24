@@ -44,6 +44,7 @@ function Card({ item, onClickEdit, onClickDelete }) {
 export default function Page() {
   const [isCreateRoleOpen, setIsCreateRoleOpen] = useState(false);
   const [isUpdateRoleOpen, setIsUpdateRoleOpen] = useState(false);
+  const { data, isLoading } = useContext(DataTableContext)?.color || {};
 
   return (
     <div>

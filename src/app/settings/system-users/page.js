@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditUsers from "@/modals/settings/CreateEditUsers";
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 const { Title } = Typography;
 
 export default function Page() {
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+  const { data, isLoading } = useContext(DataTableContext)?.user || {};
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -31,6 +33,7 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
@@ -48,13 +51,13 @@ export default function Page() {
           {
             key: "max_disc",
             title: "Max Disc",
-            dataIndex: "max_disc",
+            dataIndex: "max_desc",
             sorter: (a, b) => a.age - b.age,
           },
           {
             key: "labour_disc",
             title: "Labour Disc",
-            dataIndex: "labour_disc",
+            dataIndex: "labour_desc",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -66,9 +69,9 @@ export default function Page() {
           {
             key: "active",
             title: "Active",
-            dataIndex: "active",
+            dataIndex: "is_active",
             sorter: (a, b) => a.age - b.age,
-            render: (active) => (active ? "Yes" : "No"),
+            render: (is_active) => (is_active ? "Yes" : "No"),
           },
           {
             width: 200,
@@ -95,15 +98,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          name: "name" + index,
-          email: "email" + index,
-          max_disc: 0,
-          labour_disc: "test",
-          department: "Spare parts",
-          active: false,
-          id: index,
-        }))}
+        dataSource={data}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

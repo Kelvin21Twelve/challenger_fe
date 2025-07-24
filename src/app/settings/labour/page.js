@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditLabour from "@/modals/settings/CreateEditLabour";
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 const { Title } = Typography;
 
 export default function Page() {
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+  const { data, isLoading } = useContext(DataTableContext)?.labour || {};
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -31,6 +33,7 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
@@ -48,7 +51,7 @@ export default function Page() {
           {
             key: "service_type",
             title: "Service Type",
-            dataIndex: "service_type",
+            dataIndex: "labour_service",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -56,7 +59,6 @@ export default function Page() {
             title: "Print Adoption",
             dataIndex: "print_adoption",
             sorter: (a, b) => a.age - b.age,
-            render: (print_adoption) => (print_adoption ? "Yes" : "No"),
           },
           {
             width: 200,
@@ -83,13 +85,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          service_type: "Car Care",
-          print_adoption: false,
-          name: "name" + index,
-          price: 100,
-          id: index,
-        }))}
+        dataSource={data}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
