@@ -28,6 +28,7 @@ export default function DataTableProvider({ children }) {
     useSyncDbQuery("Nationality");
   const { data: labourServiceTypeData, ...labourServiceTypeRest } =
     useSyncDbQuery("LabourServiceType");
+  const { data: customerData, ...customerRest } = useSyncDbQuery("Customer");
 
   const makeState = useMemo(
     () => ({
@@ -184,6 +185,14 @@ export default function DataTableProvider({ children }) {
     [roleData, roleRest],
   );
 
+  const customerState = useMemo(
+    () => ({
+      ...customerRest,
+      data: customerData?.data || [],
+    }),
+    [customerData, customerRest],
+  );
+
   const state = useMemo(
     () => ({
       visa: visaState,
@@ -199,6 +208,7 @@ export default function DataTableProvider({ children }) {
       vacation: vacationState,
       supplier: supplierState,
       jobTitle: jobTitleState,
+      customer: customerState,
       expenseType: expenseTypeState,
       invoiceType: invoiceTypeState,
       nationality: nationalityState,
@@ -208,16 +218,17 @@ export default function DataTableProvider({ children }) {
       visaState,
       userState,
       makeState,
-      roleState,
       brandState,
       modelState,
       colorState,
       agencyState,
       labourState,
       engineState,
+      roleState,
       vacationState,
       supplierState,
       jobTitleState,
+      customerState,
       expenseTypeState,
       invoiceTypeState,
       nationalityState,

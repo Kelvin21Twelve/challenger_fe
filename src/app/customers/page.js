@@ -1,15 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 import CreateCustomerModal from "@/modals/customers/CreateCustomer";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useContext(DataTableContext)?.customer;
+
   const [isCreateCustomerModalOpen, setIsCreateCustomerModalOpen] =
     useState(false);
 
@@ -35,12 +39,13 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
-            key: "customer_name",
+            key: "cust_name",
             title: "Customer Name",
-            dataIndex: "customer_name",
+            dataIndex: "cust_name",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -50,9 +55,9 @@ export default function Page() {
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "mobile",
+            key: "phone",
             title: "Mobile",
-            dataIndex: "mobile",
+            dataIndex: "phone",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -87,15 +92,10 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          customer_name: "customer_name" + index,
-          civil_id: "civil_id" + index,
-          mobile: "mobile" + index,
-          is_company: false,
-          id: index,
-        }))}
+        dataSource={data || []}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
