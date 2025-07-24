@@ -1,25 +1,41 @@
 "use client";
 
-import { useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
+import { useEffect, useContext, useCallback } from "react";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { DataTableContext } from "@/contexts/DataTableContext";
+
+import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditMake({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const { make } = useContext(DataTableContext);
+  const {
+    reset,
+    mutate,
+    isLoading,
+    data: response,
+  } = useCommonInsertUpdate("make", "CarMake");
 
-  const isLoading = isPending && !isSuccess && !isError;
-
-  const handleFinish = () => mutate();
-
-  const handleClose = () => {
-    form.resetFields();
-    onClose();
+  const handleFinish = (payload) => {
+    mutate({
+      ...data,
+      ...payload,
+    });
   };
+
+  const handleClose = useCallback(() => {
+    form.resetFields();
+    reset();
+    onClose();
+  }, [form, onClose, reset]);
+
+  useEffect(() => {
+    if (response?.success) handleClose();
+  }, [handleClose, response]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
@@ -51,7 +67,25 @@ export default function CreateEditMake({ open, onClose, data }) {
         <Item
           name="make"
           label="Make"
-          rules={[{ required: true, message: "Please enter make" }]}
+          rules={[
+            {
+              required: true,
+              message: "Please enter make",
+            },
+            {
+              message: "Make already exists",
+              validator(_, value) {
+                const fieldValue = String(value).trim();
+                const hasData = !!make.data.find(
+                  (item) => item.make.localeCompare?.(fieldValue) === 0,
+                );
+
+                return !hasData
+                  ? Promise.resolve()
+                  : Promise.reject(new Error());
+              },
+            },
+          ]}
         >
           <Input size="large" placeholder="Make" />
         </Item>

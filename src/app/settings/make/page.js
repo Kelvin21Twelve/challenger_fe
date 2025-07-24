@@ -5,18 +5,20 @@ import { Button, Typography, Table, Input } from "antd";
 
 import { DataTableContext } from "@/contexts/DataTableContext";
 
-import CreateEditMakeModal from "@/modals/settings/CreateEditMake";
-
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
+import CreateEditMakeModal from "@/modals/settings/CreateEditMake";
+
 import { showConfirmBox } from "@/utils";
+import { useCommonDelete } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
-  const [modalData, setModalData] = useState(null);
+  const { mutate } = useCommonDelete("CarMake");
   const { data, isLoading } = useContext(DataTableContext)?.make || {};
 
+  const [modalData, setModalData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
 
   useEffect(() => {
@@ -74,8 +76,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger onClick={() => showConfirmBox()}>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(({ isConfirmed }) =>
+                    isConfirmed ? mutate(item.id) : null,
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>

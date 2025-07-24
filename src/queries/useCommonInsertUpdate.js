@@ -1,0 +1,45 @@
+import axios from "axios";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+export function useCommonInsertUpdate(apiModel, syncDbModel) {
+  const queryClient = useQueryClient();
+
+  const queryData = useMutation({
+    mutationKey: ["insert-update-make"],
+    mutationFn: async (payload) => {
+      const { id } = payload || {};
+      const apiCall = !!id
+        ? axios.put("/" + apiModel + "_update/" + id, payload)
+        : axios.post("/" + apiModel + "_insert", payload);
+
+      const response = await apiCall;
+      return response.data;
+    },
+    onSuccess: (response, payload) => {
+      if (!response.success) return;
+
+      const isEdit = !!payload?.id;
+      const { id } = payload || {};
+
+      if (!isEdit) {
+        queryClient.setQueryData(["sync-db", syncDbModel], (oldData) => {
+          return { data: [response.data, ...oldData.data] };
+        });
+      } else {
+        queryClient.setQueryData(["sync-db", syncDbModel], (oldData) => ({
+          data: oldData.data.map((item) =>
+            item.id == id ? response.data : item,
+          ),
+        }));
+      }
+    },
+  });
+
+  const { isError, isPending, isSuccess } = queryData;
+  const isLoading = isPending && !isSuccess && !isError;
+
+  return {
+    ...queryData,
+    isLoading,
+  };
+}
