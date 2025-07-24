@@ -1,15 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useContext, useEffect } from "react";
 import { Button, Typography, Table, Input } from "antd";
+
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditEngineType from "@/modals/settings/CreateEditEngineType";
 
+import { showConfirmBox } from "@/utils";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const [modalData, setModalData] = useState(null);
+  const { data, isLoading } = useContext(DataTableContext)?.engine || {};
+
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+
+  useEffect(() => {
+    if (!isPopupVisible) setModalData(null);
+  }, [isPopupVisible]);
 
   return (
     <div>
@@ -32,24 +43,25 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
             key: "make",
             title: "Make",
-            dataIndex: "make",
+            dataIndex: "make_name",
             sorter: (a, b) => a.age - b.age,
           },
           {
             key: "model",
             title: "Model",
-            dataIndex: "model",
+            dataIndex: "model_name",
             sorter: (a, b) => a.age - b.age,
           },
           {
             key: "engine",
             title: "Engine",
-            dataIndex: "engine",
+            dataIndex: "engine_type",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -63,8 +75,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setModalData(item);
+                  setIsPopupVisible(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -75,21 +93,23 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(({ isConfirmed }) => {
+                    if (isConfirmed) window.alert("delete");
+                  })
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          make: "make" + index,
-          model: "model" + index,
-          liter: "liter" + index,
-          engine: "engine" + index,
-        }))}
+        dataSource={data || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
@@ -99,7 +119,11 @@ export default function Page() {
       />
       <CreateEditEngineType
         open={isPopupVisible}
-        onClose={() => setIsPopupVisible(false)}
+        data={modalData}
+        onClose={() => {
+          setModalData(null);
+          setIsPopupVisible(false);
+        }}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button, Input, Modal, Form, DatePicker, Select, Table } from "antd";
+import { Button, Input, Modal, Form, DatePicker, Table } from "antd";
 
 import { SearchIcon } from "@/assets/icons";
 import { ViewIcon } from "@/assets/icons/actions";

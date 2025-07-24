@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button, Modal, Form, Select, Input } from "antd";
+import { Button, Modal, Form, Input } from "antd";
 
 import { useCreateEditMakeMutation } from "@/queries";
 import TextArea from "antd/es/input/TextArea";

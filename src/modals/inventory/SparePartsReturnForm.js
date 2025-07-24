@@ -9,8 +9,7 @@ const { Item, useForm } = Form;
 
 export default function SparePartsReturnFormModal({ open, onClose }) {
   const [form] = useForm();
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
-  const isLoading = isPending && !isSuccess && !isError;
+  const { mutate } = useCreateEditMakeMutation();
 
   const handleFinish = () => mutate();
 

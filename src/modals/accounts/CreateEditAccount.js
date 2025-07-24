@@ -2,8 +2,6 @@
 
 import { useEffect } from "react";
 import { Button, Select, Modal, Form, Input, Checkbox } from "antd";
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { useCreateEditMakeMutation } from "@/queries";
 

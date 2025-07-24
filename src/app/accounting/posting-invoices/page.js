@@ -10,7 +10,6 @@ import {
   DatePicker,
 } from "antd";
 
-import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import { SearchIcon } from "@/assets/icons";
 
 const { Title } = Typography;

@@ -2,8 +2,6 @@
 
 import { Button, Typography, Table, Input } from "antd";
 
-import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
-
 const { Title } = Typography;
 
 export default function Page() {

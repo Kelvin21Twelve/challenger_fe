@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
-import { Button, Select, Modal, Form, Input, Checkbox } from "antd";
+import { Button, Select, Modal, Form, Input } from "antd";
 
 import { useCreateEditMakeMutation } from "@/queries";
 

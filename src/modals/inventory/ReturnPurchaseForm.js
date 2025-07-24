@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Button, Input, Modal, Form, Select, DatePicker, Table } from "antd";
 
 import { useCreateEditMakeMutation } from "@/queries";
@@ -10,8 +10,7 @@ const { Item, useForm } = Form;
 export default function ReturnPurchaseFormModal({ open, onClose }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
-  const isLoading = isPending && !isSuccess && !isError;
+  const { mutate } = useCreateEditMakeMutation();
 
   const handleFinish = () => mutate();
 

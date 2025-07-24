@@ -15,7 +15,6 @@ import {
 } from "antd";
 
 import { SearchIcon } from "@/assets/icons";
-import { TrashIcon } from "@/assets/icons/actions";
 
 import { useCreateEditMakeMutation } from "@/queries";
 
@@ -25,8 +24,7 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
   const [enableDate, setEnableDate] = useState(false);
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
-  const isLoading = isPending && !isSuccess && !isError;
+  const { mutate } = useCreateEditMakeMutation();
 
   const handleFinish = () => mutate();
 

@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useContext } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
+
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 import { useCreateEditMakeMutation } from "@/queries";
 
@@ -9,15 +11,13 @@ const { Item, useForm } = Form;
 
 export default function CreateEditEngineType({ open, onClose, data }) {
   const [form] = useForm();
+  const { make, model } = useContext(DataTableContext) || {};
 
   const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
 
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
+  const handleFinish = () => mutate();
 
   const handleClose = () => {
     form.resetFields();
@@ -56,17 +56,38 @@ export default function CreateEditEngineType({ open, onClose, data }) {
           label="Make"
           rules={[{ required: true, message: "Please enter make" }]}
         >
-          <Select showSearch size="large" placeholder="-- Select Make --" />
+          <Select
+            disabled
+            showSearch
+            size="large"
+            loading={make?.isLoading}
+            placeholder="-- Select Make --"
+            options={make.data.map((item) => ({
+              label: item.make,
+              value: String(item.id),
+            }))}
+          />
         </Item>
         <Item
           name="model"
           label="Model"
           rules={[{ required: true, message: "Please enter model" }]}
         >
-          <Select showSearch size="large" placeholder="-- Select Model --" />
+          <Select
+            disabled
+            showSearch
+            size="large"
+            loading={model?.isLoading}
+            placeholder="-- Select Model --"
+            options={model.data.map((item) => ({
+              label: item.model,
+              value: String(item.id),
+            }))}
+          />
         </Item>
+
         <Item
-          name="engine"
+          name="engine_type"
           label="Engine Type"
           rules={[{ required: true, message: "Please enter engine type" }]}
         >
