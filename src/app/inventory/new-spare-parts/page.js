@@ -6,10 +6,13 @@ import { Button, Typography, Table, Input } from "antd";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateNewSparePartsModal from "@/modals/inventory/CreateNewSpareParts";
+import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useSyncDbQuery("NewSpareParts");
+
   const [isCreateNewSparePartsModalOpen, setIsCreateNewSparePartsModalOpen] =
     useState(false);
 
@@ -36,36 +39,52 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
+            title: "Item Code",
+            dataIndex: "item_code",
+            sorter: (a, b) => a.age - b.age,
+          },
+          {
             title: "Item Name",
-            dataIndex: "plate_no",
+            dataIndex: "item_name",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            title: "Car View",
-            dataIndex: "customer",
+            title: "Item Unit",
+            dataIndex: "item_unit",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            title: "Car Type",
-            dataIndex: "car_view",
+            title: "Brand",
+            dataIndex: "brand",
+            sorter: (a, b) => a.age - b.age,
+          },
+          {
+            title: "Supplier Price",
+            dataIndex: "agent_price",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Sale Price",
-            dataIndex: "car_type",
+            dataIndex: "sale_price",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Balance",
-            dataIndex: "model",
+            dataIndex: "balance",
+            sorter: (a, b) => a.age - b.age,
+          },
+          {
+            title: "Avg Cost",
+            dataIndex: "avg_cost",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Min Limit",
-            dataIndex: "car_make",
+            dataIndex: "min_limit",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -91,19 +110,10 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
