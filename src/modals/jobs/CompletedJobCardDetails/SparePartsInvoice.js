@@ -2,7 +2,7 @@ import { Table, Input } from "antd";
 
 import FiledSet from "@/components/FiledSet";
 
-export default function SparePartsInvoice() {
+export default function SparePartsInvoice({ data, total }) {
   return (
     <FiledSet label="Spare Parts Invoice">
       <div className="py-3">
@@ -11,37 +11,32 @@ export default function SparePartsInvoice() {
           className="border-[#dfe0e1]"
           columns={[
             {
-              key: "note",
-              dataIndex: "note",
+              key: "item_code",
+              dataIndex: "item_code",
               title: "Item Code",
             },
             {
-              key: "date",
+              key: "item",
               title: "Item",
-              dataIndex: "date",
+              dataIndex: "item",
             },
             {
-              key: "username",
+              key: "quantity",
               title: "Quantity",
-              dataIndex: "username",
+              dataIndex: "quantity",
             },
             {
+              key: "price",
               title: "Price",
-              key: "username",
-              dataIndex: "username",
+              dataIndex: "price",
             },
             {
+              key: "total",
               title: "Total",
-              key: "username",
-              dataIndex: "username",
+              dataIndex: "total",
             },
           ]}
-          dataSource={Array.from({ length: 3 }).map((item, index) => ({
-            id: index,
-            username: "Admin",
-            date: "2025-02-17",
-            note: "asfasfasfasfasf",
-          }))}
+          dataSource={data}
           pagination={{
             hideOnSinglePage: true,
           }}
@@ -50,7 +45,7 @@ export default function SparePartsInvoice() {
         <div className="flex justify-end pt-5">
           <div className="flex items-center gap-2">
             <div className="font-bold">Total:</div>
-            <Input size="large" disabled />
+            <Input size="large" disabled value={total} />
           </div>
         </div>
       </div>

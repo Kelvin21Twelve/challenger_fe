@@ -2,7 +2,7 @@ import { Table, Input } from "antd";
 
 import FiledSet from "@/components/FiledSet";
 
-export default function UsedSpareParts() {
+export default function UsedSpareParts({ data, total }) {
   return (
     <FiledSet label="Used Spare Parts">
       <div className="py-1">
@@ -11,28 +11,22 @@ export default function UsedSpareParts() {
           className="border-[#dfe0e1]"
           columns={[
             {
-              key: "note",
-              dataIndex: "note",
+              dataIndex: "item_name",
               title: "Item Name",
+              key: "item_name",
             },
             {
-              key: "date",
-              dataIndex: "date",
+              key: "quantity",
               title: "Quantity",
+              dataIndex: "quantity",
             },
             {
-              key: "username",
+              key: "price",
               title: "Price",
-              dataIndex: "username",
-              sorter: (a, b) => a.age - b.age,
+              dataIndex: "price",
             },
           ]}
-          dataSource={Array.from({ length: 5 }).map((item, index) => ({
-            id: index,
-            username: "Admin",
-            date: "2025-02-17",
-            note: "asfasfasfasfasf",
-          }))}
+          dataSource={data}
           pagination={{
             hideOnSinglePage: true,
           }}
@@ -41,7 +35,7 @@ export default function UsedSpareParts() {
         <div className="flex justify-end pt-5">
           <div className="flex items-center gap-2">
             <div className="whitespace-nowrap font-semibold">Total:</div>
-            <Input size="large" disabled />
+            <Input size="large" disabled value={total} />
           </div>
         </div>
       </div>

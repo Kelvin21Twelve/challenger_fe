@@ -8,3 +8,5 @@ export * from "./useGetJobCount";
 export * from "./useGetLogo";
 export * from "./useGetUsedSparePartsCount";
 export * from "./useGetCompleteJobs";
+export * from "./useGetCompleteJobDetails";
+export * from "./usePrintCompleteJobDetails";

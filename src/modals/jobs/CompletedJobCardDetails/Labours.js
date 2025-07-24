@@ -2,7 +2,7 @@ import { Table, Input } from "antd";
 
 import FiledSet from "@/components/FiledSet";
 
-export default function SparePartsInvoice() {
+export default function Labours({ data, total }) {
   return (
     <FiledSet label="Labours">
       <div className="py-1">
@@ -11,28 +11,22 @@ export default function SparePartsInvoice() {
           className="border-[#dfe0e1]"
           columns={[
             {
-              key: "note",
-              dataIndex: "note",
+              dataIndex: "labour_name",
+              key: "labour_name",
               title: "Item Name",
             },
             {
-              key: "date",
-              dataIndex: "date",
+              dataIndex: "quantity",
               title: "Quantity",
+              key: "quantity",
             },
             {
-              key: "username",
+              key: "price",
               title: "Price",
-              dataIndex: "username",
-              sorter: (a, b) => a.age - b.age,
+              dataIndex: "price",
             },
           ]}
-          dataSource={Array.from({ length: 5 }).map((item, index) => ({
-            id: index,
-            username: "Admin",
-            date: "2025-02-17",
-            note: "asfasfasfasfasf",
-          }))}
+          dataSource={data}
           pagination={{
             hideOnSinglePage: true,
           }}
@@ -41,7 +35,7 @@ export default function SparePartsInvoice() {
         <div className="flex justify-end pt-6">
           <div className="flex items-center gap-2">
             <div className="whitespace-nowrap font-semibold">Total:</div>
-            <Input size="large" disabled />
+            <Input disabled size="large" value={total} />
           </div>
         </div>
       </div>

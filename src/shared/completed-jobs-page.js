@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { useGetCompleteJobs } from "@/queries";
@@ -11,6 +12,8 @@ import CompletedJobCardDetailsModal from "@/modals/jobs/CompletedJobCardDetails"
 const { Title } = Typography;
 
 export default function Page() {
+  const [jobId, setJobId] = useState(null);
+
   const { data, isLoading } = useGetCompleteJobs();
 
   return (
@@ -90,13 +93,12 @@ export default function Page() {
             dataIndex: "delivery_date",
             sorter: (a, b) => a.age - b.age,
           },
-
           {
             key: "edit",
             title: "View",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button type="primary" onClick={() => setJobId(item.id)}>
                 <ViewIcon />
                 <div>View</div>
               </Button>
@@ -113,7 +115,11 @@ export default function Page() {
         }}
       />
 
-      <CompletedJobCardDetailsModal open={false} onClose={() => {}} />
+      <CompletedJobCardDetailsModal
+        jobId={jobId}
+        open={!!jobId}
+        onClose={() => setJobId(null)}
+      />
     </div>
   );
 }
