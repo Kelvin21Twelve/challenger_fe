@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditAgency from "@/modals/settings/CreateEditAgency";
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 const { Title } = Typography;
 
 export default function Page() {
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+  const { data, isLoading } = useContext(DataTableContext)?.agency || {};
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -31,6 +33,7 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
@@ -64,10 +67,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          agency: "Agency" + index,
-          id: index,
-        }))}
+        dataSource={data}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
