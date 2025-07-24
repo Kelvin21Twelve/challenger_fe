@@ -6,10 +6,13 @@ import { Button, Typography, Table, Input } from "antd";
 import CreateEditAccountModal from "@/modals/accounts/CreateEditAccount";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useSyncDbQuery("Account");
+
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -33,42 +36,43 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
-            key: "note",
-            dataIndex: "note",
             title: "Account Name",
+            key: "account_name_en",
+            dataIndex: "account_name_en",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "date",
-            dataIndex: "date",
+            key: "account_name_ar",
+            dataIndex: "account_name_ar",
             title: "Account Name Arabic",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
+            key: "account_code",
             title: "Account Code",
-            dataIndex: "username",
+            dataIndex: "account_code",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
+            key: "super_account",
             title: "Super Account",
-            dataIndex: "username",
+            dataIndex: "super_account",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
+            key: "opening_balance",
             title: "Opening Balance",
-            dataIndex: "username",
+            dataIndex: "opening_balance",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
+            key: "balance",
             title: "Balance",
-            dataIndex: "username",
+            dataIndex: "balance",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -96,14 +100,10 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          username: "Admin",
-          date: "2025-02-17",
-          note: "asfasfasfasfasf",
-        }))}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
