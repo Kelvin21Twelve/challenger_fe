@@ -183,7 +183,6 @@ export default function DataTableProvider({ children }) {
       userState,
       makeState,
       colorData,
-      roleState,
       modelState,
       labourState,
       engineState,
