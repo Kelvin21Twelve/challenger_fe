@@ -10,3 +10,4 @@ export * from "./useGetUsedSparePartsCount";
 export * from "./useGetCompleteJobs";
 export * from "./useGetCompleteJobDetails";
 export * from "./usePrintCompleteJobDetails";
+export * from "./useGetCarDetails";

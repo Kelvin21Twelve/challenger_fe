@@ -7,9 +7,13 @@ import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateCarModal from "@/modals/cars/CreateCar";
 
+import { useGetCarDetails } from "@/queries";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useGetCarDetails();
+
   const [isCreateCarOpen, setIsCreateCarOpen] = useState(false);
 
   return (
@@ -31,6 +35,7 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
@@ -65,7 +70,7 @@ export default function Page() {
           },
           {
             title: "Engine Type",
-            dataIndex: "engine_type",
+            dataIndex: "car_engine",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -96,19 +101,10 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
+        dataSource={data || []}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,

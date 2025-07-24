@@ -13,3 +13,5 @@ export const createMakeEndpoint = "/make";
 export const getCompleteJobsEndpoint = "/get_complete_jobs";
 export const getCompleteJobDetailsEndpoint = "/get_complete_job_details";
 export const printCompleteJobDetailsEndpoint = "/print_complete_jobcard";
+
+export const getCarDetailsEndpoint = "/get_car_details";
