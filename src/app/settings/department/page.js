@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Button, Typography } from "antd";
 
 import { TrashIcon, EditIcon } from "@/assets/icons/actions";
 
 import UpdatePermissionModal from "@/modals/settings/UpdatePermission";
 import CreateEditDepartment from "@/modals/settings/CreateEditDepartment";
+import { DataTableContext } from "@/contexts/DataTableContext";
 
 const { Title } = Typography;
 
@@ -27,7 +28,7 @@ const items = [
 function Card({ item, onClickEdit, onClickDelete }) {
   return (
     <div className="shadow-lg bg-white p-3 rounded-md flex flex-col gap-2 border border-[#dfe0e1] w-[300px]">
-      <div className="text-xl font-medium">{item.label}</div>
+      <div className="text-xl font-medium">{item.name}</div>
       <div className="text-sm grow">{item.description}</div>
       <div className="flex justify-end gap-2 pt-4">
         <Button type="primary" onClick={onClickEdit}>
@@ -44,7 +45,7 @@ function Card({ item, onClickEdit, onClickDelete }) {
 export default function Page() {
   const [isCreateRoleOpen, setIsCreateRoleOpen] = useState(false);
   const [isUpdateRoleOpen, setIsUpdateRoleOpen] = useState(false);
-  const { data, isLoading } = useContext(DataTableContext)?.color || {};
+  const { data, isLoading } = useContext(DataTableContext)?.department || {};
 
   return (
     <div>
@@ -56,7 +57,7 @@ export default function Page() {
       </div>
 
       <div className="flex gap-4 flex-wrap">
-        {items.map((item) => (
+        {data.map((item) => (
           <Card
             key={item.id}
             item={item}
