@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
+import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
+
 import CreateEditMemoModal from "@/modals/memo/CreateEditMemo";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
@@ -10,6 +12,8 @@ import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useSyncDbQuery("Memo");
+
   const [isCreateMemoModalOpen, setIsCreateMemoModalOpen] = useState(false);
 
   return (
@@ -33,6 +37,7 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
@@ -78,14 +83,10 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          username: "Admin",
-          date: "2025-02-17",
-          note: "asfasfasfasfasf",
-        }))}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
