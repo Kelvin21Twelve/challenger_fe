@@ -48,7 +48,7 @@ export default function DataTableProvider({ children }) {
       ...modelRest,
       data: filteredData,
     };
-  }, [makeState?.data, modelData?.data, modelRest]);
+  }, [makeState, modelData, modelRest]);
 
   const engineState = useMemo(() => {
     const data = engineData?.data || [];
@@ -63,37 +63,47 @@ export default function DataTableProvider({ children }) {
       ...engineRest,
       data: filteredData,
     };
-  }, [engineData?.data, engineRest, makeState?.data, modelState?.data]);
+  }, [engineData, engineRest, makeState, modelState]);
 
-  const colorState = useMemo(() => {
-    const data = colorData?.data || [];
+  const colorState = useMemo(
+    () => ({
+      ...colorRest,
+      data: colorData?.data || [],
+    }),
+    [colorData, colorRest],
+  );
 
-    return { data };
-  }, [colorData?.data, colorRest]);
+  const nationalityState = useMemo(
+    () => ({
+      ...nationalityRest,
+      data: nationalityData?.data || [],
+    }),
+    [nationalityData, nationalityRest],
+  );
 
-  const nationalityState = useMemo(() => {
-    const data = nationalityData?.data || [];
+  const visaState = useMemo(
+    () => ({
+      ...visaRest,
+      data: visaData?.data || [],
+    }),
+    [visaData, visaRest],
+  );
 
-    return { data };
-  }, [nationalityData?.data, nationalityRest]);
+  const vacationState = useMemo(
+    () => ({
+      ...vacationRest,
+      data: vacationData?.data || [],
+    }),
+    [vacationData, vacationRest],
+  );
 
-  const visaState = useMemo(() => {
-    const data = visaData?.data || [];
-
-    return { data };
-  }, [visaData?.data, visaRest]);
-
-  const vacationState = useMemo(() => {
-    const data = vacationData?.data || [];
-
-    return { data };
-  }, [vacationData?.data, vacationRest]);
-
-  const labourServiceTypeState = useMemo(() => {
-    const data = labourServiceTypeData?.data || [];
-
-    return { data };
-  }, [labourServiceTypeData?.data, labourServiceTypeRest]);
+  const labourServiceTypeState = useMemo(
+    () => ({
+      ...labourServiceTypeRest,
+      data: labourServiceTypeData?.data || [],
+    }),
+    [labourServiceTypeData, labourServiceTypeRest],
+  );
 
   const labourState = useMemo(() => {
     const data = labourData?.data || [];
@@ -108,55 +118,71 @@ export default function DataTableProvider({ children }) {
       ...labourRest,
       data: filteredData,
     };
-  }, [labourData?.data, labourRest, labourServiceTypeState?.data]);
+  }, [labourData, labourRest, labourServiceTypeState]);
 
-  const supplierState = useMemo(() => {
-    const data = supplierData?.data || [];
+  const supplierState = useMemo(
+    () => ({
+      ...supplierRest,
+      data: supplierData?.data || [],
+    }),
+    [supplierData, supplierRest],
+  );
 
-    return { data };
-  }, [supplierData?.data, supplierRest]);
+  const agencyState = useMemo(
+    () => ({
+      ...agencyRest,
+      data: agencyData?.data || [],
+    }),
+    [agencyData, agencyRest],
+  );
 
-  const agencyState = useMemo(() => {
-    const data = agencyData?.data || [];
+  const jobTitleState = useMemo(
+    () => ({
+      ...jobTitleRest,
+      data: jobTitleData?.data || [],
+    }),
+    [jobTitleData, jobTitleRest],
+  );
 
-    return { data };
-  }, [agencyData?.data, agencyRest]);
+  const brandState = useMemo(
+    () => ({
+      ...brandRest,
+      data: brandData?.data || [],
+    }),
+    [brandData, brandRest],
+  );
 
-  const jobTitleState = useMemo(() => {
-    const data = jobTitleData?.data || [];
+  const invoiceTypeState = useMemo(
+    () => ({
+      ...invoiceTypeRest,
+      data: invoiceTypeData?.data || [],
+    }),
+    [invoiceTypeData, invoiceTypeRest],
+  );
 
-    return { data };
-  }, [jobTitleData?.data, jobTitleRest]);
+  const expenseTypeState = useMemo(
+    () => ({
+      ...expenseTypeRest,
+      data: expenseTypeData?.data || [],
+    }),
+    [expenseTypeData, expenseTypeRest],
+  );
 
-  const brandState = useMemo(() => {
-    const data = brandData?.data || [];
+  const userState = useMemo(
+    () => ({
+      ...userRest,
+      data: userData?.data || [],
+    }),
+    [userData, userRest],
+  );
 
-    return { data };
-  }, [brandData?.data, brandRest]);
-
-  const invoiceTypeState = useMemo(() => {
-    const data = invoiceTypeData?.data || [];
-
-    return { data };
-  }, [invoiceTypeData?.data, invoiceTypeRest]);
-
-  const expenseTypeState = useMemo(() => {
-    const data = expenseTypeData?.data || [];
-
-    return { data };
-  }, [expenseTypeData?.data, expenseTypeRest]);
-
-  const userState = useMemo(() => {
-    const data = userData?.data || [];
-
-    return { data };
-  }, [userData?.data, userRest]);
-
-  const roleState = useMemo(() => {
-    const data = roleData?.data || [];
-
-    return { data };
-  }, [roleData?.data, roleRest]);
+  const roleState = useMemo(
+    () => ({
+      ...roleRest,
+      data: roleData?.data || [],
+    }),
+    [roleData, roleRest],
+  );
 
   const state = useMemo(
     () => ({
@@ -179,18 +205,22 @@ export default function DataTableProvider({ children }) {
       labourServiceType: labourServiceTypeState,
     }),
     [
-      visaData,
+      visaState,
       userState,
       makeState,
-      colorData,
+      roleState,
+      brandState,
       modelState,
+      colorState,
+      agencyState,
       labourState,
       engineState,
-      agencyState,
-      supplierState,
       vacationState,
-      nationalityData,
+      supplierState,
+      jobTitleState,
       expenseTypeState,
+      invoiceTypeState,
+      nationalityState,
       labourServiceTypeState,
     ],
   );
