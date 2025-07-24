@@ -4,5 +4,8 @@ export const getLogoEndpoint = "/get_logo";
 export const syncDbEndpoint = "/syncDB";
 export const loginEndpoint = "/login";
 export const commonDeleteEndpoint = "/common_delete/";
+export const jobCountEndpoint = "get_jobs_count";
+export const newSparePartsCountEndpoint = "get_newspare_count";
+export const usedSparePartsCountEndpoint = "get_usedspare_count";
 
 export const createMakeEndpoint = "/make";

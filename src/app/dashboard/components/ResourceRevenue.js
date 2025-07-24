@@ -10,12 +10,27 @@ import {
 
 import { ChartCardContainer } from "./ChartCardContainer";
 
-export function ResourceRevenue() {
+export function ResourceRevenue({ data }) {
   const [width, setWidth] = useState(0);
 
-  const data = [
-    { name: "Job Assigned", value: 30, color: "#dc3912" },
-    { name: "Job Completed", value: 70, color: "#3871cf" },
+  const { jobs_assigned, jobs_done, jobs_total } = data || {};
+
+  const chartData = [
+    {
+      name: "Job Assigned",
+      value: jobs_assigned || 0,
+      color: "#dc3912",
+    },
+    {
+      name: "Job Completed",
+      value: jobs_done || 0,
+      color: "#3871cf",
+    },
+    {
+      name: "Total Jobs",
+      value: jobs_total - (jobs_assigned + jobs_done),
+      color: "#f4b400",
+    },
   ];
 
   return (
@@ -38,8 +53,8 @@ export function ResourceRevenue() {
 
               <Tooltip />
 
-              <Pie data={data} dataKey="value">
-                {data.map((item) => (
+              <Pie data={chartData} dataKey="value">
+                {chartData.map((item) => (
                   <Cell key={`cell-${item.name}`} fill={item.color} />
                 ))}
               </Pie>

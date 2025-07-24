@@ -1,4 +1,5 @@
 import { useState } from "react";
+import dayjs from "dayjs";
 import {
   Bar,
   XAxis,
@@ -10,42 +11,71 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+import { useNewGetSparePartsCount, useGetUsedSparePartsCount } from "@/queries";
+
 import { ChartCardContainer } from "./ChartCardContainer";
+
+const month1 = dayjs().format("MMMM");
+const month2 = dayjs().subtract(1, "month").format("MMMM");
+const month3 = dayjs().subtract(2, "month").format("MMMM");
 
 export function EarningsOverview() {
   const [width, setWidth] = useState(0);
 
+  const { data: newCounts } = useNewGetSparePartsCount();
+  const { data: usedCounts } = useGetUsedSparePartsCount();
+
+  const {
+    NewSpareParts1,
+    NewSpareParts2,
+    NewSpareParts3,
+    CustomersNewSpareParts1,
+    CustomersNewSpareParts2,
+    CustomersNewSpareParts3,
+  } = newCounts || {};
+
+  const {
+    UsedSpareParts1,
+    UsedSpareParts2,
+    UsedSpareParts3,
+    CustomersUsedSpareParts1,
+    CustomersUsedSpareParts2,
+    CustomersUsedSpareParts3,
+  } = usedCounts || {};
+
   const data = [
     {
-      name: "January",
-      new_parts_sales: 2,
-      used_parts_sales: 6,
-      new_parts_purchases: 5,
-      used_parts_purchases: 7,
+      name: month3,
+      used_parts_sales: UsedSpareParts3,
+      used_parts_purchases: NewSpareParts3,
+      new_parts_sales: CustomersNewSpareParts3,
+      new_parts_purchases: CustomersUsedSpareParts3,
     },
     {
-      name: "February",
-      new_parts_sales: 2,
-      used_parts_sales: 6,
-      new_parts_purchases: 5,
-      used_parts_purchases: 7,
+      name: month2,
+      used_parts_sales: UsedSpareParts2,
+      used_parts_purchases: NewSpareParts2,
+      new_parts_sales: CustomersNewSpareParts2,
+      new_parts_purchases: CustomersUsedSpareParts2,
     },
     {
-      name: "March",
-      new_parts_sales: 2,
-      used_parts_sales: 6,
-      new_parts_purchases: 5,
-      used_parts_purchases: 7,
+      name: month1,
+      used_parts_sales: UsedSpareParts1,
+      used_parts_purchases: NewSpareParts1,
+      new_parts_sales: CustomersNewSpareParts1,
+      new_parts_purchases: CustomersUsedSpareParts1,
     },
   ];
 
   return (
     <ChartCardContainer label="Earnings Overview">
       <div>
-        <div className="pb-5 pt-0 font-medium">
-          <div className="text-base text-[#757575]">Company Performance</div>
-          <div className="text-sm text-[#bdbdbd]">
-            Spare Parts Purchase and sales: 2025
+        <div className="pb-5 pt-0">
+          <div className="text-base font-medium text-[#757575]">
+            Company Performance
+          </div>
+          <div className="text-sm font-medium text-[#bdbdbd]">
+            Spare Parts Purchase and sales: {dayjs().format("YYYY")}
           </div>
         </div>
         <div
