@@ -5,9 +5,13 @@ import { Button, Typography, Table, Input } from "antd";
 
 import SparePartsPaymentsModal from "@/modals/accounts/SparePartsPayment";
 
+import { useSupplierPayments } from "@/queries";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useSupplierPayments();
+
   const [isOpenForm, setIsOpenForm] = useState(false);
 
   return (
@@ -25,41 +29,42 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
             title: "Invoice No",
-            dataIndex: "plate_no",
+            dataIndex: "inv_no",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Supplier Name",
-            dataIndex: "customer",
+            dataIndex: "supplier_name",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Invoice Type",
-            dataIndex: "car_view",
+            dataIndex: "inv_type",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Item Code",
-            dataIndex: "car_type",
+            dataIndex: "item_code",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Total Amount",
-            dataIndex: "model",
+            dataIndex: "total_amt",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Balance Amount",
-            dataIndex: "car_make",
+            dataIndex: "remaining_amt",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Quantity",
-            dataIndex: "engine_type",
+            dataIndex: "purchase_qty",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -73,19 +78,10 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
+        dataSource={data || []}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,

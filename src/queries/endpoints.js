@@ -16,3 +16,4 @@ export const printCompleteJobDetailsEndpoint = "/print_complete_jobcard";
 
 export const getCarDetailsEndpoint = "/get_car_details";
 export const getUserPartsEndpoint = "/get_user_parts_details";
+export const getSupplierPaymentsEndpoint = "/get_purchase_history";
