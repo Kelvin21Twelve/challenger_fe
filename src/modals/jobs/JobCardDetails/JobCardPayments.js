@@ -1,0 +1,216 @@
+"use client";
+
+import { useEffect } from "react";
+import { Modal, Form, Table, Input, Select, Button } from "antd";
+
+import { getPaymentMethod } from "@/utils";
+import {
+  useSyncDbQuery,
+  usePaymentInsert,
+  useJobCardPaymentsPrint,
+  useGetJobCardPaymentList,
+} from "@/queries";
+
+import { RoundTickIcon, PrintIcon } from "@/assets/icons/actions";
+
+import { faClose } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import FiledSet from "@/components/FiledSet";
+
+const { useForm, Item, useWatch } = Form;
+const { Option } = Select;
+
+export default function CreateJobCard({
+  open,
+  jobId,
+  jobNo,
+  onClose,
+  calculations,
+  onSetPaidAmount,
+}) {
+  const [form] = useForm();
+  const payBy = useWatch("pay_by", form);
+
+  const { mutate } = usePaymentInsert();
+  const { data, isLoading } = useGetJobCardPaymentList(jobNo);
+  const { mutate: handlePrint, data: printData } =
+    useJobCardPaymentsPrint(jobId);
+
+  const sumOfTotal = data?.data?.reduce(
+    (acc, { amount }) => acc + Number(amount || 0),
+    0,
+  );
+
+  const handleClose = () => {
+    form.resetFields();
+    onClose();
+  };
+
+  useEffect(() => {
+    if (printData?.view) window.open(printData?.view);
+  }, [printData]);
+
+  useEffect(() => {
+    onSetPaidAmount(sumOfTotal);
+  }, [onSetPaidAmount, sumOfTotal]);
+
+  useEffect(() => {
+    if (data) {
+      const { overdue } = data || {};
+      form.setFieldValue("overdue", overdue);
+    }
+  }, [data, form]);
+
+  useEffect(() => {
+    if (calculations && open) {
+      const { grand_total, balance } = calculations || {};
+      form.setFieldValue("balance", balance);
+      form.setFieldValue("grand_total", grand_total);
+    }
+  }, [calculations, form, open]);
+
+  return (
+    <Modal
+      open={open}
+      width={1024}
+      footer={null}
+      title="Payments"
+      onCancel={handleClose}
+    >
+      <div className="grid grid-cols-2 gap-5 pt-5">
+        <div>
+          <FiledSet label="All Payment List">
+            <div>
+              <div className="flex justify-end items-center pb-2 gap-2">
+                <div className="font-semibold">Search: </div>
+                <div>
+                  <Input />
+                </div>
+              </div>
+              <Table
+                columns={[
+                  {
+                    key: "amount",
+                    title: "Amount",
+                    dataIndex: "amount",
+                    render: (_, item) =>
+                      typeof item.amount === "number" ? item.amount : "-",
+                    sorter: (a, b) => Number(a.amount) - Number(b.amount),
+                  },
+                  {
+                    key: "pay_by",
+                    title: "Pay By",
+                    dataIndex: "pay_by",
+                    render: (_, item) => getPaymentMethod(item.pay_by),
+                    sorter: (a, b) => String(a.pay_by).localeCompare(b.pay_by),
+                  },
+                  {
+                    key: "remaining",
+                    title: "Remaining",
+                    dataIndex: "remaining",
+                    render: (_, item) =>
+                      typeof item.remaining === "number" ? item.remaining : "-",
+                    sorter: (a, b) => Number(a.remaining) - Number(b.remaining),
+                  },
+                ]}
+                bordered
+                size="small"
+                pagination={false}
+                scroll={{ y: 388 }}
+                loading={isLoading}
+                dataSource={data?.data || []}
+                className="border-[#dfe0e1]"
+              />
+            </div>
+          </FiledSet>
+        </div>
+        <div>
+          <FiledSet label="Form">
+            <Form
+              form={form}
+              onFinish={mutate}
+              labelCol={{ span: 8 }}
+              initialValues={{
+                amount: 0,
+                balance: 0,
+                overdue: 0,
+                auth_code: "",
+                job_id: jobId,
+                grand_total: 0,
+              }}
+              className="[&_label]:w-full [&_label]:!h-full [&_label]:whitespace-break-spaces [&_label]:text-left"
+            >
+              <Item name="job_id" hidden />
+              <Item name="amount" label="Amount To Pay" colon={false}>
+                <Input
+                  min={0}
+                  size="large"
+                  type="number"
+                  placeholder="Amount"
+                />
+              </Item>
+
+              <Item label="Pay By" name="pay_by" colon={false}>
+                <Select size="large" placeholder="Pay By">
+                  <Option value="1">Cash</Option>
+                  <Option value="2">K-Net</Option>
+                  <Option value="3">Visa</Option>
+                  <Option value="4">Master</Option>
+                </Select>
+              </Item>
+
+              {["2", "3", "4"].includes(payBy) && (
+                <Item label="Authorization Code" name="auth_code" colon={false}>
+                  <Input placeholder="Total" size="large" />
+                </Item>
+              )}
+
+              <Item label="Total" name="grand_total" colon={false}>
+                <Input placeholder="Total" disabled size="large" />
+              </Item>
+
+              <Item name="balance" label="Balance" colon={false}>
+                <Input placeholder="Balance" size="large" />
+              </Item>
+
+              <Item name="overdue" label="Overdue Amount" colon={false}>
+                <Input placeholder="Overdue Amount" disabled size="large" />
+              </Item>
+
+              <div className="flex items-start gap-1.5 justify-end [&_svg]:w-5 [&_button]:min-w-10">
+                <Button
+                  size="small"
+                  title="Print"
+                  type="primary"
+                  onClick={handlePrint}
+                >
+                  <PrintIcon />
+                </Button>
+                <Button
+                  size="small"
+                  title="Close"
+                  type="primary"
+                  htmlType="button"
+                  onClick={handleClose}
+                  className="!bg-[#dc3545]"
+                >
+                  <FontAwesomeIcon icon={faClose} />
+                </Button>
+                <Button
+                  size="small"
+                  title="Save"
+                  type="primary"
+                  htmlType="submit"
+                  className="!bg-[#28a745]"
+                >
+                  <RoundTickIcon />
+                </Button>
+              </div>
+            </Form>
+          </FiledSet>
+        </div>
+      </div>
+    </Modal>
+  );
+}

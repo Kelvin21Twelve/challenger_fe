@@ -1,6 +1,23 @@
 import FiledSet from "@/components/FiledSet";
 
-export default function JobCardInfoContainer() {
+export default function JobCardInfoContainer({ data }) {
+  const {
+    car_engine,
+    entry_date,
+    entry_time,
+    kilo_meters,
+    cust_name,
+    view_type,
+    plate_no,
+    agency,
+    cab_no,
+    color,
+    job_no,
+    model,
+    phone,
+    data: createdBy,
+  } = data;
+
   return (
     <FiledSet label="Job Card Details">
       <div className="grid grid-cols-2 gap-4">
@@ -14,31 +31,31 @@ export default function JobCardInfoContainer() {
           <tbody>
             <tr>
               <td>Job No :</td>
-              <td>81491</td>
+              <td>{job_no}</td>
             </tr>
             <tr>
               <td>Customer :</td>
-              <td>Adam</td>
+              <td>{cust_name}</td>
             </tr>
             <tr>
               <td>Car Agency :</td>
-              <td>ABC</td>
+              <td>{agency}</td>
             </tr>
             <tr>
-              <td>Model Year:</td>
-              <td>2024-2025</td>
+              <td>Model Year :</td>
+              <td>{model}</td>
             </tr>
             <tr>
               <td>Car Type :</td>
-              <td>demo car - demo model</td>
+              <td>{view_type}</td>
             </tr>
             <tr>
               <td>Car Color :</td>
-              <td>Gray</td>
+              <td>{color}</td>
             </tr>
             <tr>
               <td>Cab No :</td>
-              <td>1</td>
+              <td>{cab_no}</td>
             </tr>
           </tbody>
         </table>
@@ -53,31 +70,31 @@ export default function JobCardInfoContainer() {
           <tbody>
             <tr>
               <td>Phone :</td>
-              <td>66660889</td>
+              <td>{phone}</td>
             </tr>
             <tr>
               <td>Plate No :</td>
-              <td>880011</td>
+              <td>{plate_no}</td>
             </tr>
             <tr>
               <td>Entry Date :</td>
-              <td>2023-04-17</td>
+              <td>{entry_date}</td>
             </tr>
             <tr>
               <td>Entry Time :</td>
-              <td>11:32:52</td>
+              <td>{entry_time}</td>
             </tr>
             <tr>
               <td>Kilometers :</td>
-              <td>110055</td>
+              <td>{kilo_meters}</td>
             </tr>
             <tr>
               <td>Created By :</td>
-              <td>Admin</td>
+              <td>{createdBy}</td>
             </tr>
             <tr>
               <td>Engine :</td>
-              <td>sillinder v8</td>
+              <td>{car_engine}</td>
             </tr>
           </tbody>
         </table>

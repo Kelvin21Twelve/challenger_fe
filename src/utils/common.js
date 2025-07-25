@@ -182,3 +182,29 @@ export const permissions = [
   ...item,
   slugs: item.actions.map((action) => `${item.baseValue}-${action}`),
 }));
+
+export const paymentMethodOptions = [
+  {
+    label: "Cash",
+    value: "1",
+  },
+  {
+    label: "K-NET",
+    value: "2",
+  },
+  {
+    label: "Visa",
+    value: "3",
+  },
+  {
+    label: "Master",
+    value: "4",
+  },
+  {
+    label: "Labour Discount",
+    value: "5",
+  },
+];
+
+export const getPaymentMethod = (payBy) =>
+  paymentMethodOptions.find((item) => item.value == payBy)?.label;

@@ -15,7 +15,18 @@ import CreateEditLabour from "@/modals/settings/CreateEditLabour";
 import CreateCustomerModal from "@/modals/customers/CreateCustomer";
 import CreateUsedSparePartsModal from "@/modals/inventory/CreateUsedSpareParts";
 
-export default function JobCardDetails({ open, onClose }) {
+import JobCardPaymentsModal from "./JobCardPayments";
+
+import { useGetJobCardCreatedDetails, useSyncDbQuery } from "@/queries";
+
+export default function JobCardDetails({ data = {}, open, onClose }) {
+  const { data: calculations } = useSyncDbQuery("JobCardsCalculation");
+  const { data: jobCreatedDetails } = useGetJobCardCreatedDetails(data.job_no);
+
+  const [paidAmount, setPaidAmount] = useState(0);
+
+  const [isCreatePaymentModalOpen, setIsCreatePaymentModalOpen] =
+    useState(false);
   const [isCreateCarModalOpen, setIsCreateCarModalOpen] = useState(false);
   const [isCreateCustomerModalOpen, setIsCreateCustomerModalOpen] =
     useState(false);
@@ -23,11 +34,27 @@ export default function JobCardDetails({ open, onClose }) {
   const [isCreateUsedSparePartsOpen, setIsCreateUsedSparePartsOpen] =
     useState(false);
 
+  const { id: jobId, type: carType } = data || {};
+
+  const combinedInfo = {
+    ...data,
+    ...jobCreatedDetails,
+  };
+
+  const jobCalculation = calculations?.data?.find(
+    (item) => item.job_id == jobId,
+  );
+
   return (
     <Modal
       title={
         <ModalHeader
+          calculations={{
+            ...jobCalculation,
+            paid_amount: paidAmount,
+          }}
           onClickCar={() => setIsCreateCarModalOpen(true)}
+          onClickPayments={() => setIsCreatePaymentModalOpen(true)}
           onClickCustomer={() => setIsCreateCustomerModalOpen(true)}
         />
       }
@@ -39,13 +66,21 @@ export default function JobCardDetails({ open, onClose }) {
       <div className="p-3">
         <div className="grid grid-cols-2 gap-8">
           <div className="flex flex-col gap-8">
-            <JobCardInfoContainer />
-            <SparePartsInvoice />
-            <Labours onClickAddNew={() => setIsCreateLabourModalOpen(true)} />
+            <JobCardInfoContainer data={combinedInfo} />
+            <SparePartsInvoice calculations={jobCalculation} jobId={jobId} />
+            <Labours
+              jobId={jobId}
+              carType={carType}
+              calculations={jobCalculation}
+              discount={Number(combinedInfo.labour_desc || 0)}
+              onClickAddNew={() => setIsCreateLabourModalOpen(true)}
+            />
           </div>
           <div className="flex flex-col gap-8">
-            <ActionContainer />
+            <ActionContainer jobId={jobId} data={combinedInfo} />
             <UsedSpareParts
+              jobId={jobId}
+              calculations={jobCalculation}
               onClickAddNew={() => setIsCreateUsedSparePartsOpen(true)}
             />
           </div>
@@ -55,11 +90,13 @@ export default function JobCardDetails({ open, onClose }) {
       <CreateCarModal
         isReadOnly
         open={isCreateCarModalOpen}
+        dataId={data?.vehicle_id || ""}
         onClose={() => setIsCreateCarModalOpen(false)}
       />
 
       <CreateCustomerModal
         isReadOnly
+        dataId={data?.cust_name_id || ""}
         open={isCreateCustomerModalOpen}
         onClose={() => setIsCreateCustomerModalOpen(false)}
       />
@@ -72,6 +109,15 @@ export default function JobCardDetails({ open, onClose }) {
       <CreateUsedSparePartsModal
         open={isCreateUsedSparePartsOpen}
         onClose={() => setIsCreateUsedSparePartsOpen(false)}
+      />
+
+      <JobCardPaymentsModal
+        calculations={jobCalculation}
+        jobId={combinedInfo?.id || ""}
+        open={isCreatePaymentModalOpen}
+        onSetPaidAmount={setPaidAmount}
+        jobNo={combinedInfo?.job_no || ""}
+        onClose={() => setIsCreatePaymentModalOpen(false)}
       />
     </Modal>
   );

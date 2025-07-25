@@ -1,84 +1,193 @@
-import { Table, Button, Input, Select } from "antd";
+import { useState, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Table, Button, Input, Select, Form } from "antd";
 
 import { PlusIcon, TrashIcon, PencilIcon } from "@/assets/icons/actions";
 
 import FiledSet from "@/components/FiledSet";
 
-function SparePartsForm({ onClickAddNew }) {
+import {
+  useSyncDbQuery,
+  useCommonDelete,
+  useJobCardUsedPartsInsert,
+  useGetJobCardUsedSparePartsList,
+} from "@/queries";
+import { showConfirmBox } from "@/utils";
+
+import { updateCommonJobCardCalculation } from "./common";
+import UpdateUsedSparePartsModal from "./UpdateUsedSparePartsModal";
+
+const { Item, useForm } = Form;
+
+function SparePartsForm({ jobId, onClickAddNew }) {
+  const [form] = useForm();
+  const queryClient = useQueryClient();
+
+  const { mutate: submit, data: response } = useJobCardUsedPartsInsert();
+
+  const { data: usedSpareParts, isLoading: usedSparePartsLoading } =
+    useGetJobCardUsedSparePartsList();
+
+  const handleSubmit = () => {
+    const { id } = form.getFieldsValue();
+    const item = usedSpareParts?.data?.find((item) => item.id == id) || {};
+
+    if (!item?.id) return;
+
+    const payload = {
+      ...item,
+      job_id: jobId,
+    };
+
+    submit(payload);
+  };
+
+  useEffect(() => {
+    if (response?.success)
+      updateCommonJobCardCalculation(queryClient, response?.used_part_calc);
+  }, [queryClient, response]);
+
   return (
-    <div className="flex items-center gap-4 justify-between pb-4">
-      <div className="inline-flex gap-4">
-        <Select showSearch options={[]} placeholder="Select Labour" />
+    <Form form={form} onFinish={handleSubmit}>
+      <div className="flex items-center gap-4 justify-between pb-4">
+        <div className="inline-flex gap-4">
+          <Item name="id" noStyle required>
+            <Select
+              showSearch
+              className="min-w-80"
+              loading={usedSparePartsLoading}
+              placeholder="Select Used Spare Parts"
+              options={usedSpareParts?.data?.map((item) => ({
+                label: item.item_name,
+                value: item.id,
+              }))}
+            />
+          </Item>
+        </div>
+        <div className="inline-flex gap-2">
+          <Button type="primary" htmlType="submit">
+            Add
+          </Button>
+          <Button type="primary" htmlType="button" onClick={onClickAddNew}>
+            <PlusIcon />
+          </Button>
+        </div>
       </div>
-      <div className="inline-flex gap-2">
-        <Button type="primary">Add</Button>
-        <Button type="primary" onClick={onClickAddNew}>
-          <PlusIcon />
-        </Button>
-      </div>
-    </div>
+    </Form>
   );
 }
 
-export default function UsedSpareParts({ onClickAddNew }) {
+export default function UsedSpareParts({ onClickAddNew, jobId }) {
+  const queryClient = useQueryClient();
+
+  const { data, isLoading } = useSyncDbQuery("CustomersUsedSpareParts");
+  const { mutate, data: response } = useCommonDelete("CustomersUsedSpareParts");
+
+  const [deleteId, setDeleteId] = useState(null);
+  const [modalData, setModalData] = useState(null);
+
+  const filteredData = (data?.data || []).filter(
+    (item) => item.job_id === jobId,
+  );
+
+  const total = filteredData.reduce(
+    (acc, { quantity, price }) => acc + Number(quantity) * Number(price),
+    0,
+  );
+
+  useEffect(() => {
+    if (deleteId) mutate(deleteId);
+  }, [deleteId, mutate]);
+
+  useEffect(() => {
+    if (response?.success) setDeleteId(null);
+  }, [deleteId, jobId, queryClient, response]);
+
+  useEffect(() => {
+    if (response?.success) {
+      updateCommonJobCardCalculation(queryClient, response?.used_part_calc);
+    }
+  }, [queryClient, response]);
+
   return (
     <FiledSet label="Used Spare Parts">
       <div className="py-1">
-        <SparePartsForm onClickAddNew={onClickAddNew} />
+        <SparePartsForm jobId={jobId} onClickAddNew={onClickAddNew} />
         <Table
-          bordered
-          className="border-[#dfe0e1]"
           columns={[
             {
-              key: "note",
-              dataIndex: "note",
+              key: "item_name",
               title: "Item Name",
+              dataIndex: "item_name",
+              sorter: (a, b) => String(a.item_name).localeCompare(b.item_name),
             },
             {
-              key: "date",
-              dataIndex: "date",
+              width: 100,
+              key: "quantity",
               title: "Quantity",
+              dataIndex: "quantity",
+              sorter: (a, b) => Number(a.quantity) - Number(b.quantity),
             },
             {
-              key: "username",
+              width: 100,
+              key: "price",
               title: "Price",
-              dataIndex: "username",
-              sorter: (a, b) => a.age - b.age,
+              dataIndex: "price",
+              sorter: (a, b) => Number(a.price) - Number(b.price),
             },
             {
+              width: 100,
               key: "delete",
               title: "Action",
               dataIndex: "delete",
-              render: () => (
+              render: (_, item) => (
                 <div className="flex gap-1">
-                  <Button type="primary">
+                  <Button
+                    size="small"
+                    type="primary"
+                    onClick={() => setModalData(item)}
+                  >
                     <PencilIcon />
                   </Button>
-                  <Button type="primary" danger>
+                  <Button
+                    danger
+                    size="small"
+                    type="primary"
+                    onClick={() =>
+                      showConfirmBox().then(
+                        ({ isConfirmed }) =>
+                          isConfirmed && setDeleteId(item.id),
+                      )
+                    }
+                  >
                     <TrashIcon />
                   </Button>
                 </div>
               ),
             },
           ]}
-          dataSource={Array.from({ length: 5 }).map((item, index) => ({
-            id: index,
-            username: "Admin",
-            date: "2025-02-17",
-            note: "asfasfasfasfasf",
-          }))}
-          pagination={{
-            hideOnSinglePage: true,
-          }}
+          bordered
+          size="small"
+          pagination={false}
+          scroll={{ y: 222 }}
+          loading={isLoading}
+          dataSource={filteredData}
+          className="border-[#dfe0e1]"
         />
 
         <div className="flex justify-end pt-5">
           <div className="flex items-center gap-2">
             <div className="whitespace-nowrap font-semibold">Total:</div>
-            <Input size="large" />
+            <Input disabled value={total} />
           </div>
         </div>
       </div>
+
+      <UpdateUsedSparePartsModal
+        data={modalData}
+        open={!!modalData}
+        onClose={() => setModalData(null)}
+      />
     </FiledSet>
   );
 }

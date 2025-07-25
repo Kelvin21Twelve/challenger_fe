@@ -1,74 +1,121 @@
+import { useState, useEffect } from "react";
 import { Table, Button, Input } from "antd";
+import { useQueryClient } from "@tanstack/react-query";
+
+import { showConfirmBox } from "@/utils";
+import { useGetSparePartsInvoices, useCommonDelete } from "@/queries";
+
+import { updateCommonJobCardCalculation } from "./common";
 
 import { TrashIcon } from "@/assets/icons/actions";
 
 import FiledSet from "@/components/FiledSet";
 
-export default function SparePartsInvoice() {
+export default function SparePartsInvoice({ jobId }) {
+  const queryClient = useQueryClient();
+  const { data, isLoading } = useGetSparePartsInvoices(jobId || "");
+  const { mutate, data: response } = useCommonDelete("CustomersNewSpareParts");
+
+  const filteredData = data?.data || [];
+  const total = filteredData.reduce((acc, item) => acc + item.total, 0);
+
+  const [deleteId, setDeleteId] = useState(null);
+
+  useEffect(() => {
+    if (deleteId) mutate(deleteId);
+  }, [deleteId, mutate]);
+
+  useEffect(() => {
+    if (response?.success) {
+      queryClient.setQueryData(
+        ["get-spare-parts-invoices", jobId],
+        (oldData) => ({
+          data: oldData?.data?.filter?.((item) => item.id !== deleteId),
+        }),
+      );
+
+      setDeleteId(null);
+    }
+  }, [deleteId, jobId, queryClient, response]);
+
+  useEffect(() => {
+    if (response?.success) {
+      updateCommonJobCardCalculation(queryClient, response?.used_part_calc);
+    }
+  }, [queryClient, response]);
+
   return (
     <FiledSet label="Spare Parts Invoice">
       <div className="py-3">
         <Table
           bordered
+          size="small"
+          pagination={false}
+          loading={isLoading}
+          scroll={{ y: 222 }}
+          dataSource={filteredData}
           className="border-[#dfe0e1]"
           columns={[
             {
-              key: "note",
-              dataIndex: "note",
+              key: "item_code",
               title: "Item Code",
-              sorter: (a, b) => a.age - b.age,
+              dataIndex: "item_code",
+              sorter: (a, b) => String(a.item_code).localeCompare(b.item_code),
             },
             {
-              key: "date",
-              dataIndex: "date",
+              key: "item",
               title: "Item",
-              sorter: (a, b) => a.age - b.age,
+              dataIndex: "item",
+              sorter: (a, b) => String(a.item).localeCompare(b.item),
             },
             {
-              key: "username",
+              width: 110,
+              key: "quantity",
               title: "Quantity",
-              dataIndex: "username",
-              sorter: (a, b) => a.age - b.age,
+              dataIndex: "quantity",
+              sorter: (a, b) => Number(a.quantity) - Number(b.quantity),
             },
             {
-              key: "username",
+              width: 100,
+              key: "price",
               title: "Price",
-              dataIndex: "username",
-              sorter: (a, b) => a.age - b.age,
+              dataIndex: "price",
+              sorter: (a, b) => Number(a.price) - Number(b.price),
             },
             {
-              key: "username",
+              width: 100,
+              key: "total",
               title: "Total",
-              dataIndex: "username",
-              sorter: (a, b) => a.age - b.age,
+              dataIndex: "total",
+              sorter: (a, b) => Number(a.total) - Number(b.total),
             },
             {
+              width: 80,
               key: "delete",
               title: "Delete",
               dataIndex: "delete",
-              render: () => (
-                <Button type="primary" danger>
+              render: (_, item) => (
+                <Button
+                  danger
+                  size="small"
+                  type="primary"
+                  onClick={() =>
+                    showConfirmBox().then(
+                      ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
+                    )
+                  }
+                >
                   <TrashIcon />
-                  <div>Delete</div>
                 </Button>
               ),
             },
           ]}
-          dataSource={Array.from({ length: 5 }).map((item, index) => ({
-            id: index,
-            username: "Admin",
-            date: "2025-02-17",
-            note: "asfasfasfasfasf",
-          }))}
-          pagination={{
-            hideOnSinglePage: true,
-          }}
         />
 
         <div className="flex justify-end pt-5">
           <div className="flex items-center gap-2">
-            <div>Total:</div>
-            <Input size="large" />
+            <div className="font-bold pr-2 leading-none">Total:</div>
+            <Input value={total} disabled className="!w-full" />
           </div>
         </div>
       </div>

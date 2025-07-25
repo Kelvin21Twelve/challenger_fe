@@ -1,62 +1,236 @@
-import { Checkbox, Input, Form, DatePicker, Select } from "antd";
+import Swal from "sweetalert2";
+import { useEffect, useState } from "react";
+import { Checkbox, Input, Form, Select, Spin } from "antd";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faLock, faUnlockAlt } from "@fortawesome/free-solid-svg-icons";
 
 import FiledSet from "@/components/FiledSet";
 
-const { Item } = Form;
+import { useJobCardUpdate, useJobCardLockUnlock } from "@/queries";
 
-function CheckboxItem({ label }) {
-  return (
-    <div>
-      <Checkbox />
-      <span className="font-medium ml-2 text-sm">{label}</span>
-    </div>
-  );
-}
+const { Item, useForm } = Form;
 
-export default function ActionContainer() {
+export default function ActionContainer({ jobId, data }) {
+  const [form] = useForm();
+
+  const { mutate: lockMutate, data: responseCardLockUnlock } =
+    useJobCardLockUnlock();
+
+  const {
+    error,
+    mutate,
+    isError,
+    isPending,
+    isSuccess,
+    data: response,
+  } = useJobCardUpdate(jobId);
+  const isLoading = isPending && !isSuccess && !isError;
+
+  const [locked, setLocked] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
+  const [initialFormValues, setInitialFormValues] = useState({
+    ...data,
+    approved: data.approved === "yes",
+    returned: data.returned === "yes",
+    warranty: data.warranty === "yes",
+  });
+
+  const onFormValuesChange = (changedValues, allValues) => {
+    const changed = Object.keys(allValues).some(
+      (key) => allValues[key] !== initialFormValues[key],
+    );
+
+    setHasChanges(changed);
+  };
+
+  const toggleLocked = () => {
+    lockMutate({ job_id: jobId, status: !locked ? 1 : 0 });
+    setLocked((prev) => !prev);
+  };
+
+  useEffect(() => {
+    if (error) Swal.fire({ text: error.message });
+  }, [error]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (hasChanges) {
+        const data = form.getFieldsValue();
+        setInitialFormValues(data);
+        setHasChanges(false);
+        mutate({
+          ...data,
+          approved: data.approved ? "yes" : "",
+          returned: data.returned ? "yes" : "",
+          warranty: data.warranty ? "yes" : "",
+        });
+      }
+    }, 1000);
+
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [form, hasChanges, mutate]);
+
+  useEffect(() => {
+    if (data) setLocked(!!data?.lock_card);
+  }, [data]);
+
+  useEffect(() => {
+    const { success, lock_card } = responseCardLockUnlock || {};
+    if (success) {
+      Swal.fire({
+        text:
+          lock_card == "1"
+            ? "This job card is blocked"
+            : "This job card is unblocked",
+      });
+    }
+  }, [responseCardLockUnlock]);
+
   return (
     <FiledSet>
-      <div>
-        <div className="flex gap-6 mb-3">
-          <CheckboxItem label="Approved" />
-          <CheckboxItem label="Returned" />
-        </div>
+      <Form
+        form={form}
+        layout="vertical"
+        initialValues={initialFormValues}
+        onValuesChange={onFormValuesChange}
+      >
+        <div className="relative">
+          <div className="absolute -top-4 -right-2 p-1">
+            <button
+              type="button"
+              onClick={toggleLocked}
+              className="hover:animate-pulse cursor-pointer"
+            >
+              {locked == 0 ? (
+                <FontAwesomeIcon
+                  icon={faUnlockAlt}
+                  className="!text-[#ff283c]"
+                  style={{ width: 26, height: 26 }}
+                />
+              ) : (
+                <FontAwesomeIcon
+                  icon={faLock}
+                  className="!text-[#5fadbf]"
+                  style={{ width: 26, height: 26 }}
+                />
+              )}
+            </button>
+          </div>
+          <div className="flex gap-6 mb-2">
+            <Item name="approved" noStyle valuePropName="checked">
+              <Checkbox className="font-semibold">Approved</Checkbox>
+            </Item>
+            <Item name="returned" noStyle valuePropName="checked">
+              <Checkbox className="font-semibold">Returned</Checkbox>
+            </Item>
+          </div>
 
-        <Form layout="vertical">
           <div className="grid grid-cols-2 gap-y-2 gap-x-6">
             <div>
-              <CheckboxItem label="Warranty" />
+              <Item name="warranty" noStyle valuePropName="checked">
+                <Checkbox className="font-semibold">Warranty</Checkbox>
+              </Item>
               <div className="mt-2">
-                <Input />
+                <Item name="warranty_days">
+                  <Input />
+                </Item>
               </div>
             </div>
 
             <div>
-              <Item label="Delivery Date" className="!mb-0">
-                <DatePicker className="w-full" />
+              <Item
+                className="!mb-0"
+                name="delivery_date"
+                label="Delivery Date"
+              >
+                <Input disabled placeholder="" className="w-full" />
               </Item>
             </div>
 
             <div>
-              <Item label="Notes" className="!mb-0">
-                <Input />
+              <Item name="notes" label="Notes" className="!mb-0">
+                <Input.TextArea rows={4} />
               </Item>
             </div>
 
             <div>
-              <Item label="Requested Parts" className="!mb-0">
-                <Input />
+              <Item
+                className="!mb-0"
+                name="requested_parts"
+                label="Requested Parts"
+              >
+                <Input.TextArea rows={4} />
               </Item>
             </div>
 
             <div>
               <Item label="Status" className="!mb-0">
-                <Select showSearch options={[]} />
+                <Select
+                  className={isLoading ? "pointer-events-none" : ""}
+                  value={response?.status || data?.status}
+                  showSearch
+                  options={[
+                    {
+                      label: "Working",
+                      value: "working",
+                    },
+                    {
+                      label: "Delay",
+                      value: "delay",
+                    },
+                    {
+                      label: "Under Testing",
+                      value: "under_test",
+                    },
+                    {
+                      label: "Delivery",
+                      value: "delivery",
+                    },
+                    {
+                      label: "Paint",
+                      value: "paint",
+                    },
+                    {
+                      label: "Cancel Request",
+                      value: "cancel_req",
+                    },
+                    {
+                      label: "Print Request",
+                      value: "print_req",
+                    },
+                    {
+                      label: "Paid Wait",
+                      value: "paid_wait",
+                    },
+                    {
+                      label: "Clean Polish",
+                      value: "clean_polish",
+                    },
+                    {
+                      label: "On Change",
+                      value: "on_change",
+                    },
+                    {
+                      label: "Pending",
+                      value: "pending",
+                    },
+                  ]}
+                  onChange={(value) => mutate({ status: value })}
+                />
               </Item>
             </div>
+
+            {isLoading && (
+              <div className="flex gap-2 justify-end items-end text-xs font-medium text-gray-500">
+                <span>Saving Changes...</span>
+                <Spin size="small" />
+              </div>
+            )}
           </div>
-        </Form>
-      </div>
+        </div>
+      </Form>
     </FiledSet>
   );
 }

@@ -17,7 +17,9 @@ export function useCommonDelete(model) {
     onSuccess: ({ success }, deleteId) =>
       success &&
       queryClient.setQueryData(["sync-db", model], (oldData) => {
-        return { data: oldData.data.filter((item) => item.id !== deleteId) };
+        return {
+          data: oldData?.data?.filter?.((item) => item.id !== deleteId),
+        };
       }),
   });
 }

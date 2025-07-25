@@ -21,3 +21,22 @@ export const getSupplierPaymentsEndpoint = "/get_purchase_history";
 export const getCabHistoryEndpoint = "/get_cab_history?cab_no=:cab_no";
 
 export const searchGeneralLedgerEndpoint = "/general_ledger_search";
+
+export const jobCardSparePartsInvoiceEndpoint = "/get_new_spare_parts_useds";
+export const jobCardLabourListEndpoint = "/get_cust_labour_list";
+
+export const jobCardUsedSparePartsListEndpoint = "/get_used_spare_parts";
+export const jobCardLabourDropdownListEndpoint = "/get_labour";
+export const jobCardAddLabourEndpoint = "/add_customers_labours";
+export const jobCardUpdateLabourEndpoint = "/custs_labours_update/:id";
+
+export const jobCardUpdateEndpoint = "/job_card_update/:id";
+export const jobCardCreatedDetailsEndpoint = "/get_name_of_job_created";
+export const jobCardLabourDiscountUpdateEndpoint =
+  "/insert_labour_discount_entry";
+
+export const jobCardPaymentInsertEndpoint = "/payment_insert";
+export const jobPrintCustomerPaymentsEndpoint = "/print_customer_payment";
+export const jobUsedPartsInsertEndpoint = "/cust_used_spare_parts_insert";
+export const jobCardPaymentsTableEndpoint = "/get_payment_details";
+export const jobCardLockUnlockEndpoint = "/lock_unlock_jobcard";
