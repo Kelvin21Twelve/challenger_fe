@@ -3,21 +3,40 @@
 import { useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditColor({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
+    "color",
+    "CarColor",
+  );
 
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
+  const isEdit = !!data;
+
+  const handleFinish = (value) => {
+    if (isEdit) {
+      const payload = {
+        id: data.id,
+        ...value,
+      };
+      mutate(payload);
+    } else {
+      mutate(value);
+    }
   };
+
+  useEffect(() => {
+    if (isSuccess) {
+      form.resetFields();
+      onClose();
+    }
+  }, [isSuccess]);
 
   const handleClose = () => {
     form.resetFields();
@@ -28,7 +47,7 @@ export default function CreateEditColor({ open, onClose, data }) {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
 
-  const isEdit = !!data;
+  console.log("DATA COLOR::", data);
 
   return (
     <Modal

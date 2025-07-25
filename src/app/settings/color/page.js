@@ -6,12 +6,17 @@ import { Button, Typography, Table, Input } from "antd";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditColor from "@/modals/settings/CreateEditColor";
 import { DataTableContext } from "@/contexts/DataTableContext";
+import { useCommonDelete } from "@/queries";
+import { showConfirmBox } from "@/utils";
 
 const { Title } = Typography;
 
 export default function Page() {
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+  const { mutate } = useCommonDelete("CarColor");
   const { data, isLoading } = useContext(DataTableContext)?.color || {};
+
+  const [colorData, setColorData] = useState(null);
 
   return (
     <div>
@@ -48,8 +53,13 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  (setIsPopupVisible(true), setColorData(item));
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -60,8 +70,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(({ isConfirmed }) =>
+                    isConfirmed ? mutate(item.id) : null,
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -79,6 +97,7 @@ export default function Page() {
       <CreateEditColor
         open={isPopupVisible}
         onClose={() => setIsPopupVisible(false)}
+        data={colorData}
       />
     </div>
   );

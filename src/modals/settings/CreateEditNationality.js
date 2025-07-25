@@ -3,21 +3,39 @@
 import { useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate, useCreateEditMakeMutation } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditNationality({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
+    "nationality",
+    "Nationality",
+  );
 
   const isLoading = isPending && !isSuccess && !isError;
+  const isEdit = !!data;
 
   const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
+    if (isEdit) {
+      const payload = {
+        id: data.id,
+        ...form.getFieldsValue(),
+      };
+      mutate(payload);
+    } else {
+      mutate(form.getFieldsValue());
+    }
   };
+
+  useEffect(() => {
+    if (isSuccess) {
+      form.resetFields();
+      onClose();
+    }
+  }, [isSuccess]);
 
   const handleClose = () => {
     form.resetFields();
@@ -27,8 +45,6 @@ export default function CreateEditNationality({ open, onClose, data }) {
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
-
-  const isEdit = !!data;
 
   return (
     <Modal

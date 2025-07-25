@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-export function useCommonInsertUpdate(apiModel, syncDbModel) {
+export function useCommonInsertUpdate(apiModel, syncDbModel, record) {
   const queryClient = useQueryClient();
 
   const queryData = useMutation({
@@ -10,7 +10,10 @@ export function useCommonInsertUpdate(apiModel, syncDbModel) {
       const { id } = payload || {};
       const apiCall = !!id
         ? axios.put("/" + apiModel + "_update/" + id, payload)
-        : axios.post("/" + apiModel + "_insert", payload);
+        : axios.post(
+            "/" + apiModel + "_insert" + (record ? record : ""),
+            payload,
+          );
 
       const response = await apiCall;
       return response.data;

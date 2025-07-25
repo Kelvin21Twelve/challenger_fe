@@ -9,11 +9,13 @@ import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditEngineType from "@/modals/settings/CreateEditEngineType";
 
 import { showConfirmBox } from "@/utils";
+import { useCommonDelete } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
   const [modalData, setModalData] = useState(null);
+  const { mutate } = useCommonDelete("CarEngine");
   const { data, isLoading } = useContext(DataTableContext)?.engine || {};
 
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -98,9 +100,9 @@ export default function Page() {
                 type="primary"
                 danger
                 onClick={() =>
-                  showConfirmBox().then(({ isConfirmed }) => {
-                    if (isConfirmed) window.alert("delete");
-                  })
+                  showConfirmBox().then(({ isConfirmed }) =>
+                    isConfirmed ? mutate(item.id) : null,
+                  )
                 }
               >
                 <TrashIcon />

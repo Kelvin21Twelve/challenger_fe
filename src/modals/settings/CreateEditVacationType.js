@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { use, useEffect } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate } from "@/queries";
 import TextArea from "antd/es/input/TextArea";
 
 const { Item, useForm } = Form;
@@ -11,14 +11,31 @@ const { Item, useForm } = Form;
 export default function CreateEditVacationType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
+    "vac_type",
+    "VacationType",
+  );
 
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
+  const handleFinish = (value) => {
+    if (isEdit) {
+      const payload = {
+        id: data.id,
+        ...value,
+      };
+      mutate(payload);
+    } else {
+      mutate(value);
+    }
   };
+
+  useEffect(() => {
+    if (isSuccess) {
+      form.resetFields();
+      onClose();
+    }
+  }, [isSuccess]);
 
   const handleClose = () => {
     form.resetFields();
@@ -60,14 +77,14 @@ export default function CreateEditVacationType({ open, onClose, data }) {
           <Input size="large" placeholder="Name" />
         </Item>
         <Item
-          name="limit"
+          name="vac_limit"
           label="Limit"
           rules={[{ required: true, message: "Please enter limit" }]}
         >
           <Input size="large" placeholder="Limit" />
         </Item>
         <Item
-          name="isPayable"
+          name="is_payable"
           label="Is Payable"
           rules={[{ required: true, message: "Please select is payable" }]}
         >

@@ -6,12 +6,16 @@ import { Button, Typography, Table, Input } from "antd";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditNationality from "@/modals/settings/CreateEditNationality";
 import { DataTableContext } from "@/contexts/DataTableContext";
+import { showConfirmBox } from "@/utils";
+import { useCommonDelete } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+  const { mutate } = useCommonDelete("Nationality");
   const { data, isLoading } = useContext(DataTableContext)?.nationality || {};
+  const [nationalityData, setNationalityData] = useState(null);
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -47,8 +51,13 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  (setIsPopupVisible(true), setNationalityData(item));
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -59,8 +68,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(({ isConfirmed }) =>
+                    isConfirmed ? mutate(item.id) : null,
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -78,6 +95,7 @@ export default function Page() {
       <CreateEditNationality
         open={isPopupVisible}
         onClose={() => setIsPopupVisible(false)}
+        data={nationalityData}
       />
     </div>
   );

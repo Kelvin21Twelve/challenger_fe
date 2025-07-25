@@ -6,12 +6,16 @@ import { Button, Typography, Table, Input } from "antd";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditVisaType from "@/modals/settings/CreateEditVisaType";
 import { DataTableContext } from "@/contexts/DataTableContext";
+import { useCommonDelete } from "@/queries";
+import { showConfirmBox } from "@/utils";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { mutate } = useCommonDelete("VisaType");
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const { data, isLoading } = useContext(DataTableContext)?.visa || {};
+  const [visaData, setVisaData] = useState(null);
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -47,8 +51,11 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => (setIsPopupVisible(true), setVisaData(item))}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -59,8 +66,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(({ isConfirmed }) =>
+                    isConfirmed ? mutate(item.id) : null,
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -78,6 +93,7 @@ export default function Page() {
       <CreateEditVisaType
         open={isPopupVisible}
         onClose={() => setIsPopupVisible(false)}
+        data={visaData}
       />
     </div>
   );
