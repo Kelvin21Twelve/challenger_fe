@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Button, Typography, Form, Select, Input } from "antd";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -11,6 +11,8 @@ import {
   faEdit,
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
+
+import { useSyncDbQuery } from "@/queries";
 
 import AdditionFormModal from "@/modals/hrms/AdditionForm";
 import DeductionFormModal from "@/modals/hrms/DeductionForm";
@@ -51,17 +53,33 @@ function Actions() {
   );
 }
 
-function SearchForm() {
+function SearchForm({ employees, isLoading }) {
   return (
     <div className="pt-4">
       <Form layout="vertical">
         <div className="grid grid-cols-2 gap-8">
           <Item label="ID">
-            <Select placeholder="Search ID" showSearch options={[]} />
+            <Select
+              showSearch
+              isLoading={isLoading}
+              placeholder="Search ID"
+              options={employees.map((item) => ({
+                value: item.id,
+                label: item.id,
+              }))}
+            />
           </Item>
 
           <Item label="Name">
-            <Select placeholder="Search Name" showSearch options={[]} />
+            <Select
+              showSearch
+              isLoading={isLoading}
+              placeholder="Search Name"
+              options={employees.map((item) => ({
+                value: item.id,
+                label: item.name,
+              }))}
+            />
           </Item>
         </div>
       </Form>
@@ -148,65 +166,91 @@ function Sidebar({
   );
 }
 
-function EmployeeForm() {
+function EmployeeForm({
+  jobTitles,
+  visaTypes,
+  nationality,
+  jobTitleLoading,
+  visaTypesLoading,
+  nationalityLoading,
+}) {
   return (
     <div className="grow">
       <Form layout="vertical">
         <div className="grid grid-cols-3 gap-x-8 gap-y-0">
-          <Item label="ID">
+          <Item label="ID" name="id">
             <Input />
           </Item>
-          <Item label="Name">
+          <Item label="Name" name="name">
             <Input />
           </Item>
-          <Item label="Name in Arabic">
+          <Item label="Name in Arabic" name="name_in_arabic">
+            <Input />
+          </Item>
+          <Item label="Civil ID" name="civil_id">
+            <Input />
+          </Item>
+          <Item label="D.O.B." name="dob">
+            <Input />
+          </Item>
+          <Item label="Job Title" name="job_title">
+            <Select
+              showSearch
+              loading={jobTitleLoading}
+              options={jobTitles.map((item) => ({
+                value: item.id,
+                label: item.job_title,
+              }))}
+            />
+          </Item>
+          <Item label="Join Date" name="join_date">
+            <Input />
+          </Item>
+          <Item label="Nationality" name="nationality">
+            <Select
+              showSearch
+              loading={nationalityLoading}
+              options={nationality.map((item) => ({
+                label: item.nationality,
+                value: item.id,
+              }))}
+            />
+          </Item>
+          <Item label="Salary" name="salary">
+            <Input />
+          </Item>
+          <Item label="Email" name="email">
             <Input />
           </Item>
 
-          <Item label="Civil ID">
-            <Input />
-          </Item>
-          <Item label="D.O.B.">
-            <Input />
-          </Item>
-          <Item label="Job Title">
-            <Select showSearch options={[]} />
-          </Item>
-
-          <Item label="Join Date">
-            <Input />
-          </Item>
-          <Item label="Nationality">
-            <Select showSearch options={[]} />
-          </Item>
-          <Item label="Salary">
-            <Input />
-          </Item>
-
-          <Item label="Email">
-            <Input />
-          </Item>
           <Item label="Password">
             <Input />
           </Item>
-          <Item label="Visa Type">
-            <Select showSearch options={[]} />
+
+          <Item label="Visa Type" name="visa_type">
+            <Select
+              showSearch
+              options={visaTypes.map((item) => ({
+                label: item.visa_type,
+                value: item.id,
+              }))}
+              loading={visaTypesLoading}
+            />
           </Item>
 
-          <Item label="Visa Start">
+          <Item label="Visa Start" name="visa_start">
             <Input />
           </Item>
-          <Item label="Visa End">
+          <Item label="Visa End" name="visa_end">
             <Input />
           </Item>
-          <Item label="Pass No">
+          <Item label="Pass No" name="pass_no">
             <Input />
           </Item>
-
-          <Item label="Pass Start">
+          <Item label="Pass Start" name="pass_start">
             <Input />
           </Item>
-          <Item label="Pass End">
+          <Item label="Pass End" name="pass_end">
             <Input />
           </Item>
         </div>
@@ -216,12 +260,28 @@ function EmployeeForm() {
 }
 
 export default function Page() {
+  const { data: visaTypes, isLoading: visaTypesLoading } =
+    useSyncDbQuery("VisaType");
+
+  const { data: nationality, isLoading: nationalityLoading } =
+    useSyncDbQuery("Nationality");
+
+  const { data: jobTitles, isLoading: jobTitleLoading } =
+    useSyncDbQuery("JobTitle");
+
+  const { data: userData, isLoading } = useSyncDbQuery("User");
+
   const [isVacationFormModalOpen, setIsVacationFormModalOpen] = useState(false);
   const [isAbsenceFormModalOpen, setIsAbsenceFormModalOpen] = useState(false);
   const [isWarningFormModalOpen, setIsWarningFormModalOpen] = useState(false);
   const [isExcuseFormModalOpen, setIsExcuseFormModalOpen] = useState(false);
   const [isDeductionFormOpen, setIsDeductionFormOpen] = useState(false);
   const [isAdditionFormOpen, setIsAdditionFormOpen] = useState(false);
+
+  const employees = useMemo(
+    () => userData?.data?.filter((item) => item.department == "7") || [],
+    [userData],
+  );
 
   return (
     <div>
@@ -232,12 +292,19 @@ export default function Page() {
 
       <div className="border-b pb-3 border-[#e5e5e5]" />
 
-      <SearchForm />
+      <SearchForm employees={employees} isLoading={isLoading} />
 
       <div className="border-b pb-2.5 border-[#e5e5e5]" />
 
       <div className="pt-6 flex gap-8">
-        <EmployeeForm />
+        <EmployeeForm
+          visaTypes={visaTypes?.data || []}
+          jobTitles={jobTitles?.data || []}
+          jobTitleLoading={jobTitleLoading}
+          visaTypesLoading={visaTypesLoading}
+          nationality={nationality?.data || []}
+          nationalityLoading={nationalityLoading}
+        />
 
         <Sidebar
           onClickAddition={() => setIsAdditionFormOpen(true)}

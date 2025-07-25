@@ -15,3 +15,4 @@ export * from "./useGetUsedSpareParts";
 export * from "./useSupplierPayments";
 export * from "./useCabHistory";
 export * from "./useGeneralLedgerSearchMutation";
+export * from "./useSyncDbQuery";
