@@ -14,3 +14,4 @@ export * from "./useGetCarDetails";
 export * from "./useGetUsedSpareParts";
 export * from "./useSupplierPayments";
 export * from "./useCabHistory";
+export * from "./useGeneralLedgerSearchMutation";

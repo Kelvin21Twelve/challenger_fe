@@ -3,15 +3,24 @@
 import { useState } from "react";
 import { Button, Typography, Table, Form, DatePicker } from "antd";
 
-import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import { SearchIcon } from "@/assets/icons";
+import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateEditGeneralLedgerModal from "@/modals/accounts/CreateEditGeneralLedger";
 
+import { showConfirmBox } from "@/utils";
+import { useGeneralLedgerSearchMutation } from "@/queries";
+
+const { Item } = Form;
 const { Title } = Typography;
 
 export default function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const { data, isPending, isError, isSuccess, mutate } =
+    useGeneralLedgerSearchMutation();
+
+  const isLoading = isPending && !isError && !isSuccess;
 
   return (
     <div>
@@ -26,18 +35,26 @@ export default function Page() {
       </div>
 
       <div className="pt-3">
-        <Form layout="vertical">
+        <Form layout="vertical" onFinish={mutate}>
           <div className="flex items-start gap-3">
-            <Form.Item label="From Date">
+            <Item
+              label="From Date"
+              name="from_date"
+              rules={[{ required: true, message: "Field is required" }]}
+            >
               <DatePicker />
-            </Form.Item>
+            </Item>
 
-            <Form.Item label="To Date">
+            <Item
+              label="To Date"
+              name="to_date"
+              rules={[{ required: true, message: "Field is required" }]}
+            >
               <DatePicker />
-            </Form.Item>
+            </Item>
 
             <div className="pt-7">
-              <Button type="primary">
+              <Button type="primary" htmlType="submit">
                 <SearchIcon />
               </Button>
             </div>
@@ -47,42 +64,43 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="border-[#dfe0e1]"
         columns={[
           {
-            key: "note",
-            dataIndex: "note",
+            key: "id",
+            dataIndex: "id",
             title: "GLID",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "date",
-            dataIndex: "date",
+            key: "acc_no",
+            dataIndex: "acc_no",
             title: "Account",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
+            key: "date",
             title: "GL Date",
-            dataIndex: "username",
+            dataIndex: "date",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
+            key: "credit",
             title: "Credit",
-            dataIndex: "username",
+            dataIndex: "credit",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
+            key: "debit",
             title: "Debit",
-            dataIndex: "username",
+            dataIndex: "debit",
             sorter: (a, b) => a.age - b.age,
           },
           {
-            key: "username",
+            key: "description",
             title: "Description",
-            dataIndex: "username",
+            dataIndex: "description",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -91,7 +109,7 @@ export default function Page() {
             title: "Edit",
             dataIndex: "edit",
             render: () => (
-              <Button type="primary">
+              <Button type="primary" onClick={() => setIsModalOpen(true)}>
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -103,21 +121,17 @@ export default function Page() {
             title: "Delete",
             dataIndex: "delete",
             render: () => (
-              <Button type="primary" danger>
+              <Button type="primary" danger onClick={() => showConfirmBox()}>
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          username: "Admin",
-          date: "2025-02-17",
-          note: "asfasfasfasfasf",
-        }))}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
