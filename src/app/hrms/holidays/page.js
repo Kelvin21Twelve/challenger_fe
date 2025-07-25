@@ -3,15 +3,18 @@
 import { useState } from "react";
 import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
 
+import { SearchIcon } from "@/assets/icons";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { SearchIcon } from "@/assets/icons";
+import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
 
 import CreateHolidaysModal from "@/modals/hrms/CreateHolidays";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useSyncDbQuery("Holyday");
+
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -56,26 +59,27 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
             title: "Start Date",
-            dataIndex: "plate_no",
+            dataIndex: "start_date",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "End Date",
-            dataIndex: "customer",
+            dataIndex: "end_date",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Resume Date",
-            dataIndex: "customer",
+            dataIndex: "resume_date",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Description",
-            dataIndex: "customer",
+            dataIndex: "description",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -101,17 +105,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
