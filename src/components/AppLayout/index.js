@@ -1,7 +1,8 @@
 "use client";
 
 import axios from "axios";
-import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { usePathname, redirect } from "next/navigation";
 
 import DataTableProvider from "@/contexts/DataTableContext";
 import ModelContextProvider from "@/contexts/ModelContexts";
@@ -13,6 +14,11 @@ import { Sidebar } from "./Sidebar";
 
 export default function AppLayout({ children }) {
   const pathName = usePathname();
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token && pathName !== "/login") redirect("/login");
+  }, [pathName]);
 
   if (pathName === "/login") return children;
 
