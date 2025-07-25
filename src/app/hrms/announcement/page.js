@@ -3,15 +3,18 @@
 import { useState } from "react";
 import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
 
-import CreateAnnouncementModal from "@/modals/hrms/CreateAnnouncement";
-
+import { SearchIcon } from "@/assets/icons";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { SearchIcon } from "@/assets/icons";
+import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
+
+import CreateAnnouncementModal from "@/modals/hrms/CreateAnnouncement";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useSyncDbQuery("Announcement");
+
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -56,16 +59,17 @@ export default function Page() {
 
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
             title: "Date",
-            dataIndex: "plate_no",
+            dataIndex: "ann_date",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Announcement",
-            dataIndex: "customer",
+            dataIndex: "description",
             sorter: (a, b) => a.age - b.age,
           },
           {
@@ -91,19 +95,10 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
