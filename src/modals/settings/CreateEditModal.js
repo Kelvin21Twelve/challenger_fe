@@ -3,7 +3,7 @@
 import { useEffect, useContext } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate } from "@/queries";
 
 import { DataTableContext } from "@/contexts/DataTableContext";
 
@@ -13,11 +13,25 @@ export default function CreateEditModal({ open, onClose, data }) {
   const [form] = useForm();
   const { data: makeData } = useContext(DataTableContext)?.make || {};
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const isEdit = !!data;
 
+  const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
+    "model",
+    "CarModel",
+  );
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => mutate();
+  const handleFinish = (value) => {
+    if (isEdit) {
+      const payload = {
+        id: data.id,
+        ...value,
+      };
+      mutate(payload);
+    } else {
+      mutate(value);
+    }
+  };
 
   const handleClose = () => {
     form.resetFields();
@@ -25,10 +39,20 @@ export default function CreateEditModal({ open, onClose, data }) {
   };
 
   useEffect(() => {
+    handleClose();
+  }, [isSuccess]);
+
+  useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isEdit) {
+      form.setFieldValue(makeData);
+    } else {
+      form.setFieldValue(null);
+    }
+  }, [isEdit]);
 
   return (
     <Modal

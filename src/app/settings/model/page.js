@@ -9,10 +9,12 @@ import { DataTableContext } from "@/contexts/DataTableContext";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditModal from "@/modals/settings/CreateEditModal";
+import { useCommonDelete } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { mutate } = useCommonDelete("CarModel");
   const { data, isLoading } = useContext(DataTableContext)?.model || {};
 
   const [modalData, setModalData] = useState(null);
@@ -91,8 +93,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger onClick={() => showConfirmBox()}>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(({ isConfirmed }) =>
+                    isConfirmed ? mutate(item.id) : null,
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
