@@ -1,36 +1,41 @@
 "use client";
 
+import { useState } from "react";
 import { Button, Typography, Table, Input, Select } from "antd";
 
 import { ViewIcon } from "@/assets/icons/actions";
 
+import { useCabHistory } from "@/queries";
+
+import CompletedJobCardDetailsModal from "@/modals/jobs/CompletedJobCardDetails";
+
 const { Title } = Typography;
 
 export default function Page() {
+  const [cabNo, setCabNo] = useState("All");
+  const [jobId, setJobId] = useState(null);
+  const { data, isLoading } = useCabHistory(cabNo);
+
   return (
     <div>
       <div className="flex justify-between items-center">
         <Title level={2}>Cab History</Title>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-5">
           <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
-
-          <div className="inline-flex gap-2 py-2">
-            <div className="whitespace-nowrap">Cab Number:</div>
+            <div className="whitespace-nowrap font-semibold">Cab Number:</div>
             <div className="min-w-[100px]">
               <Select
                 showSearch
-                defaultValue="all"
+                defaultValue="All"
                 className="w-full"
+                onChange={setCabNo}
                 options={[
                   {
                     label: "All",
-                    value: "all",
+                    value: "All",
                   },
-                  ...Array.from({ length: 200 }).map((item, index) => ({
+                  ...Array.from({ length: 200 }).map((_, index) => ({
                     label: index + 1,
                     value: index + 1,
                   })),
@@ -38,106 +43,108 @@ export default function Page() {
               />
             </div>
           </div>
+
+          <div className="inline-flex gap-2 py-2">
+            <div>Search:</div>
+            <Input />
+          </div>
         </div>
       </div>
 
-      <div className="flex justify-end"></div>
-
       <Table
         bordered
+        loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
+            key: "id",
+            dataIndex: "id",
             title: "Job Id",
-            key: "customer_name",
-            dataIndex: "customer_name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => a.id - b.id,
           },
           {
-            key: "civil_id",
+            key: "job_no",
             title: "Job No",
-            dataIndex: "civil_id",
-            sorter: (a, b) => a.age - b.age,
+            dataIndex: "job_no",
+            sorter: (a, b) => Number(a.job_no) - Number(b.job_no),
           },
           {
-            key: "mobile",
+            key: "cab_no",
             title: "Cab No",
-            dataIndex: "mobile",
-            sorter: (a, b) => a.age - b.age,
+            dataIndex: "cab_no",
+            sorter: (a, b) => a.cab_no - b.cab_no,
           },
           {
-            key: "is_company",
+            key: "customer",
+            dataIndex: "customer",
             title: "Customer Name",
-            dataIndex: "is_company",
-            render: (is_company) => (is_company ? "Yes" : "No"),
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.customer).localeCompare(b.customer),
           },
 
           {
-            key: "is_company",
+            key: "phone",
+            dataIndex: "phone",
             title: "Customer Phone",
-            dataIndex: "is_company",
-            render: (is_company) => (is_company ? "Yes" : "No"),
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.phone).localeCompare(b.phone),
           },
 
           {
-            key: "is_company",
+            key: "total_amount",
             title: "Total Payments",
-            dataIndex: "is_company",
-            render: (is_company) => (is_company ? "Yes" : "No"),
-            sorter: (a, b) => a.age - b.age,
+            dataIndex: "total_amount",
+            sorter: (a, b) => a.total_amount - b.total_amount,
           },
 
           {
-            key: "is_company",
+            key: "status",
             title: "Status",
-            dataIndex: "is_company",
-            render: (is_company) => (is_company ? "Yes" : "No"),
-            sorter: (a, b) => a.age - b.age,
+            dataIndex: "status",
+            sorter: (a, b) => String(a.status).localeCompare(b.status),
           },
 
           {
-            key: "is_company",
+            key: "created_at",
             title: "Created Date",
-            dataIndex: "is_company",
-            render: (is_company) => (is_company ? "Yes" : "No"),
-            sorter: (a, b) => a.age - b.age,
+            dataIndex: "created_at",
+            sorter: (a, b) =>
+              new Date(a.created_at).getTime() -
+              new Date(b.created_at).getTime(),
           },
 
           {
-            key: "is_company",
+            key: "delivery_date",
             title: "Delivery Date",
-            dataIndex: "is_company",
-            render: (is_company) => (is_company ? "Yes" : "No"),
-            sorter: (a, b) => a.age - b.age,
+            dataIndex: "delivery_date",
+            sorter: (a, b) =>
+              new Date(a.delivery_date).getTime() -
+              new Date(b.delivery_date).getTime(),
           },
 
           {
             key: "edit",
             title: "View",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button type="primary" onClick={() => setJobId(item.id)}>
                 <ViewIcon />
                 <div>View</div>
               </Button>
             ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          customer_name: "customer_name" + index,
-          civil_id: "civil_id" + index,
-          mobile: "mobile" + index,
-          is_company: false,
-          id: index,
-        }))}
+        dataSource={data || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
+      />
+
+      <CompletedJobCardDetailsModal
+        jobId={jobId}
+        open={!!jobId}
+        onClose={() => setJobId(null)}
       />
     </div>
   );

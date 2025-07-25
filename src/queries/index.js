@@ -13,3 +13,4 @@ export * from "./usePrintCompleteJobDetails";
 export * from "./useGetCarDetails";
 export * from "./useGetUsedSpareParts";
 export * from "./useSupplierPayments";
+export * from "./useCabHistory";
