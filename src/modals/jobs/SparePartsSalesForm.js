@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Swal from "sweetalert2";
+import dayjs from "dayjs";
 import {
   Row,
   Col,
@@ -15,29 +17,104 @@ import {
 
 import { PlusIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { showConfirmBox } from "@/utils";
+import {
+  useGetCab,
+  useGetCabDetails,
+  useSparePartsItemInsert,
+} from "@/queries";
 
 import AddSparePartsSalesItemModal from "./AddSparePartsSalesItem";
 
-const { Item, useForm } = Form;
+const { Item, useForm, useWatch } = Form;
 
 export default function SparePartsSalesFormModal({ open, onClose }) {
   const [form] = useForm();
+  const cabNoValue = useWatch("cab_no", form);
+
+  const [selectedItems, setSelectedItems] = useState([]);
   const [addItemFormOpen, setAddItemFormOpen] = useState(false);
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const {
+    mutate: submitSpareParts,
+    data: response,
+    isSuccess,
+    isPending,
+    isError,
+    reset,
+  } = useSparePartsItemInsert();
+  const { data, isLoading: cabLoading } = useGetCab(1);
+  const { data: cabDetails, isLoading: cabDetailsLoading } =
+    useGetCabDetails(cabNoValue);
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => mutate();
+  const handleFinish = () => {
+    const formData = new FormData();
+    const formValues = form.getFieldsValue();
 
-  const handleClose = () => {
+    Object.keys({
+      ...formValues,
+      date: formValues.date.format("YYYY-MM-DD"),
+    }).forEach((key) => formData.set(key, formValues[key]));
+
+    selectedItems.forEach(
+      (
+        { item_code, item_name, quantity, sale_price, total, discount, id },
+        index,
+      ) => {
+        formData.set(`item_data[${index}][sale_price]`, sale_price);
+        formData.set(`item_data[${index}][item_code]`, item_code);
+        formData.set(`item_data[${index}][item_name]`, item_name);
+        formData.set(`item_data[${index}][quantity]`, quantity);
+        formData.set(`item_data[${index}][discount]`, discount);
+        formData.set(`item_data[${index}][total]`, total);
+        formData.set(`item_data[${index}][item_id]`, id);
+      },
+    );
+
+    submitSpareParts(formData);
+  };
+
+  const handleClose = useCallback(() => {
+    reset();
     form.resetFields();
+    setSelectedItems([]);
     onClose();
+  }, [form, onClose, reset]);
+
+  const handleAddNewTableItem = (item) => {
+    setSelectedItems((prev) => [...prev, item]);
+    setAddItemFormOpen(false);
   };
 
   useEffect(() => {
-    form.setFieldsValue();
-  }, [form]);
+    if (cabDetails) {
+      const { user_details } = cabDetails || {};
+
+      if (Array.isArray(user_details)) {
+        user_details.forEach((item) => form.setFieldsValue(item));
+      }
+    }
+  }, [cabDetails, form]);
+
+  const total = selectedItems.reduce(
+    (acc, { total }) => acc + Number(total),
+    0,
+  );
+
+  const handleSubmit = () => {
+    if (selectedItems.length === 0) {
+      Swal.fire({ text: "Please add at least one item" });
+      return;
+    }
+
+    form.submit();
+  };
+
+  useEffect(() => {
+    const { success } = response || {};
+    if (success) handleClose();
+  }, [handleClose, response]);
 
   return (
     <Modal
@@ -53,7 +130,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
           type="primary"
           htmlType="button"
           disabled={isLoading}
-          onClick={() => form.submit()}
+          onClick={() => handleSubmit()}
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
@@ -62,9 +139,16 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
         </Button>,
       ]}
     >
-      <Form form={form} layout="vertical" onFinish={handleFinish}>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={handleFinish}
+        initialValues={{ date: dayjs() }}
+      >
         <Row gutter={[24, 8]}>
           <Col span={6}>
+            <Item name="id" hidden />
+
             <Item
               name="date"
               label="Date"
@@ -78,11 +162,20 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
               label="Cab No"
               rules={[{ required: true, message: "Please enter cab no" }]}
             >
-              <Select placeholder="Car Model" showSearch options={[]} />
+              <Select
+                showSearch
+                allowClear
+                loading={cabLoading || cabDetailsLoading}
+                placeholder="Cab No"
+                options={data?.map((item) => ({
+                  value: item.cab_no,
+                  label: item.cab_no,
+                }))}
+              />
             </Item>
 
             <Item
-              name="car_view"
+              name="view"
               label="Car View"
               rules={[{ required: true, message: "Please enter car view" }]}
             >
@@ -91,7 +184,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
           </Col>
           <Col span={6}>
             <Item
-              name="car_type"
+              name="type"
               label="Car Type"
               rules={[{ required: true, message: "Please enter car type" }]}
             >
@@ -107,7 +200,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             </Item>
 
             <Item
-              name="car_color"
+              name="color"
               label="Car Color"
               rules={[{ required: true, message: "Please enter car color" }]}
             >
@@ -116,7 +209,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
           </Col>
           <Col span={6}>
             <Item
-              name="car_model"
+              name="model"
               label="Car Model"
               rules={[{ required: true, message: "Please enter car model" }]}
             >
@@ -140,7 +233,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             </Item>
           </Col>
           <Col span={6}>
-            <Item name="note" label="Note">
+            <Item name="notes" label="Note">
               <Input.TextArea placeholder="Note" />
             </Item>
 
@@ -167,75 +260,71 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
 
       <Table
         bordered
+        rowKey="uid"
+        pagination={false}
+        dataSource={selectedItems}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
             title: "Item Code",
-            dataIndex: "plate_no",
+            dataIndex: "item_code",
           },
           {
             title: "Item",
-            dataIndex: "customer",
+            dataIndex: "item_name",
           },
           {
             title: "Quantity",
-            dataIndex: "car_view",
+            dataIndex: "quantity",
           },
           {
             title: "Price",
-            dataIndex: "car_type",
+            dataIndex: "sale_price",
           },
           {
             title: "Discount",
-            dataIndex: "model",
+            dataIndex: "discount",
           },
           {
             title: "Total",
-            dataIndex: "car_make",
-            render: function (value) {
-              console.debug(arguments);
-
-              return value;
-            },
+            dataIndex: "total",
           },
           {
+            width: 100,
             title: "Action",
             dataIndex: "engine_type",
-            width: 100,
-            render: () => (
+            render: (_, record) => (
               <Button
-                type="primary"
                 size="small"
+                type="primary"
                 className="!bg-[#dc3545] !w-10"
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) =>
+                      isConfirmed &&
+                      setSelectedItems((prev) =>
+                        prev.filter((item) => item.uid != record.uid),
+                      ),
+                  )
+                }
               >
                 <TrashIcon />
               </Button>
             ),
           },
         ]}
-        dataSource={Array.from({ length: 5 }).map((_, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
-        pagination={{ hideOnSinglePage: true }}
       />
 
       <div className="flex justify-end pt-4">
         <div className="inline-flex items-center gap-2">
           <div className="font-bold">Total:</div>
-          <Input size="large" disabled />
+          <Input size="large" disabled value={total} />
         </div>
       </div>
 
       <AddSparePartsSalesItemModal
         open={addItemFormOpen}
+        onAddNew={handleAddNewTableItem}
         onClose={() => setAddItemFormOpen(false)}
       />
     </Modal>

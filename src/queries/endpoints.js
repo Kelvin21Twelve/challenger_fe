@@ -40,3 +40,10 @@ export const jobPrintCustomerPaymentsEndpoint = "/print_customer_payment";
 export const jobUsedPartsInsertEndpoint = "/cust_used_spare_parts_insert";
 export const jobCardPaymentsTableEndpoint = "/get_payment_details";
 export const jobCardLockUnlockEndpoint = "/lock_unlock_jobcard";
+
+export const getCabsListEndpoint = "/getCabs";
+export const getCabDetailsEndpoint = "/get_cab_details";
+export const getItemCodeEndpoint = "/get_item_code";
+
+export const createCustomerSparePartsItemEndpoint =
+  "/cuts_new_spare_parts_insert";

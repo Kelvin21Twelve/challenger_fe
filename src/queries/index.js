@@ -31,3 +31,6 @@ export * from "./useJobCardPrint";
 export * from "./useJobCardUsedPartsInsert";
 export * from "./useGetJobCardPaymentList";
 export * from "./useJobCardLockUnlock";
+export * from "./useGetCabs";
+export * from "./useGetItemCode";
+export * from "./useSparePartsItemInsert";

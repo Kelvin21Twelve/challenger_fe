@@ -1,19 +1,33 @@
 "use client";
 
 import { useEffect } from "react";
+import { v4 as uuid } from "uuid";
 import { Button, Select, Modal, Form, Input } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useGetItemCode } from "@/queries";
 
-const { Item, useForm } = Form;
+const { Item, useForm, useWatch } = Form;
 
-export default function AddSparePartsSalesItem({ open, onClose }) {
+export default function AddSparePartsSalesItem({ open, onClose, onAddNew }) {
   const [form] = useForm();
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
-  const isLoading = isPending && !isSuccess && !isError;
+  const item_code_id = useWatch("id", form);
+  const item_quantity = useWatch("quantity", form);
+  const item_discount = useWatch("discount", form);
+
+  const { data } = useGetItemCode();
+
+  const itemsOptions = data?.data?.map((item) => ({
+    label: item.item_code,
+    value: item.id,
+  }));
 
   const handleFinish = () => {
-    mutate();
+    onAddNew({
+      uid: uuid(),
+      ...form.getFieldsValue(),
+    });
+
+    handleClose();
   };
 
   const handleClose = () => {
@@ -22,8 +36,30 @@ export default function AddSparePartsSalesItem({ open, onClose }) {
   };
 
   useEffect(() => {
-    form.setFieldsValue();
-  }, [form]);
+    if (item_code_id) {
+      const list = data?.data || [];
+      const item = list.find((item) => item.id == item_code_id);
+
+      form.setFieldsValue(item);
+      form.setFieldValue("quantity", 1);
+      form.setFieldValue("discount", 0);
+      form.setFieldValue("total", item.sale_price);
+    }
+  }, [data?.data, form, item_code_id]);
+
+  useEffect(() => {
+    if (item_code_id) {
+      const list = data?.data || [];
+      const item = list.find((item) => item.id == item_code_id);
+      if (item) {
+        const { sale_price } = item;
+        const total = Number(item_quantity) * Number(sale_price);
+        const discountedAmount = (total * Number(item_discount)) / 100;
+        const discountedTotal = total - discountedAmount;
+        form.setFieldValue("total", discountedTotal);
+      }
+    }
+  }, [item_quantity, item_discount, item_code_id, data?.data, form]);
 
   return (
     <Modal
@@ -35,12 +71,11 @@ export default function AddSparePartsSalesItem({ open, onClose }) {
           key="submit"
           type="primary"
           htmlType="button"
-          disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          Submit
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
@@ -51,16 +86,22 @@ export default function AddSparePartsSalesItem({ open, onClose }) {
         onFinish={handleFinish}
         className="grid grid-cols-2 gap-4"
       >
+        <Item name="item_code" hidden />
         <Item
-          name="make"
+          name="id"
           label="Item Code"
           rules={[{ required: true, message: "Please enter item code" }]}
         >
-          <Select showSearch options={[]} placeholder="Vehicle Make" />
+          <Select
+            showSearch
+            allowClear
+            options={itemsOptions}
+            placeholder="Vehicle Make"
+          />
         </Item>
 
         <Item
-          name="model"
+          name="item_name"
           label="Item Name"
           rules={[{ required: true, message: "Please enter item name" }]}
         >
@@ -68,15 +109,15 @@ export default function AddSparePartsSalesItem({ open, onClose }) {
         </Item>
 
         <Item
-          name="model"
+          name="quantity"
           label="Quantity"
           rules={[{ required: true, message: "Please enter quantity" }]}
         >
-          <Input placeholder="Quantity" />
+          <Input placeholder="Quantity" type="number" />
         </Item>
 
         <Item
-          name="price"
+          name="sale_price"
           label="Price"
           rules={[{ required: true, message: "Please enter price" }]}
         >
@@ -88,7 +129,7 @@ export default function AddSparePartsSalesItem({ open, onClose }) {
           label="Discount"
           rules={[{ required: true, message: "Please enter discount" }]}
         >
-          <Input placeholder="Discount" />
+          <Input placeholder="Discount" type="number" />
         </Item>
 
         <Item
