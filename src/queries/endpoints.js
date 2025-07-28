@@ -47,3 +47,4 @@ export const getItemCodeEndpoint = "/get_item_code";
 
 export const createCustomerSparePartsItemEndpoint =
   "/cuts_new_spare_parts_insert";
+export const jobListEndpoint = "/get_job_cards?status=:status";

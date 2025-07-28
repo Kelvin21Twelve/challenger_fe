@@ -34,3 +34,4 @@ export * from "./useJobCardLockUnlock";
 export * from "./useGetCabs";
 export * from "./useGetItemCode";
 export * from "./useSparePartsItemInsert";
+export * from "./useGetJobsList";

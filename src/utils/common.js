@@ -208,3 +208,43 @@ export const paymentMethodOptions = [
 
 export const getPaymentMethod = (payBy) =>
   paymentMethodOptions.find((item) => item.value == payBy)?.label;
+
+export const getColorByStatus = (status) => {
+  switch (status) {
+    case "paid_wait":
+      return "rgb(128, 130, 255)";
+
+    case "print_req":
+      return "rgb(255, 133, 255)";
+
+    case "delivery":
+      return "rgb(255, 255, 255)";
+
+    case "under_test":
+      return "rgb(118, 186, 255)";
+
+    case "on_change":
+      return "rgb(178, 239, 26)";
+
+    case "cancel_req":
+      return "rgb(255, 221, 30)";
+
+    case "clean_polish":
+      return "rgb(14, 222, 205)";
+
+    case "pending":
+      return "rgb(7, 138, 213)";
+
+    case "paint":
+      return "rgb(252, 160, 3)";
+
+    case "working":
+      return "#69ed87";
+
+    case "delay":
+      return "#ff6766";
+
+    default:
+      return "#eee";
+  }
+};
