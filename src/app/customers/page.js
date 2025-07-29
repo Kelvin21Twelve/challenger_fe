@@ -1,19 +1,22 @@
 "use client";
 
-import { useState, useContext } from "react";
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { DataTableContext } from "@/contexts/DataTableContext";
+import { showConfirmBox } from "@/utils";
+import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 import CreateCustomerModal from "@/modals/customers/CreateCustomer";
 
 const { Title } = Typography;
 
 export default function Page() {
-  const { data, isLoading } = useContext(DataTableContext)?.customer;
+  const { mutate } = useCommonDelete("Customer");
+  const { data, isLoading } = useSyncDbQuery("Customer");
 
+  const [customerDataId, setCustomerDataId] = useState(null);
   const [isCreateCustomerModalOpen, setIsCreateCustomerModalOpen] =
     useState(false);
 
@@ -61,6 +64,7 @@ export default function Page() {
             sorter: (a, b) => a.age - b.age,
           },
           {
+            width: 150,
             key: "is_company",
             title: "Is Company",
             dataIndex: "is_company",
@@ -68,31 +72,47 @@ export default function Page() {
             sorter: (a, b) => a.age - b.age,
           },
           {
-            width: 200,
-            key: "edit",
+            width: 150,
+            key: "action",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                size="small"
+                type="primary"
+                onClick={() => {
+                  setCustomerDataId(item.id);
+                  setIsCreateCustomerModalOpen(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
             ),
           },
           {
-            width: 200,
+            width: 150,
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                danger
+                size="small"
+                type="primary"
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
             ),
           },
         ]}
-        dataSource={data || []}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,
@@ -103,8 +123,12 @@ export default function Page() {
       />
 
       <CreateCustomerModal
+        dataId={customerDataId}
         open={isCreateCustomerModalOpen}
-        onClose={() => setIsCreateCustomerModalOpen(false)}
+        onClose={() => {
+          setIsCreateCustomerModalOpen(false);
+          setCustomerDataId(null);
+        }}
       />
     </div>
   );

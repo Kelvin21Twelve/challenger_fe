@@ -248,3 +248,20 @@ export const getColorByStatus = (status) => {
       return "#eee";
   }
 };
+
+export const handle422Errors = (form, errors) => {
+  if (!errors) return false;
+  const keys = Object.keys(errors);
+  if (keys.length === 0) return false;
+
+  keys.forEach((key) => {
+    form.setFields([
+      {
+        name: key,
+        errors: errors[key],
+      },
+    ]);
+  });
+
+  return true;
+};
