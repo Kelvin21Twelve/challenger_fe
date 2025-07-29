@@ -12,5 +12,7 @@ export function useGetCab(status) {
       );
       return response?.data;
     },
+    gcTime: 0,
+    staleTime: 0,
   });
 }

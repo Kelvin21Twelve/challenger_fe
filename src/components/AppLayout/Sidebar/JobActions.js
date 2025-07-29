@@ -1,85 +1,151 @@
 import { clsx } from "clsx";
-import { Fragment } from "react";
 import { Select, Button } from "antd";
+import { Fragment, useEffect, useContext, useMemo } from "react";
+
+import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 
 import { SearchIcon } from "@/assets/icons";
 import { PlusIcon, RefreshIcon, SwapIcon } from "@/assets/icons/actions";
 
-const items = [
-  {
-    value: 0,
-    label: "Working",
-    color: "bg-[#69ed87]",
-  },
-  {
-    label: "Delay",
-    color: "bg-[#ff6766]",
-  },
-  {
-    label: "Under Test",
-    color: "bg-[#76baff]",
-  },
-  {
-    label: "Delivery",
-    color: "bg-[#ffffff]",
-  },
-  {
-    label: "Cancel Req",
-    color: "bg-[#ffdd1e]",
-  },
-  {
-    label: "Print Req",
-    color: "bg-[#ff85ff]",
-  },
-  {
-    label: "On Change",
-    color: "bg-[#b2ef1a]",
-  },
-  {
-    label: "Paint",
-    color: "bg-[#fca003]",
-  },
-  {
-    label: "Paid/Wait",
-    color: "bg-[#8082ff]",
-  },
-  {
-    label: "Clean/Polish",
-    color: "bg-[#0edecd]",
-  },
-  {
-    label: "Pending",
-    color: "bg-[#078ad5]",
-  },
-];
-
 function Actions() {
+  const [state, dispatch] = useContext(ModelContext);
+  const { jobCardListStatus } = state || {};
+
+  useEffect(() => {
+    dispatch({ type: ACTIONS.setJobCardListFetchStatus, payload: "all" });
+  }, [dispatch]);
+
   return (
     <Fragment>
       <div>
         <Select
+          showSearch
           className="w-full"
           defaultValue="all"
+          value={jobCardListStatus}
           options={[
             {
               label: "All",
               value: "all",
             },
+            {
+              label: "Mine",
+              value: "mine",
+            },
+            {
+              label: "Working",
+              value: "working",
+            },
+            {
+              label: "Delay",
+              value: "delay",
+            },
+            {
+              label: "Under Testing",
+              value: "under_test",
+            },
+            {
+              label: "Delivery",
+              value: "delivery",
+            },
+            {
+              label: "Cancel Request",
+              value: "cancel_req",
+            },
+            {
+              label: "Print Request",
+              value: "print_req",
+            },
+            {
+              label: "Paint",
+              value: "paint",
+            },
+            {
+              label: "Paid/Wait",
+              value: "paid_wait",
+            },
+            {
+              label: "On Change",
+              value: "on_change",
+            },
+            {
+              label: "Clean/Polish",
+              value: "clean_polish",
+            },
+            {
+              label: "Pending",
+              value: "pending",
+            },
           ]}
+          onChange={(value) =>
+            dispatch({
+              payload: value,
+              type: ACTIONS.setJobCardListFetchStatus,
+            })
+          }
         />
       </div>
 
       <div className="flex gap-2 justify-between flex-wrap pt-3">
-        <Button type="primary" size="small" className="[&_svg]:w-5">
+        <Button
+          type="primary"
+          size="small"
+          className="[&_svg]:w-5"
+          onClick={() => {
+            dispatch({ type: ACTIONS.jobCardAddCustomer, payload: true });
+            setTimeout(
+              () =>
+                dispatch({ type: ACTIONS.jobCardAddCustomer, payload: false }),
+              0,
+            );
+          }}
+        >
           <PlusIcon />
         </Button>
-        <Button type="primary" size="small" className="[&_svg]:w-5">
+
+        <Button
+          size="small"
+          type="primary"
+          className="[&_svg]:w-5"
+          onClick={() => {
+            dispatch({ type: ACTIONS.jobSwapCard, payload: true });
+            setTimeout(
+              () => dispatch({ type: ACTIONS.jobSwapCard, payload: false }),
+              0,
+            );
+          }}
+        >
           <SwapIcon />
         </Button>
-        <Button type="primary" size="small" className="[&_svg]:w-5">
+
+        <Button
+          size="small"
+          type="primary"
+          className="[&_svg]:w-5"
+          onClick={() => {
+            dispatch({ type: ACTIONS.jobCardSearch, payload: true });
+            setTimeout(
+              () => dispatch({ type: ACTIONS.jobCardSearch, payload: false }),
+              0,
+            );
+          }}
+        >
           <SearchIcon />
         </Button>
-        <Button type="primary" size="small" className="[&_svg]:w-5">
+
+        <Button
+          size="small"
+          type="primary"
+          className="[&_svg]:w-5"
+          onClick={() => {
+            dispatch({ type: ACTIONS.refetchJobCardList, payload: true });
+            setTimeout(
+              () =>
+                dispatch({ type: ACTIONS.refetchJobCardList, payload: false }),
+              0,
+            );
+          }}
+        >
           <RefreshIcon />
         </Button>
       </div>
@@ -105,6 +171,95 @@ function StatisticsItem({ label, color, value = 0 }) {
 }
 
 function Statistics() {
+  const [state] = useContext(ModelContext);
+  const { statusCounts } = state || {};
+  const {
+    clean_polish,
+    under_test,
+    cancel_req,
+    on_change,
+    paid_wait,
+    print_req,
+    delivery,
+    working,
+    pending,
+    delay,
+    paint,
+  } = statusCounts || {};
+
+  const items = useMemo(
+    () => [
+      {
+        value: working,
+        label: "Working",
+        color: "bg-[#69ed87]",
+      },
+      {
+        value: delay,
+        label: "Delay",
+        color: "bg-[#ff6766]",
+      },
+      {
+        value: under_test,
+        label: "Under Test",
+        color: "bg-[#76baff]",
+      },
+      {
+        value: delivery,
+        label: "Delivery",
+        color: "bg-[#ffffff]",
+      },
+      {
+        value: cancel_req,
+        label: "Cancel Req",
+        color: "bg-[#ffdd1e]",
+      },
+      {
+        value: print_req,
+        label: "Print Req",
+        color: "bg-[#ff85ff]",
+      },
+      {
+        value: on_change,
+        label: "On Change",
+        color: "bg-[#b2ef1a]",
+      },
+      {
+        value: paint,
+        label: "Paint",
+        color: "bg-[#fca003]",
+      },
+      {
+        value: paid_wait,
+        label: "Paid/Wait",
+        color: "bg-[#8082ff]",
+      },
+      {
+        value: clean_polish,
+        label: "Clean/Polish",
+        color: "bg-[#0edecd]",
+      },
+      {
+        value: pending,
+        label: "Pending",
+        color: "bg-[#078ad5]",
+      },
+    ],
+    [
+      cancel_req,
+      clean_polish,
+      delay,
+      delivery,
+      on_change,
+      paid_wait,
+      paint,
+      pending,
+      print_req,
+      under_test,
+      working,
+    ],
+  );
+
   return (
     <div className="flex flex-col gap-2.5">
       {items.map((item) => (

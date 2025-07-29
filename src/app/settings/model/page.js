@@ -22,8 +22,6 @@ export default function Page() {
     if (!isPopupVisible) setModalData(null);
   }, [isPopupVisible]);
 
-  console.debug(">> data ", modalData);
-
   return (
     <div>
       <div className="flex justify-between items-center">

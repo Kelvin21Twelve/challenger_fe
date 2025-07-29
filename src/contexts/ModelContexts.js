@@ -6,6 +6,13 @@ import { createContext, useReducer } from "react";
 export const ModelContext = createContext();
 
 export const ACTIONS = {
+  setJobCardListFetchStatus: "setJobCardListFetchStatus",
+  setJobCardStatusCounts: "setJobCardStatusCounts",
+  refetchJobCardList: "refetchJobCardList",
+  jobCardAddCustomer: "jobCardAddCustomer",
+  jobCardSearch: "jobCardSearch",
+  jobSwapCard: "jobSwapCard",
+
   toggleIsChangePasswordModalOpen: "TICPMO",
   toggleSparePartsSalesFormModal: "TSPSFM",
   resetSystemToDefaultAction: "RSTDA",
@@ -43,7 +50,7 @@ const handleClearInventoryAction = async () => {
   if (isConfirmed) window.alert("clear");
 };
 
-function reducer(state, { type }) {
+function reducer(state, { type, payload }) {
   if (type === ACTIONS.toggleSparePartsSalesFormModal) {
     return {
       ...state,
@@ -70,6 +77,49 @@ function reducer(state, { type }) {
 
   if (type === ACTIONS.clearInventoryAction) handleClearInventoryAction();
 
+  if (type === ACTIONS.setJobCardListFetchStatus) {
+    return {
+      ...state,
+      jobCardListStatus: payload,
+    };
+  }
+
+  if (type === ACTIONS.refetchJobCardList) {
+    return {
+      ...state,
+      jobCardListStatus: "all",
+      isRefetchJobCardList: payload,
+    };
+  }
+
+  if (type === ACTIONS.jobCardSearch) {
+    return {
+      ...state,
+      jobCardSearch: payload,
+    };
+  }
+
+  if (type === ACTIONS.jobCardAddCustomer) {
+    return {
+      ...state,
+      jobCardAddCustomer: payload,
+    };
+  }
+
+  if (type === ACTIONS.jobSwapCard) {
+    return {
+      ...state,
+      jobSwapCard: payload,
+    };
+  }
+
+  if (type === ACTIONS.setJobCardStatusCounts) {
+    return {
+      ...state,
+      statusCounts: payload,
+    };
+  }
+
   return state;
 }
 
@@ -78,7 +128,25 @@ export default function ModelProvider({ children }) {
     isSparePartsSalesFormModalOpen: false,
     isGeneratePayrollModalOpen: false,
     isChangePasswordModalOpen: false,
+    isRefetchJobCardList: false,
+    jobCardAddCustomer: false,
     isSearchModalOpen: false,
+    jobCardListStatus: "all",
+    jobCardSearch: false,
+    jobSwapCard: false,
+    statusCounts: {
+      clean_polish: 0,
+      cancel_req: 0,
+      under_test: 0,
+      print_req: 0,
+      on_change: 0,
+      delivery: 0,
+      paid_wait: 0,
+      working: 0,
+      pending: 0,
+      delay: 0,
+      paint: 0,
+    },
   });
 
   return (

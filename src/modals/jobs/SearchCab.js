@@ -1,40 +1,49 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Button, Select, Modal, Form, Input } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useSearchCabMutation, useSyncDbQuery } from "@/queries";
 
 import { SearchIcon } from "@/assets/icons";
 
 const { Item, useForm } = Form;
 
-export default function CreateEditMake({ open, onClose }) {
+export default function CreateEditMake({ open, onClose, onSetCustomerIds }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const { data, isLoading: customerLoading } = useSyncDbQuery("Customer");
+  const {
+    mutate,
+    isError,
+    isPending,
+    isSuccess,
+    data: searchResponse,
+  } = useSearchCabMutation();
 
+  const customers = data?.data || [];
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
+  const handleFinish = (values) => mutate(values);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
     onClose();
-  };
+  }, [form, onClose]);
 
   useEffect(() => {
-    form.setFieldsValue();
-  }, [form]);
+    if (searchResponse?.success) {
+      const { result_new_ids_arr } = searchResponse;
+      if (result_new_ids_arr) onSetCustomerIds(result_new_ids_arr);
+      handleClose();
+    }
+  }, [handleClose, onSetCustomerIds, searchResponse]);
 
   return (
     <Modal
+      open={open}
       title="Cab Search"
       onCancel={handleClose}
-      open={open}
       footer={[
         <Button
           key="submit"
@@ -51,15 +60,24 @@ export default function CreateEditMake({ open, onClose }) {
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
-        <Item name="customer" label="Customer">
-          <Select showSearch size="large" options={[]} placeholder="Customer" />
+        <Item name="customer_search" label="Customer">
+          <Select
+            showSearch
+            size="large"
+            placeholder="Customer"
+            loading={customerLoading}
+            options={customers.map((item) => ({
+              value: item.id,
+              label: item.cust_name,
+            }))}
+          />
         </Item>
 
-        <Item name="customer" label="Phone">
+        <Item name="phone_search" label="Phone">
           <Input size="large" placeholder="Phone" />
         </Item>
 
-        <Item name="plate_no" label="Plate No">
+        <Item name="plate_no_search" label="Plate No">
           <Input size="large" placeholder="Plate No" />
         </Item>
       </Form>

@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { Typography } from "antd";
+import { Typography, Empty } from "antd";
+import { useState, useContext, useEffect } from "react";
 
 import { getColorByStatus } from "@/utils";
 import { useGetJobsList } from "@/queries";
+
+import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 
 import SearchCabModal from "@/modals/jobs/SearchCab";
 import TransferCabModal from "@/modals/jobs/TransferCab";
@@ -14,16 +16,68 @@ import JobCardDetailsModal from "@/modals/jobs/JobCardDetails";
 const { Title } = Typography;
 
 export default function Page() {
-  const { data, isLoading } = useGetJobsList("all");
+  const [customerIds, setCustomerIds] = useState(null);
+
+  const [state, dispatch] = useContext(ModelContext);
+  const {
+    isRefetchJobCardList,
+    jobCardAddCustomer,
+    jobCardListStatus,
+    jobCardSearch,
+    jobSwapCard,
+  } = state || {};
+
+  const { data, isLoading, refetch, isRefetching } = useGetJobsList(
+    jobCardListStatus,
+    customerIds,
+  );
+
   const array = data?.data || [];
 
-  const [selectedData, setSelectedData] = useState();
+  const [hasSearch, setHasSearch] = useState(false);
+  const [addJobCard, setAddJobCard] = useState(null);
+
+  const [selectedData, setSelectedData] = useState(null);
+  const [hasJobCardSwap, setHasJobCardSwap] = useState(false);
+
+  useEffect(() => {
+    if (data?.status_count) {
+      dispatch({
+        type: ACTIONS.setJobCardStatusCounts,
+        payload: data.status_count || {},
+      });
+    }
+  }, [data, dispatch]);
+
+  useEffect(() => {
+    if (isRefetchJobCardList) {
+      setCustomerIds(null);
+      refetch();
+    }
+  }, [dispatch, isRefetchJobCardList, refetch]);
+
+  useEffect(() => {
+    if (jobCardSearch) setHasSearch(true);
+  }, [jobCardSearch]);
+
+  useEffect(() => {
+    if (jobSwapCard) setHasJobCardSwap(true);
+  }, [jobSwapCard]);
+
+  useEffect(() => {
+    if (jobCardAddCustomer) setAddJobCard(true);
+  }, [jobCardAddCustomer]);
 
   return (
     <div>
       <Title level={2}>Manage Jobs</Title>
+
+      {!isLoading && array.length === 0 && (
+        <Empty description="No Result Found" />
+      )}
+
       <div className="grid grid-cols-6 gap-y-4 gap-x-10 pt-4">
-        {isLoading &&
+        {(isLoading || isRefetching) &&
           Array.from({ length: 20 }).map((_, index) => (
             <div
               key={index + 1}
@@ -31,46 +85,67 @@ export default function Page() {
             />
           ))}
 
-        {array.map((data) => {
-          const {
-            id,
-            phone,
-            cab_no,
-            agency,
-            status,
-            plate_no,
-            view_type,
-            cust_name,
-          } = data;
+        {!isRefetching &&
+          array.map((data) => {
+            const {
+              id,
+              phone,
+              cab_no,
+              agency,
+              status,
+              plate_no,
+              view_type,
+              cust_name,
+            } = data;
 
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setSelectedData(data)}
-              style={{ backgroundColor: getColorByStatus(status) }}
-              className="p-6 min-h-[210px] text-white flex flex-col cursor-pointer"
-            >
-              <div>
-                <div className="rounded-full h-10 flex items-center justify-center w-14 border border-white mx-auto font-bold text-lg">
-                  {cab_no}
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSelectedData(data)}
+                style={{ backgroundColor: getColorByStatus(status) }}
+                className="p-6 min-h-[210px] text-white flex flex-col cursor-pointer"
+              >
+                <div>
+                  <div
+                    className="
+                      rounded-full h-10 flex items-center justify-center w-14 
+                      border border-white mx-auto font-bold text-lg
+                    "
+                  >
+                    {cab_no}
+                  </div>
                 </div>
-              </div>
-              <div className="text-center pt-4 text-sm">
-                <div>{cust_name}</div>
-                <div>{phone}</div>
-                <div>{view_type}</div>
-                <div>{agency}</div>
-                <div>PN {plate_no}</div>
-              </div>
-            </button>
-          );
-        })}
+                <div className="text-center pt-4 text-sm">
+                  <div>{cust_name}</div>
+                  <div>{phone}</div>
+                  <div>{view_type}</div>
+                  <div>{agency}</div>
+                  <div>PN {plate_no}</div>
+                </div>
+              </button>
+            );
+          })}
       </div>
 
-      <SearchCabModal open={false} onClose={() => {}} />
-      <TransferCabModal open={false} onClose={() => {}} />
-      <CreateJobCardModal open={false} onClose={() => {}} />
+      <TransferCabModal
+        open={hasJobCardSwap}
+        onClose={() => setHasJobCardSwap(false)}
+      />
+
+      {addJobCard && (
+        <CreateJobCardModal
+          open={true}
+          onRefetch={refetch}
+          onClose={() => setAddJobCard(false)}
+        />
+      )}
+
+      <SearchCabModal
+        open={hasSearch}
+        onSetCustomerIds={setCustomerIds}
+        onClose={() => setHasSearch(false)}
+      />
 
       {!!selectedData && (
         <JobCardDetailsModal

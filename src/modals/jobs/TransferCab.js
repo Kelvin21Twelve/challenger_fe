@@ -1,32 +1,64 @@
 "use client";
 
-import { useEffect } from "react";
 import { Button, Select, Modal, Form } from "antd";
+import { useCallback, useEffect, useContext } from "react";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useTransferCab, useGetCab } from "@/queries";
+
+import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 
 const { Item, useForm } = Form;
 
-export default function CreateEditMake({ open, onClose }) {
+export default function TransferCab({ open, onClose }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const [_, dispatch] = useContext(ModelContext);
 
+  const {
+    data: toCabs,
+    refetch: toRefetch,
+    isLoading: toCabsLoading,
+  } = useGetCab("");
+  const {
+    data: fromCabs,
+    refetch: fromRefetch,
+    isLoading: fromCabLoading,
+  } = useGetCab("1");
+
+  const {
+    reset,
+    mutate,
+    isError,
+    isPending,
+    isSuccess,
+    data: response,
+  } = useTransferCab();
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
     onClose();
-  };
+    reset();
+  }, [form, onClose, reset]);
 
   useEffect(() => {
-    form.setFieldsValue();
-  }, [form]);
+    const { success } = response || {};
+    if (success) {
+      dispatch({ type: ACTIONS.refetchJobCardList, payload: true });
+      setTimeout(
+        () => dispatch({ type: ACTIONS.refetchJobCardList, payload: false }),
+        0,
+      );
+      handleClose();
+    }
+  }, [dispatch, handleClose, response]);
+
+  useEffect(() => {
+    if (open) {
+      toRefetch();
+      fromRefetch();
+    }
+  }, [fromRefetch, open, toRefetch]);
 
   return (
     <Modal
@@ -48,7 +80,7 @@ export default function CreateEditMake({ open, onClose }) {
         </Button>,
       ]}
     >
-      <Form form={form} layout="vertical" onFinish={handleFinish}>
+      <Form form={form} layout="vertical" onFinish={mutate}>
         <Item
           name="from_cab"
           label="From Cab"
@@ -57,8 +89,14 @@ export default function CreateEditMake({ open, onClose }) {
           <Select
             showSearch
             size="large"
-            options={[]}
+            loading={fromCabLoading}
             placeholder="Select Cab No."
+            options={
+              fromCabs?.map((item) => ({
+                value: item.cab_no,
+                label: item.cab_no,
+              })) || []
+            }
           />
         </Item>
 
@@ -70,8 +108,14 @@ export default function CreateEditMake({ open, onClose }) {
           <Select
             showSearch
             size="large"
-            options={[]}
+            loading={toCabsLoading}
             placeholder="Select Cab No."
+            options={
+              toCabs?.map((item) => ({
+                value: item.cab_no,
+                label: item.cab_no,
+              })) || []
+            }
           />
         </Item>
       </Form>
