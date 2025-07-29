@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
-
 import CreateCarModal from "@/modals/cars/CreateCar";
+import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import { useGetCarDetails } from "@/queries";
 
@@ -101,7 +100,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data || []}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

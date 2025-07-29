@@ -38,3 +38,4 @@ export * from "./useGetJobsList";
 export * from "./useSearchCabMutation";
 export * from "./useTransferCab";
 export * from "./useCreateJobCard";
+export * from "./useGetCabDetails";

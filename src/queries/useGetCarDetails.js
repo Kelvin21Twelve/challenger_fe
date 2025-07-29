@@ -1,15 +1,13 @@
 import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
 
-import { getCabDetailsEndpoint } from "./endpoints";
+import { getCarDetailsEndpoint } from "./endpoints";
 
-export function useGetCabDetails(cab_id) {
+export function useGetCarDetails() {
   return useQuery({
-    queryKey: ["get-cab-details", cab_id],
+    queryKey: ["get-car-details"],
     queryFn: async () => {
-      const response = await axios.post(getCabDetailsEndpoint, {
-        cab_id,
-      });
+      const response = await axios.post(getCarDetailsEndpoint);
       return response?.data;
     },
   });
