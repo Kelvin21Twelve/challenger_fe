@@ -1,19 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button, Typography, Table, Input } from "antd";
 
 import CreateCarModal from "@/modals/cars/CreateCar";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { useGetCarDetails } from "@/queries";
+import { showConfirmBox } from "@/utils";
+import { useGetCarDetails, useCommonDelete } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
-  const { data, isLoading } = useGetCarDetails();
+  const queryClient = useQueryClient();
+  const { data, isLoading, refetch } = useGetCarDetails();
+  const { mutate, data: deleteResponse } = useCommonDelete("Vehicle");
 
+  const [dataId, setDataId] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
   const [isCreateCarOpen, setIsCreateCarOpen] = useState(false);
+
+  useEffect(() => {
+    if (deleteId) mutate(deleteId);
+  }, [deleteId, mutate]);
+
+  useEffect(() => {
+    if (deleteResponse?.success) {
+      queryClient.setQueryData(["get-car-details"], (oldData) => ({
+        ...oldData,
+        data: oldData?.data?.filter?.((item) => item.id != deleteId),
+      }));
+      setDataId(null);
+    }
+  }, [deleteId, queryClient, deleteResponse]);
 
   return (
     <div>
@@ -81,8 +101,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setDataId(item.id);
+                  setIsCreateCarOpen(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -92,8 +118,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                danger
+                type="primary"
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -110,10 +144,17 @@ export default function Page() {
         }}
       />
 
-      <CreateCarModal
-        open={isCreateCarOpen}
-        onClose={() => setIsCreateCarOpen(false)}
-      />
+      {isCreateCarOpen && (
+        <CreateCarModal
+          open={true}
+          dataId={dataId}
+          refetchCars={refetch}
+          onClose={() => {
+            setDataId(null);
+            setIsCreateCarOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }
