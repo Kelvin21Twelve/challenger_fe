@@ -1,46 +1,32 @@
 "use client";
 
-import { use, useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
 import { useCommonInsertUpdate } from "@/queries";
-import TextArea from "antd/es/input/TextArea";
 
+const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function CreateEditVacationType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
-    "vac_type",
-    "VacationType",
-  );
+  const { isError, isPending, isSuccess, mutate, reset } =
+    useCommonInsertUpdate("vac_type", "VacationType");
 
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = (value) => {
-    if (isEdit) {
-      const payload = {
-        id: data.id,
-        ...value,
-      };
-      mutate(payload);
-    } else {
-      mutate(value);
-    }
-  };
+  const handleFinish = (value) => mutate(value);
+
+  const handleClose = useCallback(() => {
+    form.resetFields();
+    reset();
+    onClose();
+  }, [form, onClose, reset]);
 
   useEffect(() => {
-    if (isSuccess) {
-      form.resetFields();
-      onClose();
-    }
-  }, [isSuccess]);
-
-  const handleClose = () => {
-    form.resetFields();
-    onClose();
-  };
+    if (isSuccess) handleClose();
+  }, [form, handleClose, isSuccess]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
@@ -69,6 +55,7 @@ export default function CreateEditVacationType({ open, onClose, data }) {
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
           name="name"
           label="Name"

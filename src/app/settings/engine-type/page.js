@@ -1,28 +1,34 @@
 "use client";
 
-import { useState, useContext, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Button, Typography, Table, Input } from "antd";
-
-import { DataTableContext } from "@/contexts/DataTableContext";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditEngineType from "@/modals/settings/CreateEditEngineType";
 
 import { showConfirmBox } from "@/utils";
-import { useCommonDelete } from "@/queries";
+import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
-  const [modalData, setModalData] = useState(null);
   const { mutate } = useCommonDelete("CarEngine");
-  const { data, isLoading } = useContext(DataTableContext)?.engine || {};
+  const { data: makeData } = useSyncDbQuery("CarMake");
+  const { data: modelData } = useSyncDbQuery("CarModel");
+  const { data, isLoading } = useSyncDbQuery("CarEngine");
 
+  const [modalData, setModalData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
 
   useEffect(() => {
     if (!isPopupVisible) setModalData(null);
   }, [isPopupVisible]);
+
+  const filterData = data?.data?.map((item) => ({
+    ...item,
+    make_name: makeData?.data?.find((make) => make.id == item.make)?.make,
+    model_name: modelData?.data?.find((model) => model.id == item.model)?.model,
+  }));
 
   return (
     <div>
@@ -40,8 +46,6 @@ export default function Page() {
           </Button>
         </div>
       </div>
-
-      <div className="flex justify-end"></div>
 
       <Table
         bordered
@@ -111,7 +115,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data || []}
+        dataSource={filterData || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

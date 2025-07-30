@@ -1,22 +1,20 @@
 "use client";
 
-import { useState, useContext, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Button, Typography, Table, Input } from "antd";
-
-import { DataTableContext } from "@/contexts/DataTableContext";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateEditMakeModal from "@/modals/settings/CreateEditMake";
 
 import { showConfirmBox } from "@/utils";
-import { useCommonDelete } from "@/queries";
+import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
   const { mutate } = useCommonDelete("CarMake");
-  const { data, isLoading } = useContext(DataTableContext)?.make || {};
+  const { data, isLoading } = useSyncDbQuery("CarMake");
 
   const [modalData, setModalData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -92,7 +90,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

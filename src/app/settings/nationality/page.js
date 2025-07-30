@@ -1,21 +1,24 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
-import CreateEditNationality from "@/modals/settings/CreateEditNationality";
-import { DataTableContext } from "@/contexts/DataTableContext";
 import { showConfirmBox } from "@/utils";
-import { useCommonDelete } from "@/queries";
+import { useCommonDelete, useSyncDbQuery } from "@/queries";
+
+import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+
+import CreateEditNationality from "@/modals/settings/CreateEditNationality";
 
 const { Title } = Typography;
 
 export default function Page() {
-  const [isPopupVisible, setIsPopupVisible] = useState(false);
   const { mutate } = useCommonDelete("Nationality");
-  const { data, isLoading } = useContext(DataTableContext)?.nationality || {};
+  const { data, isLoading } = useSyncDbQuery("Nationality");
+
+  const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [nationalityData, setNationalityData] = useState(null);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -55,7 +58,8 @@ export default function Page() {
               <Button
                 type="primary"
                 onClick={() => {
-                  (setIsPopupVisible(true), setNationalityData(item));
+                  setIsPopupVisible(true);
+                  setNationalityData(item);
                 }}
               >
                 <PencilIcon />
@@ -84,7 +88,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
@@ -92,10 +96,11 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
       <CreateEditNationality
         open={isPopupVisible}
-        onClose={() => setIsPopupVisible(false)}
         data={nationalityData}
+        onClose={() => setIsPopupVisible(false)}
       />
     </div>
   );

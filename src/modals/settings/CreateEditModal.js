@@ -1,24 +1,21 @@
 "use client";
 
-import { useEffect, useContext } from "react";
+import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
-import { useCommonInsertUpdate } from "@/queries";
-
-import { DataTableContext } from "@/contexts/DataTableContext";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditModal({ open, onClose, data }) {
-  const [form] = useForm();
-  const { data: makeData } = useContext(DataTableContext)?.make || {};
-
   const isEdit = !!data;
 
-  const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
-    "model",
-    "CarModel",
-  );
+  const [form] = useForm();
+  const { data: makeData } = useSyncDbQuery("CarMake");
+
+  const { isError, isPending, isSuccess, mutate, reset } =
+    useCommonInsertUpdate("model", "CarModel");
+
   const isLoading = isPending && !isSuccess && !isError;
 
   const handleFinish = (value) => {
@@ -33,26 +30,19 @@ export default function CreateEditModal({ open, onClose, data }) {
     }
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
-
-  useEffect(() => {
-    handleClose();
-  }, [isSuccess]);
+  }, [form, onClose, reset]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
 
   useEffect(() => {
-    if (isEdit) {
-      form.setFieldValue(makeData);
-    } else {
-      form.setFieldValue(null);
-    }
-  }, [isEdit]);
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
 
   return (
     <Modal
@@ -69,7 +59,7 @@ export default function CreateEditModal({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
@@ -78,14 +68,14 @@ export default function CreateEditModal({ open, onClose, data }) {
         <Item
           name="make"
           label="Make"
-          rules={[{ required: true, message: "Please enter make" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Select
             showSearch
             size="large"
             placeholder="-- Select Car Make --"
             options={
-              makeData?.map((item) => ({
+              makeData?.data?.map((item) => ({
                 label: item.make,
                 value: String(item.id),
               })) || []
@@ -93,17 +83,25 @@ export default function CreateEditModal({ open, onClose, data }) {
           />
         </Item>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Item name="from_model_year" label="From Year">
+          <Item
+            name="from_model_year"
+            label="From Year"
+            rules={[{ required: true, message: "This field is required" }]}
+          >
             <Input size="large" placeholder="From Year" />
           </Item>
-          <Item name="to_model_year" label="To  Year">
+          <Item
+            name="to_model_year"
+            label="To  Year"
+            rules={[{ required: true, message: "This field is required" }]}
+          >
             <Input size="large" placeholder="To Year" />
           </Item>
         </div>
         <Item
           name="model"
           label="Model"
-          rules={[{ required: true, message: "Please enter model" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input showSearch size="large" placeholder="Please enter model" />
         </Item>

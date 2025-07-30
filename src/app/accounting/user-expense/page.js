@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useContext, useMemo } from "react";
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
@@ -9,13 +9,11 @@ import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
 
 import CreateEditExpenseModal from "@/modals/accounts/CreateEditExpense";
 
-import { DataTableContext } from "@/contexts/DataTableContext";
-
 const { Title } = Typography;
 
 export default function Page() {
   const { data, isLoading } = useSyncDbQuery("Expense");
-  const { data: expenseType } = useContext(DataTableContext)?.expenseType || {};
+  const { data: expenseType } = useSyncDbQuery("ExpenseType");
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -42,8 +40,6 @@ export default function Page() {
           </Button>
         </div>
       </div>
-
-      <div className="flex justify-end"></div>
 
       <Table
         bordered

@@ -1,55 +1,45 @@
 "use client";
 
-import { useEffect, useContext } from "react";
+import { useEffect, useCallback } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
-import { DataTableContext } from "@/contexts/DataTableContext";
-
-import { useCommonDelete, useCommonInsertUpdate } from "@/queries";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm, useWatch } = Form;
 
 export default function CreateEditEngineType({ open, onClose, data }) {
-  const [form] = useForm();
-  const { make, model } = useContext(DataTableContext) || {};
-
   const isEdit = !!data;
+
+  const [form] = useForm();
+  const selectedMakeId = useWatch("make", form);
+
+  const { data: make } = useSyncDbQuery("CarMake");
+  const { data: model } = useSyncDbQuery("CarModel");
+
   const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
     "engine",
     "CarEngine",
     "_rec",
   );
-
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = (value) => {
-    if (isEdit) {
-      const payload = {
-        id: data.id,
-        ...value,
-      };
-      mutate(payload);
-    } else {
-      mutate(value);
-    }
-  };
+  const handleFinish = (value) => mutate(value);
 
-  const selectedMakeId = useWatch("make", form);
-  const FinalMOdelData = model?.data?.filter((item) => {
-    return +item.make === +selectedMakeId;
-  });
+  const finalModelData = model?.data?.filter(
+    (item) => item.make == selectedMakeId,
+  );
+
+  const handleClose = useCallback(() => {
+    form.resetFields();
+    onClose();
+  }, [form, onClose]);
 
   useEffect(() => {
     if (isSuccess) {
       form.resetFields();
-      onClose();
+      handleClose();
     }
-  }, [isSuccess]);
-
-  const handleClose = () => {
-    form.resetFields();
-    onClose();
-  };
+  }, [form, handleClose, isSuccess, onClose]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
@@ -70,12 +60,13 @@ export default function CreateEditEngineType({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
           name="make"
           label="Make"
@@ -87,7 +78,7 @@ export default function CreateEditEngineType({ open, onClose, data }) {
             size="large"
             loading={make?.isLoading}
             placeholder="-- Select Make --"
-            options={make.data.map((item) => ({
+            options={make?.data?.map((item) => ({
               label: item.make,
               value: String(item.id),
             }))}
@@ -104,7 +95,7 @@ export default function CreateEditEngineType({ open, onClose, data }) {
             size="large"
             loading={model?.isLoading}
             placeholder="-- Select Model --"
-            options={FinalMOdelData.map((item) => ({
+            options={finalModelData?.map((item) => ({
               label: item.model,
               value: String(item.id),
             }))}

@@ -1,21 +1,24 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+
 import CreateEditVacationType from "@/modals/settings/CreateEditVacationType";
-import { DataTableContext } from "@/contexts/DataTableContext";
-import { useCommonDelete } from "@/queries";
+
 import { showConfirmBox } from "@/utils";
+import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
-  const [isPopupVisible, setIsPopupVisible] = useState(false);
   const { mutate } = useCommonDelete("VacationType");
-  const { data, isLoading } = useContext(DataTableContext)?.vacation || {};
+  const { data, isLoading } = useSyncDbQuery("VacType");
+
   const [vacationData, setVacationData] = useState(null);
+  const [isPopupVisible, setIsPopupVisible] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -67,7 +70,10 @@ export default function Page() {
             render: (_, item) => (
               <Button
                 type="primary"
-                onClick={() => (setIsPopupVisible(true), setVacationData(item))}
+                onClick={() => {
+                  setIsPopupVisible(true);
+                  setVacationData(item);
+                }}
               >
                 <PencilIcon />
                 <div>Edit</div>
@@ -95,7 +101,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
@@ -103,10 +109,14 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
       <CreateEditVacationType
-        open={isPopupVisible}
-        onClose={() => setIsPopupVisible(false)}
         data={vacationData}
+        open={isPopupVisible}
+        onClose={() => {
+          setVacationData(null);
+          setIsPopupVisible(false);
+        }}
       />
     </div>
   );

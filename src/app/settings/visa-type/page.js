@@ -1,21 +1,23 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditVisaType from "@/modals/settings/CreateEditVisaType";
-import { DataTableContext } from "@/contexts/DataTableContext";
-import { useCommonDelete } from "@/queries";
+
 import { showConfirmBox } from "@/utils";
+import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
   const { mutate } = useCommonDelete("VisaType");
-  const [isPopupVisible, setIsPopupVisible] = useState(false);
-  const { data, isLoading } = useContext(DataTableContext)?.visa || {};
+  const { data, isLoading } = useSyncDbQuery("VisaType");
+
   const [visaData, setVisaData] = useState(null);
+  const [isPopupVisible, setIsPopupVisible] = useState(false);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -54,7 +56,10 @@ export default function Page() {
             render: (_, item) => (
               <Button
                 type="primary"
-                onClick={() => (setIsPopupVisible(true), setVisaData(item))}
+                onClick={() => {
+                  setIsPopupVisible(true);
+                  setVisaData(item);
+                }}
               >
                 <PencilIcon />
                 <div>Edit</div>
@@ -82,7 +87,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

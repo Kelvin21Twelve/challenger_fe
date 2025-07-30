@@ -1,21 +1,21 @@
 "use client";
 
-import { useState, useContext, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
 import { showConfirmBox } from "@/utils";
-
-import { DataTableContext } from "@/contexts/DataTableContext";
+import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+
 import CreateEditModal from "@/modals/settings/CreateEditModal";
-import { useCommonDelete } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
   const { mutate } = useCommonDelete("CarModel");
-  const { data, isLoading } = useContext(DataTableContext)?.model || {};
+  const { data: carMake } = useSyncDbQuery("CarMake");
+  const { data, isLoading } = useSyncDbQuery("CarModel");
 
   const [modalData, setModalData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -23,6 +23,11 @@ export default function Page() {
   useEffect(() => {
     if (!isPopupVisible) setModalData(null);
   }, [isPopupVisible]);
+
+  const updatedData = data?.data?.map((item) => ({
+    ...item,
+    make_name: carMake?.data?.find((make) => make.id == item.make)?.make,
+  }));
 
   return (
     <div>
@@ -35,13 +40,17 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary" onClick={() => setIsPopupVisible(true)}>
+          <Button
+            type="primary"
+            onClick={() => {
+              setModalData(null);
+              setIsPopupVisible(true);
+            }}
+          >
             Create New
           </Button>
         </div>
       </div>
-
-      <div className="flex justify-end"></div>
 
       <Table
         bordered
@@ -109,7 +118,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data || []}
+        dataSource={updatedData || []}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

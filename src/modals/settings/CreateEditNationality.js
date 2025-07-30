@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
 import { useCommonInsertUpdate, useCreateEditMakeMutation } from "@/queries";
@@ -30,17 +30,17 @@ export default function CreateEditNationality({ open, onClose, data }) {
     }
   };
 
+  const handleClose = useCallback(() => {
+    form.resetFields();
+    onClose();
+  }, [form, onClose]);
+
   useEffect(() => {
     if (isSuccess) {
       form.resetFields();
-      onClose();
+      handleClose();
     }
-  }, [isSuccess]);
-
-  const handleClose = () => {
-    form.resetFields();
-    onClose();
-  };
+  }, [form, handleClose, isSuccess]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
