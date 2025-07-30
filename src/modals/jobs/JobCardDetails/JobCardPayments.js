@@ -5,7 +5,6 @@ import { Modal, Form, Table, Input, Select, Button } from "antd";
 
 import { getPaymentMethod } from "@/utils";
 import {
-  useSyncDbQuery,
   usePaymentInsert,
   useJobCardPaymentsPrint,
   useGetJobCardPaymentList,

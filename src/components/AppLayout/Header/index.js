@@ -109,7 +109,7 @@ const headerItems = [
 ];
 
 export function Header() {
-  const [_, dispatch] = useContext(ModelContext);
+  const [, dispatch] = useContext(ModelContext);
   const pathName = usePathname();
 
   return (

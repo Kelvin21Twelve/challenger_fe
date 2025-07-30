@@ -2,6 +2,7 @@
 
 import axios from "axios";
 import Swal from "sweetalert2";
+import Image from "next/image";
 import { useEffect } from "react";
 import { Input, Checkbox, Form, Button } from "antd";
 
@@ -60,7 +61,16 @@ export default function Page() {
     <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-[#3598dc] p-5">
       <div className="bg-white rounded shadow p-8 w-full sm:w-[350px]">
         <div>
-          <img width={174} className="mx-auto" src={logoUrl} alt="logo" />
+          {logoUrl && (
+            <Image
+              alt="logo"
+              width={500}
+              height={500}
+              src={logoUrl}
+              className="mx-auto"
+              style={{ width: 174 }}
+            />
+          )}
         </div>
         <div className="text-3xl font-medium text-[#7a7a7a] text-center mt-7 mb-6">
           Sign In

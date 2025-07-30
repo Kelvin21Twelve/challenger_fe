@@ -18,7 +18,7 @@ import menuItems from "./items";
 
 export function Sidebar() {
   const pageId = usePathname();
-  const [_, dispatch] = useContext(ModelContext);
+  const [, dispatch] = useContext(ModelContext);
 
   const pageWiseMenu = menuItems.find((item) => pageId.includes(item.pageId));
   const { items = [] } = pageWiseMenu || {};

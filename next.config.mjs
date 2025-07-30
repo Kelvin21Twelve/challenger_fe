@@ -4,6 +4,9 @@ const nextConfig = {
   compiler: {
     styledComponents: true,
   },
+  images: {
+    remotePatterns: [new URL("http://127.0.0.1/**")],
+  },
 };
 
 export default nextConfig;

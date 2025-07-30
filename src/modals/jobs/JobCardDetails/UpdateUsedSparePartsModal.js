@@ -12,7 +12,6 @@ export default function UpdateLabourModal({ data, open, onClose }) {
   const [form] = useForm();
 
   const {
-    mutate,
     isError,
     isPending,
     isSuccess,
