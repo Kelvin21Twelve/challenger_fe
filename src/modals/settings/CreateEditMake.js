@@ -1,18 +1,17 @@
 "use client";
 
+import { useEffect, useCallback } from "react";
 import { Button, Input, Modal, Form } from "antd";
-import { useEffect, useContext, useCallback } from "react";
 
-import { DataTableContext } from "@/contexts/DataTableContext";
-
-import { useCommonInsertUpdate } from "@/queries";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditMake({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { make } = useContext(DataTableContext);
+  const { data: make } = useSyncDbQuery("CarMake");
+
   const {
     reset,
     mutate,

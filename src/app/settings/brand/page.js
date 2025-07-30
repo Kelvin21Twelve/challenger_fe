@@ -1,17 +1,21 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
+import { useSyncDbQuery } from "@/queries";
+
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+
 import CreateEditBrand from "@/modals/settings/CreateEditBrand";
-import { DataTableContext } from "@/contexts/DataTableContext";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { data, isLoading } = useSyncDbQuery("Brand");
+
   const [isPopupVisible, setIsPopupVisible] = useState(false);
-  const { data, isLoading } = useContext(DataTableContext)?.brand || {};
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -67,7 +71,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

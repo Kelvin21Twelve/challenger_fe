@@ -1,17 +1,24 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
+import { showConfirmBox } from "@/utils";
+import { useCommonDelete, useSyncDbQuery } from "@/queries";
+
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+
 import CreateEditNationality from "@/modals/settings/CreateEditNationality";
-import { DataTableContext } from "@/contexts/DataTableContext";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { mutate } = useCommonDelete("Nationality");
+  const { data, isLoading } = useSyncDbQuery("Nationality");
+
   const [isPopupVisible, setIsPopupVisible] = useState(false);
-  const { data, isLoading } = useContext(DataTableContext)?.nationality || {};
+  const [nationalityData, setNationalityData] = useState(null);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -47,8 +54,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setIsPopupVisible(true);
+                  setNationalityData(item);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -59,15 +72,23 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(({ isConfirmed }) =>
+                    isConfirmed ? mutate(item.id) : null,
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
             ),
           },
         ]}
-        dataSource={data}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
@@ -75,8 +96,10 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
       <CreateEditNationality
         open={isPopupVisible}
+        data={nationalityData}
         onClose={() => setIsPopupVisible(false)}
       />
     </div>

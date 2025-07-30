@@ -1,29 +1,32 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
-import TextArea from "antd/es/input/TextArea";
+import { useCommonInsertUpdate } from "@/queries";
 
+const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function CreateEditVacationType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const { isError, isPending, isSuccess, mutate, reset } =
+    useCommonInsertUpdate("vac_type", "VacationType");
 
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
+  const handleFinish = (value) => mutate(value);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
+  }, [form, onClose, reset]);
+
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [form, handleClose, isSuccess]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
@@ -52,6 +55,7 @@ export default function CreateEditVacationType({ open, onClose, data }) {
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
           name="name"
           label="Name"
@@ -60,14 +64,14 @@ export default function CreateEditVacationType({ open, onClose, data }) {
           <Input size="large" placeholder="Name" />
         </Item>
         <Item
-          name="limit"
+          name="vac_limit"
           label="Limit"
           rules={[{ required: true, message: "Please enter limit" }]}
         >
           <Input size="large" placeholder="Limit" />
         </Item>
         <Item
-          name="isPayable"
+          name="is_payable"
           label="Is Payable"
           rules={[{ required: true, message: "Please select is payable" }]}
         >
