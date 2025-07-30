@@ -1,34 +1,36 @@
 "use client";
 
-import { useEffect } from "react";
-import { Button, Modal, Form, Input } from "antd";
+import { useEffect, useCallback } from "react";
+import { Button, Input, Modal, Form } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditExpenseType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const isEdit = !!data;
+  const { isLoading, isSuccess, mutate, reset } = useCommonInsertUpdate(
+    "expense_type",
+    "ExpenseType",
+  );
 
-  const isLoading = isPending && !isSuccess && !isError;
+  const handleFinish = (values) => mutate(values);
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
+  }, [form, onClose, reset]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
 
   return (
     <Modal
@@ -53,15 +55,16 @@ export default function CreateEditExpenseType({ open, onClose, data }) {
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Item name="id" hidden />
           <Item
-            name="accountNumber"
+            name="account_number"
             label="Account Number"
             rules={[{ required: true, message: "Please enter account number" }]}
           >
             <Input size="large" placeholder="Account Number" />
           </Item>
           <Item
-            name="accountName"
+            name="account_name"
             label="Account Name"
             rules={[
               { required: true, message: "Please enter account name arabic" },
@@ -70,7 +73,7 @@ export default function CreateEditExpenseType({ open, onClose, data }) {
             <Input size="large" placeholder="Account Name arabic" />
           </Item>
           <Item
-            name="expenseType"
+            name="type"
             label="Expense Type"
             rules={[{ required: true, message: "Please enter expense type" }]}
           >

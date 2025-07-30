@@ -1,34 +1,36 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditInvoiceType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const isEdit = !!data;
+  const { isLoading, isSuccess, mutate, reset } = useCommonInsertUpdate(
+    "invoicetype",
+    "InvoiceType",
+  );
 
-  const isLoading = isPending && !isSuccess && !isError;
+  const handleFinish = (values) => mutate(values);
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
+  }, [form, onClose, reset]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
 
   return (
     <Modal
@@ -45,12 +47,13 @@ export default function CreateEditInvoiceType({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
           name="type"
           label="Type"

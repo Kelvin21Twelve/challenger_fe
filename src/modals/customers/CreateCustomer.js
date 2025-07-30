@@ -58,8 +58,7 @@ export default function CreateCustomer({
   }, [data?.data, dataId, form]);
 
   useEffect(() => {
-    const { server_errors } = response || {};
-    handle422Errors(form, server_errors);
+    handle422Errors(form, response);
   }, [form, response]);
 
   useEffect(() => {

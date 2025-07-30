@@ -11,9 +11,15 @@ const { Item, useForm } = Form;
 export default function CreateEditVacationType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate, reset } =
-    useCommonInsertUpdate("vac_type", "VacationType");
+  const {
+    reset,
+    isError,
+    mutate,
+    isPending,
+    data: response,
+  } = useCommonInsertUpdate("vac_type", "VacationType");
 
+  const isSuccess = !!response?.success;
   const isLoading = isPending && !isSuccess && !isError;
 
   const handleFinish = (value) => mutate(value);

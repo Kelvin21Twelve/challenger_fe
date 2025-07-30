@@ -1,35 +1,42 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Input } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
-import TextArea from "antd/es/input/TextArea";
+import { useCreateEditRole } from "@/queries";
 
+const { TextArea } = Input;
 const { Item, useForm } = Form;
 
-export default function CreateEditDepartment({ open, onClose, data }) {
+export default function CreateEditDepartment({
+  open,
+  data,
+  onClose,
+  onRefetch,
+}) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const isEdit = !!data;
+  const { isSuccess, isLoading, mutate, reset } = useCreateEditRole();
 
-  const isLoading = isPending && !isSuccess && !isError;
+  const handleFinish = (values) => mutate(values);
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
+  }, [form, onClose, reset]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isSuccess) {
+      onRefetch();
+      handleClose();
+    }
+  }, [handleClose, isSuccess, onRefetch]);
 
   return (
     <Modal
@@ -46,21 +53,21 @@ export default function CreateEditDepartment({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <Item
-          name="roleName"
+          name="name"
           label="Role Name"
           rules={[{ required: true, message: "Please enter role name" }]}
         >
           <Input size="large" placeholder="Role Name" />
         </Item>
         <Item
-          name="roleDescription"
+          name="description"
           label="Role Description"
           rules={[{ required: true, message: "Please enter role description" }]}
         >

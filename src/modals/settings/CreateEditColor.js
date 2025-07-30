@@ -3,6 +3,7 @@
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
+import { handle422Errors } from "@/utils";
 import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
@@ -10,42 +11,40 @@ const { Item, useForm } = Form;
 export default function CreateEditColor({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
-    "color",
-    "CarColor",
-  );
-
-  const isLoading = isPending && !isSuccess && !isError;
+  const {
+    reset,
+    mutate,
+    isError,
+    isPending,
+    data: response,
+  } = useCommonInsertUpdate("color", "CarColor");
 
   const isEdit = !!data;
+  const isSuccess = !!response?.success;
+  const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = (value) => {
-    if (isEdit) {
-      const payload = {
-        id: data.id,
-        ...value,
-      };
-      mutate(payload);
-    } else {
-      mutate(value);
-    }
-  };
+  const handleFinish = (value) => mutate(value);
 
   const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  }, [form, onClose]);
+  }, [form, onClose, reset]);
 
   useEffect(() => {
     if (isSuccess) {
       form.resetFields();
       handleClose();
     }
-  }, [form, handleClose, isSuccess, onClose]);
+  }, [form, handleClose, isSuccess]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -68,6 +67,7 @@ export default function CreateEditColor({ open, onClose, data }) {
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
           name="color"
           label="Color"

@@ -1,35 +1,45 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Input } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
-import TextArea from "antd/es/input/TextArea";
+import { handle422Errors } from "@/utils";
+import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
+const { TextArea } = Input;
 
 export default function CreateEditSupplier({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const isEdit = !!data;
+  const {
+    data: response,
+    isLoading,
+    isSuccess,
+    mutate,
+    reset,
+  } = useCommonInsertUpdate("supplier", "Supplier");
 
-  const isLoading = isPending && !isSuccess && !isError;
+  const handleFinish = (values) => mutate(values);
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
+  }, [form, onClose, reset]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -46,12 +56,13 @@ export default function CreateEditSupplier({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
           name="name"
           label="Name"
@@ -67,7 +78,7 @@ export default function CreateEditSupplier({ open, onClose, data }) {
           <Input size="large" placeholder="Phone" />
         </Item>
         <Item
-          name="profitPerc"
+          name="profit_perc"
           label="Profit Perc"
           rules={[{ required: true, message: "Please enter profit perc" }]}
         >
@@ -81,7 +92,7 @@ export default function CreateEditSupplier({ open, onClose, data }) {
           <Input size="large" placeholder="Fax" />
         </Item>
         <Item
-          name="accountNo"
+          name="account_no"
           label="Account No."
           rules={[{ required: true, message: "Please enter account no" }]}
         >

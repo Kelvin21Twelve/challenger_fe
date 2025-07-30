@@ -3,6 +3,7 @@
 import { useEffect, useCallback } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
+import { handle422Errors } from "@/utils";
 import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
@@ -11,13 +12,13 @@ export default function CreateEditMake({ open, onClose, data }) {
   const [form] = useForm();
 
   const { data: make } = useSyncDbQuery("CarMake");
-
   const {
     reset,
     mutate,
     isLoading,
     data: response,
   } = useCommonInsertUpdate("make", "CarMake");
+  const isSuccess = !!response?.success;
 
   const handleFinish = (payload) => {
     mutate({
@@ -33,12 +34,16 @@ export default function CreateEditMake({ open, onClose, data }) {
   }, [form, onClose, reset]);
 
   useEffect(() => {
-    if (response?.success) handleClose();
-  }, [handleClose, response]);
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess, response]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   const isEdit = !!data;
 

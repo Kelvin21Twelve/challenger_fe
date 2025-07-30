@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { Button, Typography } from "antd";
+import { useEffect, useState } from "react";
 
-import { useSyncDbQuery } from "@/queries";
+import { showConfirmBox } from "@/utils";
+import { useDeleteRole, useSyncDbQuery } from "@/queries";
 
 import { TrashIcon, EditIcon } from "@/assets/icons/actions";
 
@@ -12,16 +13,19 @@ import CreateEditDepartment from "@/modals/settings/CreateEditDepartment";
 
 const { Title } = Typography;
 
-function Card({ item, onClickEdit, onClickDelete }) {
+function Card({ item, onEdit, onDelete }) {
+  const { name, description } = item || {};
+
   return (
-    <div className="shadow-lg bg-white p-3 rounded-md flex flex-col gap-2 border border-[#dfe0e1] w-[300px]">
-      <div className="text-xl font-medium">{item.name}</div>
-      <div className="text-sm grow">{item.description}</div>
+    <div className="shadow-lg bg-white p-4 rounded-md flex flex-col gap-2 border border-[#dfe0e1] min-h-[240px]">
+      <div className="text-xl font-medium">{name}</div>
+      <div className="text-sm grow">{description}</div>
+
       <div className="flex justify-end gap-2 pt-4">
-        <Button type="primary" onClick={onClickEdit}>
+        <Button type="primary" onClick={onEdit}>
           <EditIcon />
         </Button>
-        <Button type="primary" danger onClick={onClickDelete}>
+        <Button type="primary" danger onClick={onDelete}>
           <TrashIcon />
         </Button>
       </div>
@@ -30,10 +34,24 @@ function Card({ item, onClickEdit, onClickDelete }) {
 }
 
 export default function Page() {
-  const { data } = useSyncDbQuery("Role");
+  const { data, refetch } = useSyncDbQuery("Role");
+  const { mutate, data: response } = useDeleteRole();
 
+  const [deleteId, setDeleteId] = useState(null);
+  const [roleData, setRoleData] = useState(null);
   const [isCreateRoleOpen, setIsCreateRoleOpen] = useState(false);
   const [isUpdateRoleOpen, setIsUpdateRoleOpen] = useState(false);
+
+  useEffect(() => {
+    if (deleteId) mutate(deleteId);
+  }, [deleteId, mutate]);
+
+  useEffect(() => {
+    if (response?.success) {
+      setDeleteId(null);
+      refetch();
+    }
+  }, [refetch, response]);
 
   return (
     <div>
@@ -44,25 +62,37 @@ export default function Page() {
         </Button>
       </div>
 
-      <div className="flex gap-4 flex-wrap">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 flex-wrap">
         {data?.data?.map((item) => (
           <Card
-            key={item.id}
             item={item}
-            onClickDelete={() => {}}
-            onClickEdit={() => setIsUpdateRoleOpen(true)}
+            key={item.id}
+            onDelete={() =>
+              showConfirmBox().then(({ isConfirmed }) =>
+                isConfirmed ? setDeleteId(item.id) : null,
+              )
+            }
+            onEdit={() => {
+              setRoleData(item);
+              setIsUpdateRoleOpen(true);
+            }}
           />
         ))}
       </div>
 
       <CreateEditDepartment
+        onRefetch={refetch}
         open={isCreateRoleOpen}
         onClose={() => setIsCreateRoleOpen(false)}
       />
 
       <UpdatePermissionModal
+        data={roleData}
         open={isUpdateRoleOpen}
-        onClose={() => setIsUpdateRoleOpen(false)}
+        onClose={() => {
+          setRoleData(null);
+          setIsUpdateRoleOpen(false);
+        }}
       />
     </div>
   );

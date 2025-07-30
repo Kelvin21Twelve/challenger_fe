@@ -52,3 +52,10 @@ export const jobListEndpoint = "/get_job_cards?status=:status&cust_id=:cust_id";
 export const searchCabEndpoint = "/search_customer";
 export const transferCabEndpoint = "/transfer_cab";
 export const jobCardInsertEndpoint = "/job_card_insert";
+
+export const createSystemUserEndpoint = "/register";
+
+export const createRoleEndpoint = "/add_roles";
+export const deleteRoleEndpoint = "/delete_role";
+export const updateRoleEndpoint = "/roles_update/";
+export const updatePermissionEndpoint = "/permission_insert";

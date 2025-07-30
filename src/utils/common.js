@@ -249,16 +249,18 @@ export const getColorByStatus = (status) => {
   }
 };
 
-export const handle422Errors = (form, errors) => {
-  if (!errors) return false;
-  const keys = Object.keys(errors);
+export const handle422Errors = (form, response) => {
+  const { server_errors } = response || {};
+  if (!server_errors) return false;
+
+  const keys = Object.keys(server_errors);
   if (keys.length === 0) return false;
 
   keys.forEach((key) => {
     form.setFields([
       {
         name: key,
-        errors: errors[key],
+        errors: server_errors[key],
       },
     ]);
   });

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { useSyncDbQuery } from "@/queries";
+import { showConfirmBox } from "@/utils";
+import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
@@ -12,9 +13,20 @@ import CreateEditInvoiceType from "@/modals/settings/CreateEditInvoiceType";
 const { Title } = Typography;
 
 export default function Page() {
-  const { data, isLoading } = useSyncDbQuery("InvoiceType");
-
+  const [deleteId, setDeleteId] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+  const [invoiceTypeData, setInvoiceTypeData] = useState(null);
+
+  const { data, isLoading } = useSyncDbQuery("InvoiceType");
+  const { mutate, data: response } = useCommonDelete("InvoiceType");
+
+  useEffect(() => {
+    if (deleteId) mutate(deleteId);
+  }, [deleteId, mutate]);
+
+  useEffect(() => {
+    if (response?.success) setDeleteId(null);
+  }, [response]);
 
   return (
     <div>
@@ -49,8 +61,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setInvoiceTypeData(item);
+                  setIsPopupVisible(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -61,8 +79,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -80,6 +106,7 @@ export default function Page() {
 
       <CreateEditInvoiceType
         open={isPopupVisible}
+        data={invoiceTypeData}
         onClose={() => setIsPopupVisible(false)}
       />
     </div>

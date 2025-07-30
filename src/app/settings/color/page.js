@@ -96,9 +96,12 @@ export default function Page() {
       />
 
       <CreateEditColor
-        open={isPopupVisible}
-        onClose={() => setIsPopupVisible(false)}
         data={colorData}
+        open={isPopupVisible}
+        onClose={() => {
+          setColorData(null);
+          setIsPopupVisible(false);
+        }}
       />
     </div>
   );

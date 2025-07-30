@@ -1,37 +1,79 @@
 "use client";
 
-import { useState } from "react";
-import { Button, Select, Modal, Checkbox, ConfigProvider } from "antd";
+import { useCallback, useEffect, useState } from "react";
+import { Button, Input, Modal, Checkbox, ConfigProvider } from "antd";
+
+import { useUpdatePermissions } from "@/queries";
 
 import { permissions } from "@/utils";
 
-export default function UpdatePermissionModal({ open, onClose }) {
-  const [data, setData] = useState([]);
+export default function UpdatePermissionModal({ open, data, onClose }) {
+  const [selections, setSelections] = useState([]);
+
+  const {
+    reset,
+    mutate,
+    isError,
+    isPending,
+    data: response,
+  } = useUpdatePermissions();
+  const isSuccess = !!response?.success;
+  const isLoading = isPending && !isSuccess && !isError;
 
   const handlePermissionChange = (checked, value) => {
-    setData((prevData) => {
+    setSelections((prevData) => {
       return checked
         ? [...prevData, value]
         : prevData.filter((item) => item !== value);
     });
   };
 
+  const handleClose = useCallback(() => {
+    setSelections([]);
+    reset();
+    onClose();
+  }, [onClose, reset]);
+
+  const handleFinish = () => {
+    const form = new FormData();
+    form.set("role_id", data?.id || "");
+
+    selections.forEach((item) => form.append(`permission[${item}]`, item));
+
+    mutate(form);
+  };
+
+  useEffect(() => {
+    if (data) {
+      const { permission_slug } = data || {};
+      if (permission_slug) {
+        const array = JSON.parse(permission_slug);
+        setSelections(array);
+      }
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (response?.success) handleClose();
+  }, [handleClose, response]);
+
   return (
     <Modal
       title="Update Permission"
+      onCancel={handleClose}
       width={{ lg: "60%" }}
-      onCancel={onClose}
       open={open}
       footer={[
         <Button
           key="submit"
           type="primary"
           htmlType="button"
-          onClick={() => form.submit()}
+          disabled={isLoading}
+          onClick={handleFinish}
         >
           Submit
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
@@ -39,11 +81,10 @@ export default function UpdatePermissionModal({ open, onClose }) {
       <div className="grid grid-cols-2">
         <div>
           <div className="font-semibold text-base pb-1">Role</div>
-          <Select
+          <Input
             disabled
-            showSearch
-            option={[]}
             size="large"
+            value={data?.name}
             className="w-full"
             placeholder="Select Role"
           />
@@ -84,7 +125,7 @@ export default function UpdatePermissionModal({ open, onClose }) {
                   <td>
                     {isAdd ? (
                       <Checkbox
-                        checked={data.includes(baseValue + "-add")}
+                        checked={selections.includes(baseValue + "-add")}
                         onChange={(e) =>
                           handlePermissionChange(
                             e.target.checked,
@@ -99,7 +140,7 @@ export default function UpdatePermissionModal({ open, onClose }) {
                   <td>
                     {isEdit ? (
                       <Checkbox
-                        checked={data.includes(baseValue + "-edit")}
+                        checked={selections.includes(baseValue + "-edit")}
                         onChange={(e) =>
                           handlePermissionChange(
                             e.target.checked,
@@ -114,7 +155,7 @@ export default function UpdatePermissionModal({ open, onClose }) {
                   <td>
                     {isDelete ? (
                       <Checkbox
-                        checked={data.includes(baseValue + "-delete")}
+                        checked={selections.includes(baseValue + "-delete")}
                         onChange={(e) =>
                           handlePermissionChange(
                             e.target.checked,
@@ -129,7 +170,7 @@ export default function UpdatePermissionModal({ open, onClose }) {
                   <td>
                     {isView && (
                       <Checkbox
-                        checked={data.includes(baseValue + "-view")}
+                        checked={selections.includes(baseValue + "-view")}
                         onChange={(e) =>
                           handlePermissionChange(
                             e.target.checked,
@@ -141,7 +182,7 @@ export default function UpdatePermissionModal({ open, onClose }) {
 
                     {isVisible && (
                       <Checkbox
-                        checked={data.includes(baseValue + "-visible")}
+                        checked={selections.includes(baseValue + "-visible")}
                         onChange={(e) =>
                           handlePermissionChange(
                             e.target.checked,

@@ -1,20 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { useSyncDbQuery } from "@/queries";
+import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateEditAgency from "@/modals/settings/CreateEditAgency";
+import { showConfirmBox } from "@/utils";
 
 const { Title } = Typography;
 
 export default function Page() {
-  const { data, isLoading } = useSyncDbQuery("Agency");
-
+  const [deleteId, setDeleteId] = useState(null);
+  const [agencyData, setAgencyData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+
+  const { data, isLoading } = useSyncDbQuery("Agency");
+  const { mutate, data: response } = useCommonDelete("Agency");
+
+  useEffect(() => {
+    if (deleteId) mutate(deleteId);
+  }, [deleteId, mutate]);
+
+  useEffect(() => {
+    if (response?.success) setDeleteId(null);
+  }, [response]);
 
   return (
     <div>
@@ -33,8 +45,6 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="flex justify-end"></div>
-
       <Table
         bordered
         loading={isLoading}
@@ -51,8 +61,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setAgencyData(item);
+                  setIsPopupVisible(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -63,8 +79,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -79,9 +103,14 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
       <CreateEditAgency
         open={isPopupVisible}
-        onClose={() => setIsPopupVisible(false)}
+        data={agencyData}
+        onClose={() => {
+          setAgencyData(null);
+          setIsPopupVisible(false);
+        }}
       />
     </div>
   );

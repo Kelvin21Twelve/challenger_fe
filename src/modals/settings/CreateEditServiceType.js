@@ -1,34 +1,40 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditServiceType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const {
+    mutate,
+    isLoading,
+    data: response,
+  } = useCommonInsertUpdate("labourservicetype", "LabourServiceType");
 
-  const isLoading = isPending && !isSuccess && !isError;
+  console.debug(">> ", response);
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
+  const isEdit = !!data;
+  const isSuccess = !!response?.success;
 
-  const handleClose = () => {
+  const handleFinish = (values) => mutate(values);
+
+  const handleClose = useCallback(() => {
     form.resetFields();
     onClose();
-  };
+  }, [form, onClose]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
 
   return (
     <Modal
@@ -51,10 +57,11 @@ export default function CreateEditServiceType({ open, onClose, data }) {
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
-          name="serviceType"
+          name="type"
           label="Type"
-          rules={[{ required: true, message: "Please enter service type" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Service Type" />
         </Item>

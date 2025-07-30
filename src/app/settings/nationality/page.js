@@ -36,8 +36,6 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="flex justify-end"></div>
-
       <Table
         bordered
         loading={isLoading}
@@ -100,7 +98,10 @@ export default function Page() {
       <CreateEditNationality
         open={isPopupVisible}
         data={nationalityData}
-        onClose={() => setIsPopupVisible(false)}
+        onClose={() => {
+          setNationalityData(null);
+          setIsPopupVisible(false);
+        }}
       />
     </div>
   );

@@ -1,19 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { useSyncDbQuery } from "@/queries";
+import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateEditJobTitle from "@/modals/settings/CreateEditJobTitle";
+import { showConfirmBox } from "@/utils";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const [deleteId, setDeleteId] = useState(null);
+  const [jobTitleData, setJobTitleData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+
   const { data, isLoading } = useSyncDbQuery("JobTitle");
+  const { mutate, data: response } = useCommonDelete("JobTitle");
+
+  useEffect(() => {
+    if (deleteId) mutate(deleteId);
+  }, [deleteId, mutate]);
+
+  useEffect(() => {
+    if (response?.success) setDeleteId(null);
+  }, [response]);
 
   return (
     <div>
@@ -50,8 +63,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setJobTitleData(item);
+                  setIsPopupVisible(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -62,8 +81,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                danger
+                type="primary"
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -78,9 +105,14 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
       <CreateEditJobTitle
+        data={jobTitleData}
         open={isPopupVisible}
-        onClose={() => setIsPopupVisible(false)}
+        onClose={() => {
+          setJobTitleData(null);
+          setIsPopupVisible(false);
+        }}
       />
     </div>
   );

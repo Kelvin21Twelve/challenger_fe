@@ -3,6 +3,7 @@
 import { useEffect, useCallback } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
+import { handle422Errors } from "@/utils";
 import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm, useWatch } = Form;
@@ -16,34 +17,39 @@ export default function CreateEditEngineType({ open, onClose, data }) {
   const { data: make } = useSyncDbQuery("CarMake");
   const { data: model } = useSyncDbQuery("CarModel");
 
-  const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
-    "engine",
-    "CarEngine",
-    "_rec",
-  );
+  const {
+    reset,
+    mutate,
+    isError,
+    isPending,
+    data: response,
+  } = useCommonInsertUpdate("engine", "CarEngine", "_rec");
+
+  const isSuccess = !!response?.success;
   const isLoading = isPending && !isSuccess && !isError;
 
   const handleFinish = (value) => mutate(value);
 
-  const finalModelData = model?.data?.filter(
-    (item) => item.make == selectedMakeId,
-  );
-
   const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  }, [form, onClose]);
+  }, [form, onClose, reset]);
 
   useEffect(() => {
-    if (isSuccess) {
-      form.resetFields();
-      handleClose();
-    }
-  }, [form, handleClose, isSuccess, onClose]);
+    if (isSuccess) handleClose();
+  }, [form, handleClose, isSuccess]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
+
+  const modelData =
+    model?.data?.filter((item) => item.make == selectedMakeId) || [];
 
   return (
     <Modal
@@ -73,11 +79,11 @@ export default function CreateEditEngineType({ open, onClose, data }) {
           rules={[{ required: true, message: "Please enter make" }]}
         >
           <Select
-            disabled={isEdit}
-            showSearch
             size="large"
+            showSearch
+            disabled={isEdit}
+            placeholder="Make"
             loading={make?.isLoading}
-            placeholder="-- Select Make --"
             options={make?.data?.map((item) => ({
               label: item.make,
               value: String(item.id),
@@ -90,12 +96,12 @@ export default function CreateEditEngineType({ open, onClose, data }) {
           rules={[{ required: true, message: "Please enter model" }]}
         >
           <Select
-            disabled={isEdit}
             showSearch
             size="large"
+            disabled={isEdit}
+            placeholder="Model"
             loading={model?.isLoading}
-            placeholder="-- Select Model --"
-            options={finalModelData?.map((item) => ({
+            options={modelData.map((item) => ({
               label: item.model,
               value: String(item.id),
             }))}

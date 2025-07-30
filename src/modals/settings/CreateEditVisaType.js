@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Input } from "antd";
+import { useCallback, useEffect } from "react";
 
+import { handle422Errors } from "@/utils";
 import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
@@ -10,41 +11,37 @@ const { Item, useForm } = Form;
 export default function CreateEditVisaType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
-    "visa_type",
-    "VisaType",
-  );
-
-  const isLoading = isPending && !isSuccess && !isError;
+  const {
+    reset,
+    mutate,
+    isError,
+    isPending,
+    data: response,
+  } = useCommonInsertUpdate("visa_type", "VisaType");
 
   const isEdit = !!data;
-  const handleFinish = (value) => {
-    if (isEdit) {
-      const payload = {
-        id: data.id,
-        ...value,
-      };
-      mutate(payload);
-    } else {
-      mutate(value);
-    }
-  };
+  const isSuccess = !!response?.success;
+  const isLoading = isPending && !isSuccess && !isError;
+
+  const handleFinish = (value) => mutate(value);
 
   const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  }, [form, onClose]);
+  }, [form, onClose, reset]);
 
   useEffect(() => {
-    if (isSuccess) {
-      form.resetFields();
-      handleClose();
-    }
-  }, [form, handleClose, isSuccess]);
+    if (response?.success) handleClose();
+  }, [handleClose, response]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -67,6 +64,7 @@ export default function CreateEditVisaType({ open, onClose, data }) {
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
           name="visa_type"
           label="Visa Type"

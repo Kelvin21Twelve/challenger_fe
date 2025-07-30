@@ -3,48 +3,45 @@
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
-import { useCommonInsertUpdate, useCreateEditMakeMutation } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditNationality({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCommonInsertUpdate(
-    "nationality",
-    "Nationality",
-  );
+  const {
+    data: response,
+    isPending,
+    isError,
+    mutate,
+    reset,
+  } = useCommonInsertUpdate("nationality", "Nationality");
 
-  const isLoading = isPending && !isSuccess && !isError;
   const isEdit = !!data;
+  const isSuccess = !!response?.success;
+  const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    if (isEdit) {
-      const payload = {
-        id: data.id,
-        ...form.getFieldsValue(),
-      };
-      mutate(payload);
-    } else {
-      mutate(form.getFieldsValue());
-    }
-  };
+  const handleFinish = () => mutate(form.getFieldsValue());
 
   const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  }, [form, onClose]);
+  }, [form, onClose, reset]);
 
   useEffect(() => {
-    if (isSuccess) {
-      form.resetFields();
-      handleClose();
-    }
-  }, [form, handleClose, isSuccess]);
+    if (response?.success) handleClose();
+  }, [handleClose, response]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -67,6 +64,7 @@ export default function CreateEditNationality({ open, onClose, data }) {
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
           name="nationality"
           label="Nationality"

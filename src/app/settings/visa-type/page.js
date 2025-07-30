@@ -35,8 +35,6 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="flex justify-end"></div>
-
       <Table
         bordered
         loading={isLoading}
@@ -96,9 +94,12 @@ export default function Page() {
         }}
       />
       <CreateEditVisaType
-        open={isPopupVisible}
-        onClose={() => setIsPopupVisible(false)}
         data={visaData}
+        open={isPopupVisible}
+        onClose={() => {
+          setVisaData(null);
+          setIsPopupVisible(false);
+        }}
       />
     </div>
   );

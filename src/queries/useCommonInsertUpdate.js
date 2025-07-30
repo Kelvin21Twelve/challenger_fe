@@ -5,22 +5,22 @@ export function useCommonInsertUpdate(apiModel, syncDbModel, record) {
   const queryClient = useQueryClient();
 
   const queryData = useMutation({
-    mutationKey: ["insert-update-make"],
+    mutationKey: ["common-insert-update", apiModel, syncDbModel, record],
     mutationFn: async (payload) => {
       const { id } = payload || {};
-      const apiCall = !!id
-        ? axios.put("/" + apiModel + "_update/" + id, payload)
-        : axios.post(
-            "/" + apiModel + "_insert" + (record ? record : ""),
-            payload,
-          );
+      const apiCall =
+        typeof id !== "undefined"
+          ? axios.put("/" + apiModel + "_update/" + id, payload)
+          : axios.post(
+              "/" + apiModel + "_insert" + (record ? record : ""),
+              payload,
+            );
 
       const response = await apiCall;
-      return response.data;
+      return response?.data;
     },
     onSuccess: (response, payload) => {
       if (!response.success) return;
-
       const isEdit = !!payload?.id;
       const { id } = payload || {};
 
@@ -38,11 +38,13 @@ export function useCommonInsertUpdate(apiModel, syncDbModel, record) {
     },
   });
 
-  const { isError, isPending, isSuccess } = queryData;
+  const { isError, isPending, data: response } = queryData;
+  const isSuccess = !!response?.success;
   const isLoading = isPending && !isSuccess && !isError;
 
   return {
     ...queryData,
+    isSuccess,
     isLoading,
   };
 }

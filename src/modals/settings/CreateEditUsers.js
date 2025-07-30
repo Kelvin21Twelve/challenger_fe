@@ -1,42 +1,65 @@
 "use client";
 
-import { useEffect } from "react";
-import TextArea from "antd/es/input/TextArea";
+import Swal from "sweetalert2";
+import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Select, Input, Radio } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useCreateEditSystemUser, useSyncDbQuery } from "@/queries";
 
+const { TextArea } = Input;
 const { Item, useForm } = Form;
 
-export default function CreateEditUsers({ open, onClose, data }) {
+export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const { data: roleData } = useSyncDbQuery("Role");
 
+  const {
+    data: response,
+    isPending,
+    isError,
+    mutate,
+    reset,
+  } = useCreateEditSystemUser();
+
+  const isEdit = !!data;
+  const isSuccess = !!response?.success;
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
+  const handleFinish = (values) => mutate(values);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
+  }, [form, onClose, reset]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isSuccess) {
+      onRefetch();
+      handleClose();
+    }
+  }, [handleClose, isSuccess, onRefetch]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
+
+  useEffect(() => {
+    if (response?.msg) Swal.fire({ text: response?.msg });
+  }, [response]);
 
   return (
     <Modal
       title={isEdit ? "Edit Users" : "Create Users"}
       onCancel={handleClose}
-      open={open}
       width={1000}
+      open={open}
       footer={[
         <Button
           key="submit"
@@ -47,74 +70,82 @@ export default function CreateEditUsers({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Item name="id" hidden />
+
           <Item
             name="name"
             label="Name"
-            rules={[{ required: true, message: "Please enter name" }]}
+            rules={[{ required: true, message: "This field is required" }]}
           >
             <Input size="large" placeholder="Name" />
           </Item>
+
           <Item
-            name="labourDisc"
+            name="labour_desc"
             label="Labour Disc"
-            rules={[{ required: true, message: "Please enter labour disc" }]}
+            rules={[{ required: true, message: "This field is required" }]}
           >
             <TextArea rows={2} size="large" placeholder="Labour Disc" />
           </Item>
+
           <Item
-            name="Email"
+            name="email"
             label="Email"
-            rules={[{ required: true, message: "Please enter email" }]}
+            rules={[{ required: true, message: "This field is required" }]}
           >
             <Input size="large" placeholder="Email" />
           </Item>
+
           <Item
-            name="Department"
+            name="department"
             label="Department"
-            rules={[{ required: true, message: "Please select department" }]}
+            rules={[{ required: true, message: "This field is required" }]}
           >
-            <Select showSearch size="large" placeholder="-- Select Role --" />
-          </Item>
-          <Item
-            name="password"
-            label="Password"
-            rules={[{ required: true, message: "Please enter password" }]}
-          >
-            <Input size="large" placeholder="Password" />
-          </Item>
-          <Item name="accCode" label="Acc. Code">
-            <Input size="large" placeholder="Acc Code" />
-          </Item>
-          <Item
-            name="confirmPassword"
-            label="Confirm Password"
-            rules={[
-              { required: true, message: "Please enter confirm password" },
-            ]}
-          >
-            <Input
+            <Select
+              showSearch
               size="large"
-              placeholder="Confirm Password"
-              rules={[{ required: true, message: "Please select" }]}
+              placeholder="Department"
+              options={roleData?.data?.map(({ id, name }) => ({
+                label: name,
+                value: id,
+              }))}
             />
           </Item>
-          <Item name="active" label="Active" layout="horizontal">
+
+          <Item name="password" label="Password">
+            <Input size="large" placeholder="Password" type="password" />
+          </Item>
+
+          <Item name="acc_code" label="Acc. Code">
+            <Input size="large" placeholder="Acc Code" />
+          </Item>
+
+          <Item name="Confirm_password" label="Confirm Password">
+            <Input
+              size="large"
+              type="password"
+              placeholder="Confirm Password"
+            />
+          </Item>
+
+          <Item name="is_active" label="Active" layout="horizontal">
             <Radio.Group>
               <Radio value={1}>Yes</Radio>
               <Radio value={0}>No</Radio>
             </Radio.Group>
           </Item>
+
           <Item
-            name="maxDisc"
+            name="max_desc"
             label="Max Disc"
-            rules={[{ required: true, message: "Please enter max disc" }]}
+            rules={[{ required: true, message: "This field is required" }]}
           >
             <Input size="large" placeholder="Max Disc" />
           </Item>

@@ -3,32 +3,28 @@
 import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
+import { handle422Errors } from "@/utils";
 import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditModal({ open, onClose, data }) {
-  const isEdit = !!data;
-
   const [form] = useForm();
+
   const { data: makeData } = useSyncDbQuery("CarMake");
+  const {
+    data: response,
+    isPending,
+    isError,
+    mutate,
+    reset,
+  } = useCommonInsertUpdate("model", "CarModel");
 
-  const { isError, isPending, isSuccess, mutate, reset } =
-    useCommonInsertUpdate("model", "CarModel");
-
+  const isEdit = !!data;
+  const isSuccess = !!response?.success;
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = (value) => {
-    if (isEdit) {
-      const payload = {
-        id: data.id,
-        ...value,
-      };
-      mutate(payload);
-    } else {
-      mutate(value);
-    }
-  };
+  const handleFinish = (value) => mutate(value);
 
   const handleClose = useCallback(() => {
     form.resetFields();
@@ -43,6 +39,10 @@ export default function CreateEditModal({ open, onClose, data }) {
   useEffect(() => {
     if (isSuccess) handleClose();
   }, [handleClose, isSuccess]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -65,6 +65,7 @@ export default function CreateEditModal({ open, onClose, data }) {
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
           name="make"
           label="Make"
@@ -73,7 +74,7 @@ export default function CreateEditModal({ open, onClose, data }) {
           <Select
             showSearch
             size="large"
-            placeholder="-- Select Car Make --"
+            placeholder="Make"
             options={
               makeData?.data?.map((item) => ({
                 label: item.make,
@@ -82,6 +83,7 @@ export default function CreateEditModal({ open, onClose, data }) {
             }
           />
         </Item>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Item
             name="from_model_year"
@@ -90,6 +92,7 @@ export default function CreateEditModal({ open, onClose, data }) {
           >
             <Input size="large" placeholder="From Year" />
           </Item>
+
           <Item
             name="to_model_year"
             label="To  Year"
@@ -98,12 +101,13 @@ export default function CreateEditModal({ open, onClose, data }) {
             <Input size="large" placeholder="To Year" />
           </Item>
         </div>
+
         <Item
           name="model"
           label="Model"
           rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input showSearch size="large" placeholder="Please enter model" />
+          <Input showSearch size="large" placeholder="Model" />
         </Item>
       </Form>
     </Modal>
