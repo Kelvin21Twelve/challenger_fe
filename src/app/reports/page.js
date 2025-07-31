@@ -422,12 +422,18 @@ export default function Page() {
       <ReportOptionModal
         isSupplierReport
         open={supplierReportOpen}
+        sendModule="mail_supplier_report"
+        viewModule="mail_supplier_report"
+        viewEndpoint="mail_supplier_report"
         onClose={() => setSupplierReportOpen(false)}
       />
 
       <ReportOptionModal
         isExpenseReport
         open={expenseReportOpen}
+        sendModule="mail_expense_report"
+        viewModule="print_expense_report"
+        viewEndpoint="print_expense_report"
         onClose={() => setExpenseReportOpen(false)}
       />
     </div>
