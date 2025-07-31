@@ -77,7 +77,7 @@ export default function CreateCar({ open, onClose, data }) {
               name="account_name_en"
               rules={[{ required: true, message: "This field is required" }]}
             >
-              <Input placeholder="Vehicle Make" />
+              <Input placeholder="Account Name" />
             </Item>
 
             <Item
@@ -85,7 +85,7 @@ export default function CreateCar({ open, onClose, data }) {
               label="Account Name Arabic"
               rules={[{ required: true, message: "This field is required" }]}
             >
-              <Input placeholder="Vehicle Make" />
+              <Input placeholder="Account Name Arabic" />
             </Item>
 
             <Item
@@ -93,7 +93,7 @@ export default function CreateCar({ open, onClose, data }) {
               label="Account Code"
               rules={[{ required: true, message: "This field is required" }]}
             >
-              <Input placeholder="Vehicle Make" />
+              <Input placeholder="Account Code" />
             </Item>
 
             <Item
@@ -114,7 +114,7 @@ export default function CreateCar({ open, onClose, data }) {
                   },
                 ]}
                 className="grow"
-                placeholder="Vehicle Engine Type"
+                placeholder="Super Account"
               />
             </Item>
           </div>
@@ -125,7 +125,7 @@ export default function CreateCar({ open, onClose, data }) {
               label="Opening Balance"
               rules={[{ required: true, message: "This field is required" }]}
             >
-              <Input placeholder="Vehicle Make" />
+              <Input placeholder="Opening Balance" type="number" step={0.01} />
             </Item>
 
             <Item
@@ -133,7 +133,7 @@ export default function CreateCar({ open, onClose, data }) {
               label="Balance"
               rules={[{ required: true, message: "This field is required" }]}
             >
-              <Input />
+              <Input placeholder="Balance" type="number" step={0.01} />
             </Item>
 
             <div className="flex flex-col gap-2">

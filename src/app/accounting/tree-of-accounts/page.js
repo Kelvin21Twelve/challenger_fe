@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Typography, Table, Input } from "antd";
+import { Button, Typography, Table, Input, Spin } from "antd";
 
 import CreateEditAccountModal from "@/modals/accounts/CreateEditAccount";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 const { Title } = Typography;
@@ -15,6 +15,18 @@ const { Title } = Typography;
 export default function Page() {
   const { mutate } = useCommonDelete("Account");
   const { data, isLoading } = useSyncDbQuery("Account");
+
+  const { setQueryValue, filteredData, isSearchLoading } = useTableSearch(
+    data?.data || [],
+    [
+      "account_name_en",
+      "account_name_ar",
+      "opening_balance",
+      "super_account",
+      "account_code",
+      "balance",
+    ],
+  );
 
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
@@ -27,7 +39,15 @@ export default function Page() {
         <div className="flex items-center gap-3">
           <div className="inline-flex gap-2 py-2">
             <div>Search:</div>
-            <Input />
+            <Input
+              onChange={(e) => setQueryValue(e.target.value)}
+              placeholder="Search"
+              suffix={
+                <div className="w-6 flex items-center justify-end">
+                  {isSearchLoading && <Spin size="small" />}
+                </div>
+              }
+            />
           </div>
 
           <Button onClick={() => setIsModelOpen(true)} type="primary">
@@ -45,37 +65,42 @@ export default function Page() {
             title: "Account Name",
             key: "account_name_en",
             dataIndex: "account_name_en",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.account_name_en).localeCompare(b.account_name_en),
           },
           {
             key: "account_name_ar",
             dataIndex: "account_name_ar",
             title: "Account Name Arabic",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.account_name_ar).localeCompare(b.account_name_ar),
           },
           {
             key: "account_code",
             title: "Account Code",
             dataIndex: "account_code",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.account_code).localeCompare(b.account_code),
           },
           {
             key: "super_account",
             title: "Super Account",
             dataIndex: "super_account",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.super_account).localeCompare(b.super_account),
           },
           {
             key: "opening_balance",
             title: "Opening Balance",
             dataIndex: "opening_balance",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              Number(a.opening_balance) - Number(b.opening_balance),
           },
           {
             key: "balance",
             title: "Balance",
             dataIndex: "balance",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => Number(a.balance) - Number(b.balance),
           },
           {
             width: 100,
@@ -116,7 +141,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,
