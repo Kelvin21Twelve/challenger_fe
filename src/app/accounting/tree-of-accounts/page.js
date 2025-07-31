@@ -6,14 +6,18 @@ import { Button, Typography, Table, Input } from "antd";
 import CreateEditAccountModal from "@/modals/accounts/CreateEditAccount";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
-import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
+
+import { showConfirmBox } from "@/utils";
+import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { mutate } = useCommonDelete("Account");
   const { data, isLoading } = useSyncDbQuery("Account");
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [modelData, setModelData] = useState(null);
+  const [isModelOpen, setIsModelOpen] = useState(false);
 
   return (
     <div>
@@ -26,13 +30,11 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button onClick={() => setIsOpen(true)} type="primary">
+          <Button onClick={() => setIsModelOpen(true)} type="primary">
             Create
           </Button>
         </div>
       </div>
-
-      <div className="flex justify-end"></div>
 
       <Table
         bordered
@@ -80,8 +82,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setModelData(item);
+                  setIsModelOpen(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -92,8 +100,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                danger
+                type="primary"
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -110,7 +126,14 @@ export default function Page() {
         }}
       />
 
-      <CreateEditAccountModal open={isOpen} onClose={() => setIsOpen(false)} />
+      <CreateEditAccountModal
+        data={modelData}
+        open={isModelOpen}
+        onClose={() => {
+          setModelData(null);
+          setIsModelOpen(false);
+        }}
+      />
     </div>
   );
 }

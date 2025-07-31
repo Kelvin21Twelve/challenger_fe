@@ -1,31 +1,52 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Button, Select, Modal, Form, Input, Checkbox } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateCar({ open, onClose, data }) {
   const [form] = useForm();
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+
+  const { isError, isPending, isSuccess, mutate, reset } =
+    useCommonInsertUpdate("account", "Account");
+
+  const isEdit = !!data;
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    mutate();
-  };
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
+  }, [form, onClose, reset]);
+
+  const handleFinish = (values) => {
+    const payload = {
+      ...values,
+      printable: values?.printable ? "1" : "0",
+      is_bank_account: values?.is_bank_account ? "1" : "0",
+      is_cash_account: values?.is_cash_account ? "1" : "0",
+    };
+
+    mutate(payload);
   };
 
   useEffect(() => {
-    if (data) form.setFieldsValue(data);
+    if (data) {
+      form.setFieldsValue({
+        ...data,
+        printable: data?.printable == 1,
+        is_bank_account: data?.is_bank_account == 1,
+        is_cash_account: data?.is_cash_account == 1,
+      });
+    }
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
 
   return (
     <Modal
@@ -42,7 +63,7 @@ export default function CreateCar({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
@@ -50,38 +71,48 @@ export default function CreateCar({ open, onClose, data }) {
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <div className="grid grid-cols-2 gap-x-8 gap-y-0">
           <div className="flex flex-col">
+            <Item name="id" hidden />
             <Item
-              name="make"
               label="Account Name"
-              rules={[{ required: true, message: "Please enter make" }]}
+              name="account_name_en"
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Vehicle Make" />
             </Item>
 
             <Item
-              name="model"
+              name="account_name_ar"
               label="Account Name Arabic"
-              rules={[{ required: true, message: "Please enter model" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Vehicle Make" />
             </Item>
 
             <Item
-              name="vehicle_year"
+              name="account_code"
               label="Account Code"
-              rules={[{ required: true, message: "Please enter year" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Vehicle Make" />
             </Item>
 
             <Item
+              name="super_account"
               label="Super Account"
-              name="vehicle_engine_type"
-              rules={[{ required: true, message: "Please enter engine type" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Select
                 showSearch
-                options={[]}
+                options={[
+                  {
+                    label: "Supper Account 1",
+                    value: "1",
+                  },
+                  {
+                    label: "Supper Account 2",
+                    value: "2",
+                  },
+                ]}
                 className="grow"
                 placeholder="Vehicle Engine Type"
               />
@@ -90,38 +121,35 @@ export default function CreateCar({ open, onClose, data }) {
 
           <div className="flex flex-col">
             <Item
-              name="make"
+              name="opening_balance"
               label="Opening Balance"
-              rules={[{ required: true, message: "Please enter make" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Vehicle Make" />
             </Item>
 
             <Item
-              name="make"
+              name="balance"
               label="Balance"
-              rules={[{ required: true, message: "Please enter make" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input />
             </Item>
 
-            <div className="flex flex-col gap-4">
-              <div className="inline-flex items-center gap-2">
-                <Checkbox />
-                <span className="font-semibold">
+            <div className="flex flex-col gap-2">
+              <Item name="printable" noStyle valuePropName="checked">
+                <Checkbox className="font-semibold">
                   Print in sheet balance reports
-                </span>
-              </div>
+                </Checkbox>
+              </Item>
 
-              <div className="inline-flex items-center gap-2">
-                <Checkbox />
-                <span className="font-semibold">Cash Account</span>
-              </div>
+              <Item name="is_cash_account" noStyle valuePropName="checked">
+                <Checkbox className="font-semibold">Cash Account</Checkbox>
+              </Item>
 
-              <div className="inline-flex items-center gap-2">
-                <Checkbox />
-                <span className="font-semibold">Bank Account</span>
-              </div>
+              <Item name="is_bank_account" noStyle valuePropName="checked">
+                <Checkbox className="font-semibold">Bank Account</Checkbox>
+              </Item>
             </div>
           </div>
         </div>
