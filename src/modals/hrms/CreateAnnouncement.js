@@ -1,31 +1,47 @@
 "use client";
 
-import { useEffect } from "react";
+import dayjs from "dayjs";
+import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form, DatePicker } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditAnnouncement({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const isEdit = !!data;
+  const { isLoading, isSuccess, mutate, reset } = useCommonInsertUpdate(
+    "ann",
+    "Announcement",
+  );
 
-  const isLoading = isPending && !isSuccess && !isError;
-
-  const handleFinish = () => mutate();
-
-  const handleClose = () => {
-    form.resetFields();
-    onClose();
+  const handleFinish = (values) => {
+    mutate({
+      ...values,
+      ann_date: dayjs(values.ann_date).format("YYYY-MM-DD"),
+    });
   };
 
+  const handleClose = useCallback(() => {
+    form.resetFields();
+    reset();
+    onClose();
+  }, [form, onClose, reset]);
+
   useEffect(() => {
-    if (data) form.setFieldsValue(data);
+    if (data) {
+      form.setFieldsValue({
+        ...data,
+        ann_date: dayjs(data?.ann_date),
+      });
+    }
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
 
   return (
     <Modal
@@ -42,26 +58,27 @@ export default function CreateEditAnnouncement({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
-          name="agency"
+          name="ann_date"
           label="Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <DatePicker placeholder="Agency" className="w-full" />
+          <DatePicker placeholder="Date" className="w-full" />
         </Item>
 
         <Item
-          name="agency"
+          name="description"
           label="Description"
-          rules={[{ required: true, message: "Please enter agency" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input.TextArea placeholder="Agency" className="w-full" />
+          <Input.TextArea placeholder="Description" className="w-full" />
         </Item>
       </Form>
     </Modal>
