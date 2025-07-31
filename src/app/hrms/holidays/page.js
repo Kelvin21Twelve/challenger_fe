@@ -6,16 +6,20 @@ import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
 import { SearchIcon } from "@/assets/icons";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
+import { showConfirmBox } from "@/utils";
+import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 import CreateHolidaysModal from "@/modals/hrms/CreateHolidays";
 
 const { Title } = Typography;
+const { Item } = Form;
 
 export default function Page() {
+  const { mutate } = useCommonDelete("Holyday");
   const { data, isLoading } = useSyncDbQuery("Holyday");
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [modelData, setModelData] = useState(null);
+  const [isModelOpen, setIsModelOpen] = useState(false);
 
   return (
     <div>
@@ -28,7 +32,7 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary" onClick={() => setIsOpen(true)}>
+          <Button type="primary" onClick={() => setIsModelOpen(true)}>
             Create
           </Button>
         </div>
@@ -37,13 +41,13 @@ export default function Page() {
       <div>
         <Form layout="vertical">
           <div className="flex gap-4">
-            <Form.Item label="From Date">
+            <Item label="From Date">
               <DatePicker />
-            </Form.Item>
+            </Item>
 
-            <Form.Item label="To Date">
+            <Item label="To Date">
               <DatePicker />
-            </Form.Item>
+            </Item>
 
             <div className="pt-7">
               <Button type="primary">
@@ -86,8 +90,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setModelData(item);
+                  setIsModelOpen(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -97,8 +107,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -114,7 +132,11 @@ export default function Page() {
         }}
       />
 
-      <CreateHolidaysModal open={isOpen} onClose={() => setIsOpen(false)} />
+      <CreateHolidaysModal
+        data={modelData}
+        open={isModelOpen}
+        onClose={() => setIsModelOpen(false)}
+      />
     </div>
   );
 }

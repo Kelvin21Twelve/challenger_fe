@@ -1,34 +1,62 @@
 "use client";
 
-import { useEffect } from "react";
+import dayjs from "dayjs";
+import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form, DatePicker } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useCommonInsertUpdate } from "@/queries";
 
+const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function CreateEditHolidays({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
-
-  const isLoading = isPending && !isSuccess && !isError;
-
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
-  };
-
-  const handleClose = () => {
-    form.resetFields();
-    onClose();
-  };
-
-  useEffect(() => {
-    if (data) form.setFieldsValue(data);
-  }, [data, form]);
+  const {
+    data: response,
+    isSuccess,
+    isLoading,
+    mutate,
+    reset,
+  } = useCommonInsertUpdate("holyday", "Holyday");
 
   const isEdit = !!data;
+
+  const handleFinish = (values) => {
+    const payload = {
+      ...values,
+      end_date: dayjs(values?.end_date).format("YYYY-MM-DD"),
+      start_date: dayjs(values?.start_date).format("YYYY-MM-DD"),
+      resume_date: dayjs(values?.resume_date).format("YYYY-MM-DD"),
+    };
+
+    mutate(payload);
+  };
+
+  const handleClose = useCallback(() => {
+    form.resetFields();
+    reset();
+    onClose();
+  }, [form, onClose, reset]);
+
+  useEffect(() => {
+    if (data)
+      form.setFieldsValue({
+        ...data,
+        end_date: dayjs(data?.end_date),
+        start_date: dayjs(data?.start_date),
+        resume_date: dayjs(data?.resume_date),
+      });
+  }, [data, form]);
+
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -45,42 +73,43 @@ export default function CreateEditHolidays({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
-          name="agency"
+          name="start_date"
           label="Start Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <DatePicker placeholder="Agency" className="w-full" />
+          <DatePicker placeholder="Start Date" className="w-full" />
         </Item>
 
         <Item
-          name="agency"
+          name="end_date"
           label="End Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <DatePicker placeholder="Agency" className="w-full" />
+          <DatePicker placeholder="End Date" className="w-full" />
         </Item>
 
         <Item
-          name="agency"
+          name="resume_date"
           label="Resume Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <DatePicker placeholder="Agency" className="w-full" />
+          <DatePicker placeholder="Resume Date" className="w-full" />
         </Item>
 
         <Item
-          name="agency"
+          name="description"
           label="Description"
-          rules={[{ required: true, message: "Please enter agency" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input.TextArea placeholder="Agency" className="w-full" />
+          <TextArea placeholder="Description" className="w-full" />
         </Item>
       </Form>
     </Modal>
