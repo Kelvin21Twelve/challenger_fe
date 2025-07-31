@@ -58,6 +58,13 @@ export default function Page() {
       {
         id: 1,
         label: "Customer Details",
+
+        viewEmailModule: "customer_details",
+        viewFileEndpoint: "print_customer_details",
+
+        sendEmailModule: "customer_detailsMail",
+        sendEmailEndpoint: "mail_customer_details",
+
         description:
           "The “Customer Report” is related to the customer details like the Customer Name, Civil ID, Nationality and Mobile No.",
         actions: (
@@ -125,6 +132,13 @@ export default function Page() {
       {
         id: 6,
         label: "Employees Target Report",
+
+        viewEmailModule: "users_target_report",
+        viewFileEndpoint: "print_users_target_report",
+
+        sendEmailModule: "users_target_reportMail",
+        sendEmailEndpoint: "mail_users_target_report",
+
         description:
           "The “Employees Target Report” is related to the employee target.",
         actions: (
@@ -136,6 +150,13 @@ export default function Page() {
       {
         id: 7,
         label: "End Of Day",
+
+        viewEmailModule: "end_of_day",
+        viewFileEndpoint: "print_end_of_day",
+
+        sendEmailModule: "mail_end_of_day",
+        sendEmailEndpoint: "end_of_dayMail",
+
         description:
           "The “End of the day report” is related to the customer details like the shift date, Employee name, Payment type and Amount.",
         actions: (
@@ -158,6 +179,13 @@ export default function Page() {
       {
         id: 9,
         label: "Inventory",
+
+        viewEmailModule: "inventory",
+        viewFileEndpoint: "print_inventory",
+
+        sendEmailModule: "inventoryMail",
+        sendEmailEndpoint: "mail_inventory",
+
         description:
           "The “Inventory” it contains the information regarding to the Used spare parts as well New spare parts of the Item code, Name of the spare parts, Balance and Availability.",
         actions: (
@@ -212,7 +240,7 @@ export default function Page() {
       <ViewEmailModal
         open={!!viewAndSendEmailModal}
         onClose={() => setViewAndSendEmailModal(null)}
-        title={items.find((item) => item.id === viewAndSendEmailModal)?.label}
+        data={items.find((item) => item.id === viewAndSendEmailModal)}
       />
 
       <ReportOptionModal

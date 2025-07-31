@@ -1,19 +1,75 @@
 "use client";
 
-import { Button, Modal, Form, Input, Checkbox } from "antd";
+import axios from "axios";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { Button, Modal, Form, Input, Checkbox } from "antd";
 
 const { useForm, Item } = Form;
 
-export default function ViewEmailModal({ title, open, onClose }) {
+export default function ViewEmailModal({ data, open, onClose }) {
+  const {
+    label: title,
+    viewEmailModule,
+    sendEmailModule,
+    viewFileEndpoint,
+    sendEmailEndpoint,
+  } = data || {};
   const [toggleEmail, setToggleEmail] = useState(false);
+
+  const {
+    mutate: viewFileMutate,
+    isPending,
+    isSuccess,
+    isError,
+    reset,
+  } = useMutation({
+    mutationKey: [viewEmailModule + "-reports"],
+    mutationFn: async () => {
+      const response = await axios.post(viewFileEndpoint, {
+        module: viewEmailModule,
+      });
+
+      const { view } = response?.data || {};
+      if (view) window.open(view);
+
+      return response?.data;
+    },
+  });
+  const isLoading = isPending && !isSuccess && !isError;
+
+  const {
+    mutate: sendEmailMutate,
+    isPending: sendIsPending,
+    isSuccess: sendIsSuccess,
+    isError: sendIsError,
+    reset: sendReset,
+  } = useMutation({
+    mutationKey: [sendEmailModule + "-reports"],
+    mutationFn: async (payload) => {
+      const response = await axios.post(sendEmailEndpoint, {
+        data: payload,
+        module: sendEmailModule,
+      });
+
+      const { view } = response?.data || {};
+      if (view) window.open(view);
+
+      return response?.data;
+    },
+  });
+
+  const sendIsLoading = sendIsPending && !sendIsSuccess && !sendIsError;
 
   const [form] = useForm();
 
-  const handleFinish = () => {};
+  const handleFinish = (values) => sendEmailMutate(values?.email || "");
 
   const handleClose = () => {
     form.resetFields();
+    reset();
+    sendReset();
+    setToggleEmail(false);
     onClose();
   };
 
@@ -32,7 +88,13 @@ export default function ViewEmailModal({ title, open, onClose }) {
         <div className="bg-white rounded shadow border border-[#dfe0e1] p-5 w-full">
           <div className="text-xl font-semibold">View the file</div>
           <hr />
-          <Button type="primary" block>
+          <Button
+            block
+            type="primary"
+            loading={isLoading}
+            disabled={isLoading}
+            onClick={() => viewFileMutate()}
+          >
             PDF
           </Button>
         </div>
@@ -40,7 +102,18 @@ export default function ViewEmailModal({ title, open, onClose }) {
         <div className="bg-white rounded shadow border border-[#dfe0e1] p-5 w-full mt-4">
           <div className="text-xl font-semibold">Email the file</div>
           <hr />
-          <Form layout="vertical" onFinish={handleFinish}>
+          <div>
+            <Checkbox
+              checked={toggleEmail}
+              onChange={(e) => setToggleEmail(e.target.checked)}
+            >
+              Click here to send the file in email
+            </Checkbox>
+          </div>
+
+          <div className="py-2" />
+
+          <Form form={form} layout="vertical" onFinish={handleFinish}>
             <Item
               label="Mail Id"
               name="email"
@@ -57,17 +130,14 @@ export default function ViewEmailModal({ title, open, onClose }) {
                 disabled={!toggleEmail}
                 placeholder="Receiver Email"
               />
-              <div className="pt-1">
-                <Checkbox onChange={(e) => setToggleEmail(e.target.checked)}>
-                  Click here to send the file in email
-                </Checkbox>
-              </div>
             </Item>
+
             <Button
               block
               type="primary"
               htmlType="submit"
-              disabled={!toggleEmail}
+              loading={sendIsLoading}
+              disabled={!toggleEmail || sendIsLoading}
             >
               Send Email
             </Button>
