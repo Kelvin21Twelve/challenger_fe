@@ -5,16 +5,21 @@ import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
+import { showConfirmBox } from "@/utils";
+import { useSyncDbQuery, useCommonDelete } from "@/queries";
+
+import SparePartsUploadModal from "@/modals/inventory/SparePartsUploadModal";
 import CreateNewSparePartsModal from "@/modals/inventory/CreateNewSpareParts";
-import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { mutate } = useCommonDelete("NewSpareParts");
   const { data, isLoading } = useSyncDbQuery("NewSpareParts");
 
-  const [isCreateNewSparePartsModalOpen, setIsCreateNewSparePartsModalOpen] =
-    useState(false);
+  const [uploadData, setUploadData] = useState(false);
+  const [isModelOpen, setIsModelOpen] = useState(false);
+  const [sparePartsData, setSparePartsData] = useState(null);
 
   return (
     <div>
@@ -27,13 +32,13 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button
-            type="primary"
-            onClick={() => setIsCreateNewSparePartsModalOpen(true)}
-          >
+          <Button type="primary" onClick={() => setIsModelOpen(true)}>
             Create
           </Button>
-          <Button type="primary">Download Sample File</Button>
+
+          <Button type="primary" onClick={() => setUploadData(true)}>
+            Import
+          </Button>
         </div>
       </div>
 
@@ -91,8 +96,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setSparePartsData(item);
+                  setIsModelOpen(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -102,8 +113,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                danger
+                type="primary"
+                onClick={() => {
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                  );
+                }}
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -121,8 +140,17 @@ export default function Page() {
       />
 
       <CreateNewSparePartsModal
-        open={isCreateNewSparePartsModalOpen}
-        onClose={() => setIsCreateNewSparePartsModalOpen(false)}
+        open={isModelOpen}
+        data={sparePartsData}
+        onClose={() => {
+          setSparePartsData(null);
+          setIsModelOpen(false);
+        }}
+      />
+
+      <SparePartsUploadModal
+        open={uploadData}
+        onClose={() => setUploadData(false)}
       />
     </div>
   );

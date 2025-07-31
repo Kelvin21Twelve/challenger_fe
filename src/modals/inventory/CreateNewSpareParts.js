@@ -1,32 +1,54 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form, Select } from "antd";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateNewSparePartsModal({ open, onClose, data }) {
   const [form] = useForm();
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
-  const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => mutate();
-
-  const handleClose = () => {
-    form.resetFields();
-    onClose();
-  };
-
-  useEffect(() => {
-    if (data) form.setFieldsValue(data);
-  }, [data, form]);
+  const { data: brandData } = useSyncDbQuery("Brand");
+  const { data: supplierData } = useSyncDbQuery("Supplier");
+  const { data: newSparePartsData } = useSyncDbQuery("NewSpareParts");
+  const {
+    data: response,
+    isPending,
+    isSuccess,
+    isError,
+    mutate,
+    reset,
+  } = useCommonInsertUpdate("new_parts", "NewSpareParts");
 
   const isEdit = !!data;
+  const isLoading = isPending && !isSuccess && !isError;
+
+  const handleClose = useCallback(() => {
+    form.resetFields();
+    reset();
+    onClose();
+  }, [form, onClose, reset]);
+
+  useEffect(() => {
+    if (data) {
+      const item = newSparePartsData?.data?.find(({ id }) => id == data.id);
+      if (item) form.setFieldsValue(item);
+    }
+  }, [data, form, newSparePartsData]);
+
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -44,7 +66,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
@@ -52,9 +74,10 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
       <Form
         form={form}
         layout="vertical"
-        onFinish={handleFinish}
+        onFinish={mutate}
         className="grid grid-cols-2 gap-x-6 gap-y-0"
       >
+        <Item name="id" hidden />
         <Item
           name="item_code"
           label="Item Code"
@@ -64,7 +87,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         </Item>
 
         <Item
-          name="sales_price"
+          name="sale_price"
           label="Sales Price"
           rules={[{ required: true, message: "Please enter sales price" }]}
         >
@@ -72,7 +95,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         </Item>
 
         <Item
-          name="name"
+          name="item_name"
           label="Item Name"
           rules={[{ required: true, message: "Please enter item name" }]}
         >
@@ -93,10 +116,14 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
           rules={[{ required: true, message: "Please enter item unit" }]}
         >
           <Select
-            size="large"
             showSearch
-            options={[]}
+            size="large"
             placeholder="Item Unit"
+            options={[
+              { label: "Pcs", value: "Pcs" },
+              { label: "Litre", value: "Litre" },
+              { label: "Carton", value: "Carton" },
+            ]}
           />
         </Item>
 
@@ -108,23 +135,30 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
           <Input size="large" placeholder="Average Cost" />
         </Item>
 
-        <Item
-          name="brand"
-          label="Brand"
-          rules={[{ required: true, message: "Please enter brand" }]}
-        >
-          <div className="flex items-start gap-2">
+        <div className="flex items-start gap-2">
+          <Item
+            name="brand"
+            label="Brand"
+            className="grow"
+            rules={[{ required: true, message: "Please enter brand" }]}
+          >
             <Select
-              size="large"
               showSearch
-              options={[]}
+              size="large"
               placeholder="Select Brand"
+              options={
+                brandData?.data?.map(({ brand_name, id }) => ({
+                  label: brand_name,
+                  value: String(id),
+                })) || []
+              }
             />
-            <Button type="primary">
-              <FontAwesomeIcon icon={faPlus} />
-            </Button>
-          </div>
-        </Item>
+          </Item>
+
+          <Button type="primary" className="mt-8">
+            <FontAwesomeIcon icon={faPlus} />
+          </Button>
+        </div>
 
         <Item
           name="min_limit"
@@ -135,30 +169,36 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         </Item>
 
         <Item
-          name="price"
+          name="agent_price"
           label="Supplier Price"
           rules={[{ required: true, message: "Please enter supplier price" }]}
         >
           <Input size="large" placeholder="Supplier Price" />
         </Item>
 
-        <Item
-          name="supplier"
-          label="Supplier"
-          rules={[{ required: true, message: "Please enter supplier" }]}
-        >
-          <div className="flex items-start gap-2">
+        <div className="flex items-start gap-2">
+          <Item
+            name="supplier"
+            label="Supplier"
+            className="grow"
+            rules={[{ required: true, message: "Please enter supplier" }]}
+          >
             <Select
-              size="large"
               showSearch
-              options={[]}
+              size="large"
               placeholder="Select Supplier"
+              options={
+                supplierData?.data?.map(({ name, id }) => ({
+                  label: name,
+                  value: String(id),
+                })) || []
+              }
             />
-            <Button type="primary">
-              <FontAwesomeIcon icon={faPlus} />
-            </Button>
-          </div>
-        </Item>
+          </Item>
+          <Button type="primary" className="mt-8">
+            <FontAwesomeIcon icon={faPlus} />
+          </Button>
+        </div>
       </Form>
     </Modal>
   );

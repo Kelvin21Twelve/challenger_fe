@@ -43,3 +43,4 @@ export * from "./useCreateEditSystemUser";
 export * from "./useCreateEditRole";
 export * from "./useDeleteRole";
 export * from "./useUpdatePermissions";
+export * from "./useUploadSparePartsData";
