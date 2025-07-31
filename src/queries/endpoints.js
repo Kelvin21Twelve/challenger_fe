@@ -60,3 +60,5 @@ export const deleteRoleEndpoint = "/delete_role";
 export const updateRoleEndpoint = "/roles_update/";
 export const updatePermissionEndpoint = "/permission_insert";
 export const uploadNewSparePartsExcelEndpoint = "/newspareexcel_add";
+
+export const createSupplierPaymentEndpoint = "/add_supplier_payment_acc";
