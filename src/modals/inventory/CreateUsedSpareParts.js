@@ -1,29 +1,86 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { Button, Input, Modal, Form, Select } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
-const { Item, useForm } = Form;
+const { Item, useForm, useWatch } = Form;
 
-export default function CreateUsedSparePartsModal({ open, onClose, data }) {
+export default function CreateUsedSparePartsModal({
+  open,
+  dataId,
+  onClose,
+  onRefetch,
+}) {
   const [form] = useForm();
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
-  const isLoading = isPending && !isSuccess && !isError;
+  const makeId = useWatch("car_view", form);
 
-  const handleFinish = () => mutate();
+  const { data: modelData, isLoading: modelLoading } =
+    useSyncDbQuery("CarModel");
+  const { data: usedSparePartsData } = useSyncDbQuery("UsedSpareParts");
+  const { data: makeData, isLoading: makeLoading } = useSyncDbQuery("CarMake");
 
-  const handleClose = () => {
+  const {
+    reset,
+    mutate,
+    isError,
+    isPending,
+    isSuccess,
+    data: response,
+  } = useCommonInsertUpdate("used_parts", "UsedSpareParts");
+
+  const isEdit = !!dataId;
+  const isLoading = isPending && !response?.success && !isError;
+
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
+  }, [form, onClose, reset]);
 
   useEffect(() => {
-    if (data) form.setFieldsValue(data);
-  }, [data, form]);
+    handle422Errors(form, response);
+  }, [form, response]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (dataId) {
+      const item = usedSparePartsData?.data?.find(({ id }) => id == dataId);
+      if (item) form.setFieldsValue(item);
+    }
+  }, [dataId, form, usedSparePartsData]);
+
+  useEffect(() => {
+    if (isSuccess) {
+      onRefetch();
+      handleClose();
+    }
+  }, [handleClose, isSuccess, onRefetch]);
+
+  const makeOptions = useMemo(
+    () =>
+      makeData?.data?.map(({ make, id }) => ({
+        label: make,
+        value: String(id),
+      })) || [],
+    [makeData],
+  );
+
+  const modelOptions = useMemo(
+    () =>
+      modelData?.data.map(({ model, id, make }) => ({
+        label: model,
+        value: String(id),
+        make,
+      })) || [],
+    [modelData],
+  );
+
+  const filteredModelOptions = useMemo(
+    () => modelOptions.filter(({ make }) => make == makeId) || [],
+    [modelOptions, makeId],
+  );
 
   return (
     <Modal
@@ -40,7 +97,7 @@ export default function CreateUsedSparePartsModal({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
@@ -48,21 +105,22 @@ export default function CreateUsedSparePartsModal({ open, onClose, data }) {
       <Form
         form={form}
         layout="vertical"
-        onFinish={handleFinish}
+        onFinish={mutate}
         className="grid grid-cols-2 gap-x-6 gap-y-0"
       >
+        <Item name="id" hidden />
         <Item
-          name="name"
+          name="item_name"
           label="Item Name"
-          rules={[{ required: true, message: "Please enter item name" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Item name" />
         </Item>
 
         <Item
-          name="sales_price"
+          name="sale_price"
           label="Sales Price"
-          rules={[{ required: true, message: "Please enter sales price" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Sales price" />
         </Item>
@@ -70,15 +128,21 @@ export default function CreateUsedSparePartsModal({ open, onClose, data }) {
         <Item
           name="car_view"
           label="Car View"
-          rules={[{ required: true, message: "Please enter car view" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Select placeholder="Car View" showSearch options={[]} />
+          <Select
+            showSearch
+            size="large"
+            options={makeOptions}
+            loading={makeLoading}
+            placeholder="Car View"
+          />
         </Item>
 
         <Item
           name="balance"
           label="Balance"
-          rules={[{ required: true, message: "Please enter balance" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Balance" />
         </Item>
@@ -86,15 +150,21 @@ export default function CreateUsedSparePartsModal({ open, onClose, data }) {
         <Item
           name="car_type"
           label="Car Type"
-          rules={[{ required: true, message: "Please enter car type" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Select placeholder="Car Type" showSearch options={[]} />
+          <Select
+            showSearch
+            size="large"
+            placeholder="Car Type"
+            loading={modelLoading}
+            options={filteredModelOptions}
+          />
         </Item>
 
         <Item
           name="min_limit"
           label="Min Limit"
-          rules={[{ required: true, message: "Please enter min limit" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Min Limit" />
         </Item>

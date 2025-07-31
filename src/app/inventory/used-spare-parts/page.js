@@ -1,20 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button, Typography, Table, Input } from "antd";
+
+import { useGetUsedSpareParts, useCommonDelete } from "@/queries";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateUsedSparePartsModal from "@/modals/inventory/CreateUsedSpareParts";
-
-import { useGetUsedSpareParts } from "@/queries";
+import { showConfirmBox } from "@/utils";
 
 const { Title } = Typography;
 
 export default function Page() {
-  const { data, isLoading } = useGetUsedSpareParts();
+  const { data, refetch, isLoading } = useGetUsedSpareParts();
+  const { mutate, data: response } = useCommonDelete("UsedSpareParts");
 
-  const [isUsedSparePartsOpen, setIsUsedSparePartsOpen] = useState(false);
+  const [modelData, setModelData] = useState(null);
+  const [isModelOpen, setIsModelOpen] = useState(false);
+
+  useEffect(() => {
+    if (response?.success) refetch();
+  }, [response, refetch]);
 
   return (
     <div>
@@ -27,13 +34,11 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary" onClick={() => setIsUsedSparePartsOpen(true)}>
+          <Button type="primary" onClick={() => setIsModelOpen(true)}>
             Create
           </Button>
         </div>
       </div>
-
-      <div className="flex justify-end"></div>
 
       <Table
         bordered
@@ -74,8 +79,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setModelData(item);
+                  setIsModelOpen(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -85,8 +96,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -103,8 +122,13 @@ export default function Page() {
       />
 
       <CreateUsedSparePartsModal
-        open={isUsedSparePartsOpen}
-        onClose={() => setIsUsedSparePartsOpen(false)}
+        dataId={modelData?.id}
+        onRefetch={refetch}
+        open={isModelOpen}
+        onClose={() => {
+          setModelData(null);
+          setIsModelOpen(false);
+        }}
       />
     </div>
   );
