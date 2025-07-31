@@ -1,34 +1,44 @@
 "use client";
 
-import { useEffect } from "react";
+import dayjs from "dayjs";
+import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form, DatePicker } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
 
-export default function CreateEditMemo({ open, onClose, data }) {
+export default function CreateEditMemo({ open, data, onClose }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const { isError, isPending, isSuccess, mutate, reset } =
+    useCommonInsertUpdate("memo", "Memo");
 
+  const isEdit = !!data;
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    // TODO: check if make is already present or not in the data. if not then only submit otherwise generate field error.
-    mutate();
+  const handleFinish = (values) => {
+    const payload = {
+      ...values,
+      date: dayjs(values.date).format("YYYY-MM-DD"),
+    };
+
+    mutate(payload);
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
+  }, [form, onClose, reset]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
 
   return (
     <Modal
@@ -45,12 +55,13 @@ export default function CreateEditMemo({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Item name="id" hidden />
         <Item
           name="note"
           label="Note"

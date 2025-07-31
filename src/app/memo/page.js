@@ -1,20 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import dayjs from "dayjs";
+import { useEffect, useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
+import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 import CreateEditMemoModal from "@/modals/memo/CreateEditMemo";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
+import { showConfirmBox } from "@/utils";
+
 const { Title } = Typography;
 
 export default function Page() {
   const { data, isLoading } = useSyncDbQuery("Memo");
+  const { mutate, data: response } = useCommonDelete("Memo");
 
-  const [isCreateMemoModalOpen, setIsCreateMemoModalOpen] = useState(false);
+  const [memoData, setMemoData] = useState(null);
+  const [deleteId, setDeleteId] = useState(false);
+  const [isModelOpen, setIsModelOpen] = useState(false);
+
+  useEffect(() => {
+    if (deleteId) mutate(deleteId);
+  }, [deleteId, mutate, response]);
+
+  useEffect(() => {
+    if (response?.success) setDeleteId(null);
+  }, [response]);
 
   return (
     <div>
@@ -27,13 +41,11 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button onClick={() => setIsCreateMemoModalOpen(true)} type="primary">
+          <Button onClick={() => setIsModelOpen(true)} type="primary">
             Create Memo
           </Button>
         </div>
       </div>
-
-      <div className="flex justify-end"></div>
 
       <Table
         bordered
@@ -63,8 +75,17 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setMemoData({
+                    ...item,
+                    date: dayjs(item.date),
+                  });
+                  setIsModelOpen(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -75,8 +96,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                danger
+                type="primary"
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -94,8 +123,12 @@ export default function Page() {
       />
 
       <CreateEditMemoModal
-        open={isCreateMemoModalOpen}
-        onClose={() => setIsCreateMemoModalOpen(false)}
+        data={memoData}
+        open={isModelOpen}
+        onClose={() => {
+          setMemoData(null);
+          setIsModelOpen(false);
+        }}
       />
     </div>
   );
