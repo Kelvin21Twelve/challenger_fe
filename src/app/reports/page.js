@@ -21,25 +21,29 @@ function Card({ item }) {
   );
 }
 
-function OptionAndEmailAction({ options, onClick, defaultOption, id }) {
+function OptionAndEmailAction(props) {
+  const { options, onClick, defaultOption } = props || {};
+
   const [selected, setSelected] = useState(defaultOption);
 
   return (
     <div className="inline-flex bg-[#007bff] text-white p-2.5 text-xs gap-2 rounded hover:shadow">
       <select
-        onChange={setSelected}
         defaultValue={defaultOption}
         className="bg-inherit outline-none"
+        onChange={(e) => setSelected(e.target.value)}
       >
         {options.map((option) => (
-          <option key={option}>{option}</option>
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
         ))}
       </select>
 
       <button
         type="button"
         className="cursor-pointer"
-        onClick={() => onClick({ option: selected, id })}
+        onClick={() => onClick({ ...props, selected })}
       >
         <PrintIcon />
       </button>
@@ -48,6 +52,8 @@ function OptionAndEmailAction({ options, onClick, defaultOption, id }) {
 }
 
 export default function Page() {
+  const [reportData, setReportData] = useState(null);
+
   const [viewAndSendEmailModal, setViewAndSendEmailModal] = useState(null);
   const [supplierReportOpen, setSupplierReportOpen] = useState(false);
   const [expenseReportOpen, setExpenseReportOpen] = useState(false);
@@ -81,9 +87,64 @@ export default function Page() {
         actions: (
           <OptionAndEmailAction
             id={2}
-            defaultOption="All"
-            onClick={setReportsFromModal}
-            options={["All", "Posted", "Unposted", "Cancelled", "Labours"]}
+            label="Job Cards"
+            defaultOption="all"
+            onClick={(data) => {
+              setReportData(data);
+              setReportsFromModal(2);
+            }}
+            options={[
+              {
+                label: "All",
+                value: "all",
+
+                viewModule: "all",
+                viewEmailEndpoint: "print_all_job_card",
+
+                sendEmailModule: "allJobCardMail",
+                sendEmailEndpoint: "mail_all_job_card_details",
+              },
+              {
+                label: "Posted",
+                value: "posted",
+
+                viewModule: "posted",
+                viewEmailEndpoint: "print_posted_card",
+
+                sendEmailModule: "postedMail",
+                sendEmailEndpoint: "mail_posted_card",
+              },
+              {
+                label: "Unposted",
+                value: "unposted",
+
+                viewModule: "unposted",
+                viewEmailEndpoint: "print_unposted_card",
+
+                sendEmailModule: "unpostedMail",
+                sendEmailEndpoint: "mail_unposted_card",
+              },
+              {
+                label: "Cancelled",
+                value: "cancelled",
+
+                viewModule: "canceled",
+                viewEmailEndpoint: "print_canceled_card",
+
+                sendEmailModule: "canceledMail",
+                sendEmailEndpoint: "mail_canceled_card",
+              },
+              {
+                label: "Labours",
+                value: "labours",
+
+                viewModule: "labours",
+                viewEmailEndpoint: "print_labours_card",
+
+                sendEmailModule: "laboursMail",
+                sendEmailEndpoint: "mail_labours_card",
+              },
+            ]}
           />
         ),
       },
@@ -96,8 +157,42 @@ export default function Page() {
           <OptionAndEmailAction
             id={3}
             defaultOption="All"
-            onClick={setReportsFromModal}
-            options={["All", "With Job Card", "Without Job Card"]}
+            onClick={(data) => {
+              setReportData(data);
+              setReportsFromModal(3);
+            }}
+            options={[
+              {
+                label: "All",
+                value: "all",
+
+                viewEmailEndpoint: "print_all_spare_parts_sale",
+                sendEmailEndpoint: "mail_all_spare_parts_sale",
+
+                viewModule: "allspsales",
+                sendEmailModule: "allspsalesMail",
+              },
+              {
+                label: "With Job Card",
+                value: "with_job_card",
+
+                viewEmailEndpoint: "print_with_job_card",
+                sendEmailEndpoint: "mail_with_job_card",
+
+                viewModule: "with_job_card",
+                sendEmailModule: "with_job_cardMail",
+              },
+              {
+                label: "Without Job Card",
+                value: "without_job_card",
+
+                viewEmailEndpoint: "print_without_job_card",
+                sendEmailEndpoint: "mail_without_job_card",
+
+                viewModule: "without_job_card",
+                sendEmailModule: "without_job_cardMail",
+              },
+            ]}
           />
         ),
       },
@@ -110,8 +205,32 @@ export default function Page() {
           <OptionAndEmailAction
             id={4}
             defaultOption="Daily Details"
-            onClick={setReportsFromModal}
-            options={["Daily Details", "Daily Summary"]}
+            onClick={(data) => {
+              setReportData(data);
+              setReportsFromModal(4);
+            }}
+            options={[
+              {
+                label: "Daily Details",
+                value: "daily_details",
+
+                sendEmailEndpoint: "mail_daily_details",
+                viewEmailEndpoint: "print_daily_details",
+
+                viewModule: "daily_details",
+                sendEmailModule: "daily_detailsMail",
+              },
+              {
+                label: "Daily Summary",
+                value: "daily_summary",
+
+                viewEmailEndpoint: "print_daily_summery",
+                sendEmailEndpoint: "mail_daily_summery",
+
+                viewModule: "daily_summery",
+                sendEmailModule: "daily_summeryMail",
+              },
+            ]}
           />
         ),
       },
@@ -123,9 +242,43 @@ export default function Page() {
         actions: (
           <OptionAndEmailAction
             id={5}
+            onClick={(data) => {
+              setReportData(data);
+              setReportsFromModal(5);
+            }}
             defaultOption="Daily Details"
-            onClick={setReportsFromModal}
-            options={["All", "Posted", "Un-Posted"]}
+            options={[
+              {
+                label: "All",
+                value: "all",
+
+                sendEmailEndpoint: "mail_all_sp_part_purchase",
+                viewEmailEndpoint: "mail_all_sp_part_purchase",
+
+                sendEmailModule: "all_sp_part_purchaseMail",
+                viewModule: "all_sp_part_purchase",
+              },
+              {
+                label: "Posted",
+                value: "posted",
+
+                sendEmailEndpoint: "print_post_sp_part_purchase",
+                viewEmailEndpoint: "print_post_sp_part_purchase",
+
+                sendEmailModule: "post_sp_part_purchaseMail",
+                viewModule: "post_sp_part_purchase",
+              },
+              {
+                label: "Unposted",
+                value: "unposted",
+
+                sendEmailEndpoint: "mail_unpost_sp_part_purchase",
+                viewEmailEndpoint: "print_unpost_sp_part_purchase",
+
+                sendEmailModule: "unpost_sp_part_purchaseMail",
+                viewModule: "unpost_sp_part_purchase",
+              },
+            ]}
           />
         ),
       },
@@ -171,7 +324,25 @@ export default function Page() {
         description:
           "The “Spare Parts Net Profit”contains the information regarding the spare parts profit.",
         actions: (
-          <Button type="primary" onClick={() => setViewAndSendEmailModal(8)}>
+          <Button
+            type="primary"
+            onClick={() => {
+              setReportData({
+                selected: "all",
+                options: [
+                  {
+                    label: "all",
+                    value: "all",
+                    viewModule: "net_profit",
+                    sendEmailModule: "spare_parts_net_profitMail",
+                    sendEmailEndpoint: "mail_spare_parts_net_profit",
+                    viewEmailEndpoint: "print_spare_parts_net_profit",
+                  },
+                ],
+              });
+              setReportsFromModal(8);
+            }}
+          >
             <PrintIcon />
           </Button>
         ),
@@ -231,10 +402,15 @@ export default function Page() {
       </div>
 
       <ReportsFromModal
-        data={reportsFromModal}
         open={!!reportsFromModal}
-        onClose={() => setReportsFromModal(null)}
-        title={items.find((item) => item.id === reportsFromModal?.id)?.label}
+        onClose={() => {
+          setReportData(null);
+          setReportsFromModal(null);
+        }}
+        data={{
+          ...(items.find((item) => item.id === reportsFromModal) || {}),
+          ...reportData,
+        }}
       />
 
       <ViewEmailModal
