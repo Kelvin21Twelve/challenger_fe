@@ -3,23 +3,26 @@
 import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+import { showConfirmBox } from "@/utils";
+import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
-import { useSyncDbQuery } from "@/queries/useSyncDbQuery";
+import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateEditExpenseModal from "@/modals/accounts/CreateEditExpense";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { mutate } = useCommonDelete("Expense");
   const { data, isLoading } = useSyncDbQuery("Expense");
   const { data: expenseType } = useSyncDbQuery("ExpenseType");
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [modelData, setModelData] = useState();
+  const [isModelOpen, setIsModelOpen] = useState(false);
 
   const tableData = data?.data?.map?.((item) => ({
     ...item,
-    expense_type_name: expenseType?.find(
+    expense_type_name: expenseType?.data?.find(
       (type) => String(type.id) == item.expense_type,
     )?.type,
   }));
@@ -35,7 +38,7 @@ export default function Page() {
             <Input />
           </div>
 
-          <Button type="primary" onClick={() => setIsOpen(true)}>
+          <Button type="primary" onClick={() => setIsModelOpen(true)}>
             Create
           </Button>
         </div>
@@ -81,8 +84,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary">
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setModelData(item);
+                  setIsModelOpen(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -93,8 +102,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                danger
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -111,7 +128,14 @@ export default function Page() {
         }}
       />
 
-      <CreateEditExpenseModal onClose={() => setIsOpen(false)} open={isOpen} />
+      <CreateEditExpenseModal
+        data={modelData}
+        open={isModelOpen}
+        onClose={() => {
+          setModelData(null);
+          setIsModelOpen(false);
+        }}
+      />
     </div>
   );
 }

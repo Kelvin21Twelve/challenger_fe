@@ -1,31 +1,46 @@
 "use client";
 
-import { useEffect } from "react";
+import dayjs from "dayjs";
+import { useCallback, useEffect } from "react";
 import { Button, Select, Modal, Form, Input, DatePicker } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditExpenseModal({ open, onClose, data }) {
   const [form] = useForm();
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
-  const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    mutate();
+  const { data: expenseType } = useSyncDbQuery("ExpenseType");
+  const { isLoading, isSuccess, mutate, reset } = useCommonInsertUpdate(
+    "expense",
+    "Expense",
+  );
+  const isEdit = !!data;
+
+  const handleFinish = (values) => {
+    const payload = {
+      ...values,
+      exp_date: dayjs(values.date).format("YYYY-MM-DD"),
+    };
+
+    mutate(payload);
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
+  }, [form, onClose, reset]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
+    form.setFieldValue("exp_date", dayjs());
   }, [data, form]);
 
-  const isEdit = !!data;
+  useEffect(() => {
+    if (isSuccess) handleClose();
+  }, [handleClose, isSuccess]);
 
   return (
     <Modal
@@ -42,7 +57,7 @@ export default function CreateEditExpenseModal({ open, onClose, data }) {
         >
           {isLoading ? "Submitting" : "Submit"}
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
@@ -53,52 +68,64 @@ export default function CreateEditExpenseModal({ open, onClose, data }) {
         onFinish={handleFinish}
         className="grid grid-cols-2 gap-5"
       >
+        <Item name="id" hidden />
         <Item
-          name="make"
           label="Date"
-          rules={[{ required: true, message: "Please enter make" }]}
+          name="exp_date"
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <DatePicker placeholder="Vehicle Make" className="w-full" />
+          <DatePicker placeholder="Date" className="w-full" disabled />
         </Item>
 
         <Item
-          name="model"
+          name="amount"
           label="Amount"
-          rules={[{ required: true, message: "Please enter model" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input placeholder="Vehicle Make" />
+          <Input placeholder="Amount" />
         </Item>
 
         <Item
-          name="vehicle_year"
+          name="user_account"
           label="Account Name"
-          rules={[{ required: true, message: "Please enter year" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input placeholder="Vehicle Make" />
+          <Input placeholder="Account Name" />
         </Item>
 
         <Item
+          name="vendor"
           label="Account Number"
-          name="vehicle_engine_type"
-          rules={[{ required: true, message: "Please enter engine type" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input placeholder="Vehicle Make" />
+          <Input placeholder="Account Number" />
         </Item>
 
         <Item
+          name="expense_type"
           label="Expense Type"
-          name="vehicle_engine_type"
-          rules={[{ required: true, message: "Please enter engine type" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Select showSearch options={[]} placeholder="Vehicle Make" />
+          <Select
+            showSearch
+            options={
+              expenseType?.data
+                ?.map(({ type, id }) => ({
+                  label: type,
+                  value: String(id),
+                }))
+                ?.filter((item) => !!item.label) || []
+            }
+            placeholder="Expense Type"
+          />
         </Item>
 
         <Item
+          name="note"
           label="Notes"
-          name="vehicle_engine_type"
-          rules={[{ required: true, message: "Please enter engine type" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input.TextArea />
+          <Input.TextArea placeholder="Notes" />
         </Item>
       </Form>
     </Modal>
