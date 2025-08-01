@@ -3,65 +3,91 @@
 import {
   Table,
   Form,
+  Input,
   Button,
   Select,
-  Checkbox,
   Typography,
   DatePicker,
 } from "antd";
+import dayjs from "dayjs";
 
 import { SearchIcon } from "@/assets/icons";
 
+import { useSearchPastInvoice } from "@/queries";
+
+const { Item } = Form;
 const { Title } = Typography;
 
 export default function Page() {
+  const { mutate, data, isSuccess, isPending, isError } =
+    useSearchPastInvoice();
+  const isLoading = isPending && !isSuccess && !isError;
+
   return (
     <div>
       <Title level={2}>Posting Invoices Form</Title>
 
       <div className="pt-3">
-        <Form layout="vertical">
+        <Form
+          layout="vertical"
+          onFinish={(values) =>
+            mutate({
+              ...values,
+              to_date: dayjs(values?.to_date).format("YYYY-MM-DD"),
+              from_date: dayjs(values?.from_date).format("YYYY-MM-DD"),
+            })
+          }
+        >
           <div className="flex items-start gap-5">
-            <Form.Item label="From Date">
-              <DatePicker />
-            </Form.Item>
+            <Item
+              name="from_date"
+              label="From Date"
+              rules={[{ required: true, message: "This field is required" }]}
+            >
+              <DatePicker size="large" className="min-w-52" />
+            </Item>
 
-            <Form.Item label="To Date">
-              <DatePicker />
-            </Form.Item>
+            <Item
+              name="to_date"
+              label="To Date"
+              rules={[{ required: true, message: "This field is required" }]}
+            >
+              <DatePicker size="large" className="min-w-52" />
+            </Item>
 
-            <Form.Item label="Type">
+            <Item
+              name="type"
+              label="Type"
+              rules={[{ required: true, message: "This field is required" }]}
+            >
               <Select
-                placeholder="-- Select Type --"
                 showSearch
+                size="large"
+                className="min-w-52"
+                placeholder="Select Type"
                 options={[
                   {
                     label: "All",
-                    value: "all",
+                    value: "All",
                   },
                   {
                     label: "Job Cards",
-                    value: "job_cards",
+                    value: "Job_Cards",
                   },
                   {
                     label: "Purchase",
-                    value: "purchase",
+                    value: "Purchase",
                   },
                   {
                     label: "Sales",
-                    value: "sales",
+                    value: "Sales",
                   },
                 ]}
               />
-            </Form.Item>
+            </Item>
 
             <div className="pt-8">
-              <Checkbox />
-              <span className="font-semibold ml-2">Select All</span>
-            </div>
-
-            <div className="pt-7">
-              <Button type="primary" size="small">
+              <Button type="primary" size="small" htmlType="submit">
                 <SearchIcon />
               </Button>
             </div>
@@ -69,47 +95,48 @@ export default function Page() {
         </Form>
       </div>
 
+      <div className="flex justify-end">
+        <div className="inline-flex items-center gap-2 pb-2.5">
+          <div>Search:</div>
+          <Input />
+        </div>
+      </div>
+
       <Table
         bordered
+        loading={isLoading}
         className="border-[#dfe0e1]"
         columns={[
           {
-            key: "note",
+            key: "job_no",
             title: "Inv No",
-            dataIndex: "note",
+            dataIndex: "job_no",
             sorter: (a, b) => a.age - b.age,
+            render: (_, item) =>
+              item?.job_no || item?.inv_no || item?.job_id || "-",
           },
           {
-            key: "date",
             title: "Date",
-            dataIndex: "date",
+            key: "created_at",
+            dataIndex: "created_at",
             sorter: (a, b) => a.age - b.age,
           },
           {
+            key: "id",
             title: "Type",
-            key: "username",
-            dataIndex: "username",
+            dataIndex: "id",
             sorter: (a, b) => a.age - b.age,
+            render: (_, item) => item.type || item.inv_type || "-",
           },
           {
-            key: "username",
+            key: "price",
             title: "Amount",
-            dataIndex: "username",
+            dataIndex: "price",
             sorter: (a, b) => a.age - b.age,
-          },
-          {
-            key: "username",
-            title: "Post",
-            dataIndex: "username",
-            sorter: (a, b) => a.age - b.age,
+            render: (_, item) => item.price || item.total_amt || "-",
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          username: "Admin",
-          date: "2025-02-17",
-          note: "notes",
-        }))}
+        dataSource={data?.data || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

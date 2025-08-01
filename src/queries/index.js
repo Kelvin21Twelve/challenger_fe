@@ -50,3 +50,4 @@ export * from "./useGetGeneralLedgerById";
 export * from "./useCreateEditGeneralLedger";
 export * from "./useCreateEditGeneralLedger";
 export * from "./useDeleteGeneralLedger";
+export * from "./useSearchPastInvoice";

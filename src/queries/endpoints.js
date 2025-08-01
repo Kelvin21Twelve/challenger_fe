@@ -68,3 +68,4 @@ export const getGeneralLedgerByIdEndpoint = "/general_ledger_get";
 export const editGeneralLedgerEndpoint = "/general_ledger_edit";
 export const insertGeneralLedgerEndpoint = "/general_ledger_insert";
 export const deleteGeneralLedgerEndpoint = "/general_ledger_delete";
+export const searchPastInvoiceEndpoint = "/search_pst_invoice";
