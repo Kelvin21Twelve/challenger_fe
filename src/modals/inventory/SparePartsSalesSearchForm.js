@@ -1,41 +1,50 @@
 "use client";
 
-import { useEffect } from "react";
+import dayjs from "dayjs";
 import { Button, Input, Modal, Form, Table, DatePicker } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useSearchSparePartsSold } from "@/queries";
 
 const { Item, useForm } = Form;
 
-export default function SparePartsSalesSearchFormModal({ open, onClose }) {
+export default function SparePartsSalesSearchFormModal({
+  open,
+  onClose,
+  onAddItem,
+}) {
   const [form] = useForm();
-  const { mutate } = useCreateEditMakeMutation();
+  const { mutate, reset, data } = useSearchSparePartsSold();
 
-  const handleFinish = () => mutate();
+  const handleFinish = (values) => {
+    const { InvNo, date1, date2 } = values || {};
+
+    const formData = new FormData();
+    if (InvNo) formData.append("InvNo", InvNo);
+    formData.append("date1", dayjs(date1).format("YYYY-MM-DD"));
+    formData.append("date2", dayjs(date2).format("YYYY-MM-DD"));
+    mutate(formData);
+  };
 
   const handleClose = () => {
     form.resetFields();
+    reset();
     onClose();
   };
-
-  useEffect(() => {
-    form.setFieldsValue();
-  }, [form]);
 
   return (
     <Modal
       title="Spare Parts Sales Search Form"
+      style={{ minWidth: 800 }}
       onCancel={handleClose}
-      width={{ lg: "70%" }}
       footer={null}
       open={open}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <div className="grid grid-cols-2 gap-x-6 gap-y-0">
           <Item
-            name="from_date"
+            name="date1"
             label="From Date"
-            rules={[{ required: true, message: "Please enter from date" }]}
+            rules={[{ required: true, message: "This field is required" }]}
           >
             <DatePicker
               size="large"
@@ -45,18 +54,14 @@ export default function SparePartsSalesSearchFormModal({ open, onClose }) {
           </Item>
 
           <Item
-            name="to_date"
+            name="date2"
             label="To Date"
-            rules={[{ required: true, message: "Please enter to date" }]}
+            rules={[{ required: true, message: "This field is required" }]}
           >
             <DatePicker size="large" placeholder="To Date" className="w-full" />
           </Item>
 
-          <Item
-            name="job_id"
-            label="Job ID"
-            rules={[{ required: true, message: "Please enter job id" }]}
-          >
+          <Item name="InvNo" label="Job ID">
             <Input size="large" placeholder="Job Id" className="w-full" />
           </Item>
         </div>
@@ -64,51 +69,58 @@ export default function SparePartsSalesSearchFormModal({ open, onClose }) {
         <hr />
 
         <div className="flex justify-end gap-2">
-          <Button type="primary">Submit</Button>
-          <Button type="primary" danger>
+          <Button type="primary" htmlType="submit">
+            Submit
+          </Button>
+          <Button type="primary" danger onClick={handleClose}>
             Close
           </Button>
         </div>
+      </Form>
 
-        <div className="flex justify-end mt-8">
-          <div className="inline-flex justify-end gap-2 items-center">
-            <div className="font-semibold">Search:</div>
-            <Input />
-          </div>
+      <div className="flex justify-end mt-8">
+        <div className="inline-flex justify-end gap-2 items-center">
+          <div className="font-semibold">Search:</div>
+          <Input />
         </div>
+      </div>
 
+      <div className="max-w-full overflow-x-auto">
         <Table
           bordered
+          size="small"
           className="border-[#dfe0e1] mt-3"
           columns={[
             {
-              key: "note",
+              key: "job_id",
               title: "Job Id",
-              dataIndex: "note",
+              dataIndex: "job_id",
               sorter: (a, b) => a.age - b.age,
             },
             {
-              key: "date",
-              dataIndex: "date",
+              key: "item",
               title: "Name",
+              dataIndex: "item",
+              render: (_, item) => item?.item_name || item.item || "-",
               sorter: (a, b) => a.age - b.age,
             },
             {
-              key: "username",
               title: "Date",
-              dataIndex: "username",
+              key: "created_at",
+              dataIndex: "created_at",
               sorter: (a, b) => a.age - b.age,
             },
             {
-              key: "username",
-              title: "Job Card",
-              dataIndex: "username",
+              key: "type",
+              title: "Type",
+              dataIndex: "type",
+              render: () => "Job Card",
               sorter: (a, b) => a.age - b.age,
             },
             {
-              key: "username",
+              key: "price",
               title: "Total",
-              dataIndex: "username",
+              dataIndex: "price",
               sorter: (a, b) => a.age - b.age,
             },
             {
@@ -116,28 +128,29 @@ export default function SparePartsSalesSearchFormModal({ open, onClose }) {
               key: "edit",
               title: "Add",
               dataIndex: "edit",
-              render: () => (
-                <Button type="primary">
+              render: (_, item) => (
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    onAddItem(item);
+                    handleClose();
+                  }}
+                >
                   <div>Add</div>
                 </Button>
               ),
             },
           ]}
-          dataSource={Array.from({ length: 5 }).map((item, index) => ({
-            id: index,
-            username: "Admin",
-            date: "2025-02-17",
-            note: "asfasfasfasfasf",
-          }))}
+          dataSource={data?.data || []}
           pagination={{
-            pageSize: 10,
+            pageSize: 5,
             hideOnSinglePage: true,
             pageSizeOptions: [10, 25, 50, 100],
             showTotal: (total, range) =>
               `Showing ${range[0]}-${range[1]} of ${total} data`,
           }}
         />
-      </Form>
+      </div>
     </Modal>
   );
 }

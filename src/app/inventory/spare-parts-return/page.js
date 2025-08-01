@@ -1,23 +1,115 @@
 "use client";
 
-import { useState } from "react";
-import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
-
+import dayjs from "dayjs";
+import Swal from "sweetalert2";
+import { useEffect, useState } from "react";
 import { faSave } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
+
+import { useSparePartsToReturnTable, useSparePartsToReturn } from "@/queries";
 
 import SparePartsReturnForm from "@/modals/inventory/SparePartsReturnForm";
 import SparePartsSalesSearchFormModal from "@/modals/inventory/SparePartsSalesSearchForm";
 
-const { Item } = Form;
 const { Title } = Typography;
+const { Item, useForm } = Form;
+
+function DetailsForm({ form }) {
+  return (
+    <div className="py-5">
+      <Form form={form} layout="vertical">
+        <div className="grid grid-cols-2 gap-8">
+          <div>
+            <Item label="Date" name="created_at">
+              <DatePicker className="!w-full" placeholder="Date" />
+            </Item>
+          </div>
+          <div>
+            <Item label="Customer" name="customer">
+              <Input placeholder="Customer" />
+            </Item>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-8">
+          <div>
+            <Item label="Inv No" name="id">
+              <Input placeholder="Inv No" />
+            </Item>
+          </div>
+          <div>
+            <Item label="Car Color" name="color">
+              <Input placeholder="Car Color" />
+            </Item>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-8">
+          <div>
+            <Item label="Car View" name="view">
+              <Input placeholder="Car View" />
+            </Item>
+          </div>
+          <div>
+            <Item label="Car Modal" name="model">
+              <Input placeholder="Car Modal" />
+            </Item>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-8">
+          <div>
+            <Item label="Car Type" name="type">
+              <Input placeholder="Car Type" />
+            </Item>
+          </div>
+          <div>
+            <Item label="Plate No" name="plate_no">
+              <Input placeholder="Plate No" />
+            </Item>
+          </div>
+        </div>
+      </Form>
+    </div>
+  );
+}
 
 export default function Page() {
+  const [form] = useForm();
+
+  const { mutate, data, reset } = useSparePartsToReturn();
+  const { details, data: array } = data || {};
+
+  const { mutate: mutateReport, data: response } = useSparePartsToReturnTable();
+  const { success } = response || {};
+
   const [isSparePartsSalesSearchFormOpen, setIsSparePartsSalesSearchFormOpen] =
     useState(false);
-
   const [isSparePartsReturnFormOpen, setIsSparePartsReturnFormOpen] =
     useState(false);
+
+  const handleSave = () => {
+    if (!details && !(array?.length > 0)) {
+      Swal.fire({ text: "Please select items to return" });
+      return;
+    }
+
+    mutateReport(array);
+  };
+
+  useEffect(() => {
+    if (details)
+      form.setFieldsValue({
+        ...details,
+        created_at: dayjs(details?.created_at),
+      });
+    else form.setFieldsValue();
+  }, [details, form]);
+
+  useEffect(() => {
+    if (success) reset();
+  }, [reset, success]);
 
   return (
     <div>
@@ -27,6 +119,7 @@ export default function Page() {
         <div className="flex items-center gap-0.5">
           <Button
             type="primary"
+            onClick={handleSave}
             className="!bg-[#ffc107] !rounded-tr-none !rounded-br-none"
           >
             <FontAwesomeIcon icon={faSave} className="!h-5" />
@@ -50,115 +143,66 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="py-5">
-        <Form layout="vertical">
-          <div className="grid grid-cols-2 gap-8">
-            <div>
-              <Item label="Date">
-                <DatePicker className="!w-full" placeholder="Date" />
-              </Item>
-            </div>
-            <div>
-              <Item label="Customer">
-                <Input placeholder="Customer" />
-              </Item>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-8">
-            <div>
-              <Item label="Inv No">
-                <Input placeholder="Inv No" />
-              </Item>
-            </div>
-            <div>
-              <Item label="Car Color">
-                <Input placeholder="Car Color" />
-              </Item>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-8">
-            <div>
-              <Item label="Car View">
-                <Input placeholder="Car View" />
-              </Item>
-            </div>
-            <div>
-              <Item label="Car Modal">
-                <Input placeholder="Car Modal" />
-              </Item>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-8">
-            <div>
-              <Item label="Car Type">
-                <Input placeholder="Car Type" />
-              </Item>
-            </div>
-            <div>
-              <Item label="Plate No">
-                <Input placeholder="Plate No" />
-              </Item>
-            </div>
-          </div>
-        </Form>
-      </div>
+      <DetailsForm form={form} />
 
       <div className="border-b mb-10 border-[#0000001a]" />
+
+      <div className="flex justify-end">
+        <div className="inline-flex items-center gap-2">
+          <div>Search:</div>
+          <Input />
+        </div>
+      </div>
 
       <Table
         bordered
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
+            key: "job_id",
             title: "Invoice No",
-            dataIndex: "plate_no",
+            dataIndex: "job_id",
             sorter: (a, b) => a.age - b.age,
           },
           {
+            key: "item_code",
             title: "Item Code",
-            dataIndex: "customer",
+            dataIndex: "item_code",
             sorter: (a, b) => a.age - b.age,
           },
           {
+            key: "item",
             title: "Item",
-            dataIndex: "car_view",
+            dataIndex: "item",
             sorter: (a, b) => a.age - b.age,
+            render: (_, item) => item?.item_name || item.item || "-",
           },
           {
+            key: "quantity",
             title: "Quantity",
-            dataIndex: "car_type",
+            dataIndex: "quantity",
             sorter: (a, b) => a.age - b.age,
           },
           {
+            key: "price",
             title: "Price",
-            dataIndex: "model",
+            dataIndex: "price",
             sorter: (a, b) => a.age - b.age,
           },
           {
+            key: "discount",
             title: "Discount",
-            dataIndex: "car_make",
+            dataIndex: "discount",
             sorter: (a, b) => a.age - b.age,
           },
           {
+            key: "total",
             title: "Total",
-            dataIndex: "car_make",
+            dataIndex: "total",
             sorter: (a, b) => a.age - b.age,
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
+        dataSource={array || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
@@ -168,8 +212,9 @@ export default function Page() {
       />
 
       <SparePartsSalesSearchFormModal
-        open={isSparePartsSalesSearchFormOpen}
         onClose={() => setIsSparePartsSalesSearchFormOpen(false)}
+        open={isSparePartsSalesSearchFormOpen}
+        onAddItem={(item) => mutate(item)}
       />
 
       <SparePartsReturnForm

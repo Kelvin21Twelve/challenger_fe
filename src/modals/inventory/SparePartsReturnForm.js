@@ -1,84 +1,108 @@
 "use client";
 
-import { useEffect } from "react";
+import dayjs from "dayjs";
 import { Button, Input, Modal, Form, Table, DatePicker } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useSparePartsReturn } from "@/queries";
 
 const { Item, useForm } = Form;
 
+function SearchForm({ form, mutate, isLoading, handleClose }) {
+  const handleFinish = (values) => {
+    const payload = {
+      ...values,
+      date1: dayjs(values?.date1).format("YYYY-MM-DD"),
+      date2: dayjs(values?.date2).format("YYYY-MM-DD"),
+    };
+
+    const form = new FormData();
+    Object.keys(payload).forEach(
+      (key) => payload[key] && form.append(key, payload[key]),
+    );
+
+    mutate(form);
+  };
+
+  return (
+    <Form form={form} layout="vertical" onFinish={handleFinish}>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-0">
+        <Item
+          name="date1"
+          label="From Date"
+          rules={[{ required: true, message: "This field is required" }]}
+        >
+          <DatePicker size="large" placeholder="From Date" className="w-full" />
+        </Item>
+
+        <Item
+          name="date2"
+          label="To Date"
+          rules={[{ required: true, message: "This field is required" }]}
+        >
+          <DatePicker size="large" placeholder="To Date" className="w-full" />
+        </Item>
+
+        <Item name="InvNo" label="Inv No">
+          <Input size="large" placeholder="Inv No" className="w-full" />
+        </Item>
+      </div>
+
+      <hr />
+
+      <div className="flex justify-end gap-2">
+        <Button
+          type="primary"
+          htmlType="submit"
+          loading={isLoading}
+          disabled={isLoading}
+        >
+          Submit
+        </Button>
+        <Button type="primary" danger onClick={handleClose}>
+          Close
+        </Button>
+      </div>
+    </Form>
+  );
+}
+
 export default function SparePartsReturnFormModal({ open, onClose }) {
   const [form] = useForm();
-  const { mutate } = useCreateEditMakeMutation();
-
-  const handleFinish = () => mutate();
+  const { mutate, data, reset, isPending, isSuccess, isError } =
+    useSparePartsReturn();
+  const isLoading = isPending && !isSuccess && !isError;
 
   const handleClose = () => {
     form.resetFields();
+    reset();
     onClose();
   };
-
-  useEffect(() => {
-    form.setFieldsValue();
-  }, [form]);
 
   return (
     <Modal
       title="Spare Parts Return Form"
       onCancel={handleClose}
-      width={{ lg: "70%" }}
       footer={null}
       open={open}
     >
-      <Form form={form} layout="vertical" onFinish={handleFinish}>
-        <div className="grid grid-cols-2 gap-x-6 gap-y-0">
-          <Item
-            name="from_date"
-            label="From Date"
-            rules={[{ required: true, message: "Please enter from date" }]}
-          >
-            <DatePicker
-              size="large"
-              placeholder="From Date"
-              className="w-full"
-            />
-          </Item>
+      <SearchForm
+        form={form}
+        mutate={mutate}
+        isLoading={isLoading}
+        handleClose={handleClose}
+      />
 
-          <Item
-            name="to_date"
-            label="To Date"
-            rules={[{ required: true, message: "Please enter to date" }]}
-          >
-            <DatePicker size="large" placeholder="To Date" className="w-full" />
-          </Item>
-
-          <Item
-            name="inv_no"
-            label="Inv No"
-            rules={[{ required: true, message: "Please enter inv no" }]}
-          >
-            <Input size="large" placeholder="Inv No" className="w-full" />
-          </Item>
+      <div className="flex justify-end mt-8">
+        <div className="inline-flex justify-end gap-2 items-center">
+          <div className="font-semibold">Search:</div>
+          <Input />
         </div>
+      </div>
 
-        <hr />
-
-        <div className="flex justify-end gap-2">
-          <Button type="primary">Submit</Button>
-          <Button type="primary" danger>
-            Close
-          </Button>
-        </div>
-
-        <div className="flex justify-end mt-8">
-          <div className="inline-flex justify-end gap-2 items-center">
-            <div className="font-semibold">Search:</div>
-            <Input />
-          </div>
-        </div>
-
+      <div className="max-w-full overflow-x-auto">
         <Table
           bordered
+          loading={isLoading}
           className="border-[#dfe0e1] mt-3"
           columns={[
             {
@@ -92,9 +116,9 @@ export default function SparePartsReturnFormModal({ open, onClose }) {
               dataIndex: "item_code",
             },
             {
-              key: "name",
+              key: "item",
               title: "Name",
-              dataIndex: "name",
+              dataIndex: "item",
             },
             {
               key: "quantity",
@@ -102,17 +126,12 @@ export default function SparePartsReturnFormModal({ open, onClose }) {
               dataIndex: "quantity",
             },
             {
-              key: "date",
               title: "Date",
-              dataIndex: "date",
+              key: "created_at",
+              dataIndex: "created_at",
             },
           ]}
-          dataSource={Array.from({ length: 2 }).map((_, index) => ({
-            id: index,
-            note: "notes",
-            username: "Admin",
-            date: "2025-02-17",
-          }))}
+          dataSource={data?.data || []}
           pagination={{
             pageSize: 10,
             hideOnSinglePage: true,
@@ -121,7 +140,7 @@ export default function SparePartsReturnFormModal({ open, onClose }) {
               `Showing ${range[0]}-${range[1]} of ${total} data`,
           }}
         />
-      </Form>
+      </div>
     </Modal>
   );
 }

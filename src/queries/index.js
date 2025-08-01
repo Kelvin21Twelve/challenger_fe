@@ -53,3 +53,7 @@ export * from "./useDeleteGeneralLedger";
 export * from "./useSearchPastInvoice";
 export * from "./useSearchSparePartsPurchased";
 export * from "./usePurchaseReturn";
+export * from "./useSparePartsReturn";
+export * from "./useSearchSparePartsSold";
+export * from "./useSparePartsToReturnTable";
+export * from "./useSparePartsToReturn";

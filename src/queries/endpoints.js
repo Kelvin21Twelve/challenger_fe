@@ -71,3 +71,6 @@ export const deleteGeneralLedgerEndpoint = "/general_ledger_delete";
 export const searchPastInvoiceEndpoint = "/search_pst_invoice";
 export const searchSparePartsPurchasedEndpoint = "/spare_part_purchased";
 export const purchaseReturnEndpoint = "/purchase_return";
+export const sparePartsReturnedEndpoint = "/spare_part_returned";
+export const sparePartsSoldEndpoint = "/spare_part_soled";
+export const sparePartsToReturnTableEndpoint = "/spare_part_to_return_table";
