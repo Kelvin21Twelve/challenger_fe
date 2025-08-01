@@ -45,3 +45,4 @@ export * from "./useDeleteRole";
 export * from "./useUpdatePermissions";
 export * from "./useUploadSparePartsData";
 export * from "./useCreateSupplierPayments";
+export * from "./usePrintAccountStatement";
