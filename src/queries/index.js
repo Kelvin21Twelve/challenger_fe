@@ -46,3 +46,7 @@ export * from "./useUpdatePermissions";
 export * from "./useUploadSparePartsData";
 export * from "./useCreateSupplierPayments";
 export * from "./usePrintAccountStatement";
+export * from "./useGetGeneralLedgerById";
+export * from "./useCreateEditGeneralLedger";
+export * from "./useCreateEditGeneralLedger";
+export * from "./useDeleteGeneralLedger";

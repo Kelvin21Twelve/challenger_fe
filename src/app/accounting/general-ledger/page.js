@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button, Typography, Table, Form, DatePicker } from "antd";
 
 import { SearchIcon } from "@/assets/icons";
@@ -8,19 +8,35 @@ import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateEditGeneralLedgerModal from "@/modals/accounts/CreateEditGeneralLedger";
 
+import {
+  useDeleteGeneralLedger,
+  useGeneralLedgerSearchMutation,
+} from "@/queries";
 import { showConfirmBox } from "@/utils";
-import { useGeneralLedgerSearchMutation } from "@/queries";
 
 const { Item } = Form;
 const { Title } = Typography;
 
 export default function Page() {
+  const [formData, setFormData] = useState(null);
+  const [modelData, setModelData] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { data, isPending, isError, isSuccess, mutate } =
+  const { mutate: deleteMutate, isSuccess: deleteIsSuccess } =
+    useDeleteGeneralLedger();
+  const { data, isPending, isError, isSuccess, mutate, reset } =
     useGeneralLedgerSearchMutation();
 
   const isLoading = isPending && !isError && !isSuccess;
+
+  const handleSearch = useCallback(() => {
+    reset();
+    mutate(formData);
+  }, [formData, mutate, reset]);
+
+  useEffect(() => {
+    if (formData) handleSearch();
+  }, [formData, handleSearch, deleteIsSuccess]);
 
   return (
     <div>
@@ -35,25 +51,25 @@ export default function Page() {
       </div>
 
       <div className="pt-3">
-        <Form layout="vertical" onFinish={mutate}>
+        <Form layout="vertical" onFinish={setFormData}>
           <div className="flex items-start gap-3">
             <Item
               label="From Date"
               name="from_date"
-              rules={[{ required: true, message: "Field is required" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
-              <DatePicker />
+              <DatePicker size="large" />
             </Item>
 
             <Item
               label="To Date"
               name="to_date"
-              rules={[{ required: true, message: "Field is required" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
-              <DatePicker />
+              <DatePicker size="large" />
             </Item>
 
-            <div className="pt-7">
+            <div className="pt-8">
               <Button type="primary" htmlType="submit">
                 <SearchIcon />
               </Button>
@@ -108,8 +124,14 @@ export default function Page() {
             key: "edit",
             title: "Edit",
             dataIndex: "edit",
-            render: () => (
-              <Button type="primary" onClick={() => setIsModalOpen(true)}>
+            render: (_, item) => (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setModelData(item);
+                  setIsModalOpen(true);
+                }}
+              >
                 <PencilIcon />
                 <div>Edit</div>
               </Button>
@@ -120,8 +142,16 @@ export default function Page() {
             key: "delete",
             title: "Delete",
             dataIndex: "delete",
-            render: () => (
-              <Button type="primary" danger onClick={() => showConfirmBox()}>
+            render: (_, item) => (
+              <Button
+                danger
+                type="primary"
+                onClick={() =>
+                  showConfirmBox().then(
+                    ({ isConfirmed }) => isConfirmed && deleteMutate(item.id),
+                  )
+                }
+              >
                 <TrashIcon />
                 <div>Delete</div>
               </Button>
@@ -139,8 +169,13 @@ export default function Page() {
       />
 
       <CreateEditGeneralLedgerModal
+        onRefetch={handleSearch}
         open={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        data={modelData}
+        onClose={() => {
+          setModelData(null);
+          setIsModalOpen(false);
+        }}
       />
     </div>
   );

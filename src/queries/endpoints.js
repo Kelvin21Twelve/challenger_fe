@@ -64,3 +64,7 @@ export const uploadNewSparePartsExcelEndpoint = "/newspareexcel_add";
 export const createSupplierPaymentEndpoint = "/add_supplier_payment_acc";
 export const getAccountDetailsPrintEndpoint = "/account_details_print";
 export const getPrintAccountDetailsEndpoint = "/print_account_details";
+export const getGeneralLedgerByIdEndpoint = "/general_ledger_get";
+export const editGeneralLedgerEndpoint = "/general_ledger_edit";
+export const insertGeneralLedgerEndpoint = "/general_ledger_insert";
+export const deleteGeneralLedgerEndpoint = "/general_ledger_delete";

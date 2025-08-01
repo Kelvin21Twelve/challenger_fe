@@ -8,7 +8,7 @@ export function useGeneralLedgerSearchMutation() {
     mutationKey: ["general-ledger-search"],
     mutationFn: async (payload) => {
       const response = await axios.post(searchGeneralLedgerEndpoint, payload);
-      return response.data;
+      return response?.data;
     },
   });
 }
