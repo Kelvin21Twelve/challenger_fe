@@ -1,94 +1,109 @@
 "use client";
 
-import { useEffect } from "react";
+import { useState } from "react";
 import { Button, Input, Modal, Form, Select, DatePicker, Table } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useSearchSparePartsPurchased, useSyncDbQuery } from "@/queries";
+
+import SparePartsPurchaseDetailsModal from "./SparePartsPurchaseDetails";
 
 const { Item, useForm } = Form;
 
-export default function ReturnPurchaseFormModal({ open, onClose }) {
+function SearchFrom({ mutate, form, handleClose }) {
+  const { data: supplier, isLoading: supplierLoading } =
+    useSyncDbQuery("Supplier");
+
+  const handleFinish = (values) => {
+    const payload = {
+      ...values,
+      date1: values?.date1.format("YYYY-MM-DD"),
+      date2: values?.date2.format("YYYY-MM-DD"),
+    };
+
+    mutate(payload);
+  };
+
+  return (
+    <Form form={form} layout="vertical" onFinish={handleFinish}>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-0">
+        <Item
+          label="Supplier"
+          name="supp_name"
+          rules={[{ required: true, message: "This field is required" }]}
+        >
+          <Select
+            showSearch
+            size="large"
+            placeholder="Supplier"
+            loading={supplierLoading}
+            options={
+              supplier?.data?.map(({ name }) => ({
+                label: name,
+                value: name,
+              })) || []
+            }
+          />
+        </Item>
+
+        <Item name="InvNo" label="Invoice No">
+          <Input size="large" placeholder="Invoice No" />
+        </Item>
+
+        <Item
+          name="date1"
+          label="From Date"
+          rules={[{ required: true, message: "This field is required" }]}
+        >
+          <DatePicker size="large" className="w-full" placeholder="From Date" />
+        </Item>
+
+        <Item
+          name="date2"
+          label="To Date"
+          rules={[{ required: true, message: "This field is required" }]}
+        >
+          <DatePicker size="large" className="w-full" placeholder="To Date" />
+        </Item>
+      </div>
+
+      <div className="flex justify-end gap-2">
+        <Button type="primary" htmlType="submit">
+          Submit
+        </Button>
+        <Button type="primary" danger onClick={handleClose}>
+          Close
+        </Button>
+      </div>
+    </Form>
+  );
+}
+
+export default function ReturnPurchaseFormModal({
+  open,
+  onClose,
+  onAddPurchase,
+}) {
   const [form] = useForm();
+  const [viewData, setViewData] = useState(null);
 
-  const { mutate } = useCreateEditMakeMutation();
-
-  const handleFinish = () => mutate();
+  const { mutate, reset, data, isSuccess, isError, isPending } =
+    useSearchSparePartsPurchased();
+  const isLoading = isPending && !isSuccess && !isError;
 
   const handleClose = () => {
     form.resetFields();
+    reset();
     onClose();
   };
-
-  useEffect(() => {
-    form.setFieldsValue();
-  }, [form]);
 
   return (
     <Modal
       title="Spare Parts Purchase Return Search Form"
       onCancel={handleClose}
-      open={open}
-      width={{ lg: "70%" }}
       footer={null}
+      open={open}
     >
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={handleFinish}
-        className="grid grid-cols-2 gap-x-6 gap-y-0"
-      >
-        <Item
-          name="supplier"
-          label="Supplier"
-          rules={[{ required: true, message: "Please select supplier" }]}
-        >
-          <Select
-            showSearch
-            options={[]}
-            size="large"
-            placeholder="Vehicle Make"
-          />
-        </Item>
-
-        <Item
-          name="inv_no"
-          label="Invoice No"
-          rules={[{ required: true, message: "Please select supplier" }]}
-        >
-          <Input size="large" placeholder="Vehicle Make" />
-        </Item>
-
-        <Item
-          name="from_date"
-          label="From Date"
-          rules={[{ required: true, message: "Please select supplier" }]}
-        >
-          <DatePicker
-            size="large"
-            className="w-full"
-            placeholder="Vehicle Make"
-          />
-        </Item>
-
-        <Item
-          name="to_date"
-          label="To Date"
-          rules={[{ required: true, message: "Please select supplier" }]}
-        >
-          <DatePicker
-            size="large"
-            className="w-full"
-            placeholder="Vehicle Make"
-          />
-        </Item>
-      </Form>
-
-      <div className="flex justify-end gap-2">
-        <Button type="primary">Submit</Button>
-        <Button type="primary" danger>
-          Close
-        </Button>
-      </div>
+      <SearchFrom mutate={mutate} form={form} handleClose={handleClose} />
 
       <hr />
 
@@ -99,59 +114,91 @@ export default function ReturnPurchaseFormModal({ open, onClose }) {
         </div>
       </div>
 
-      <Table
-        bordered
-        className="mt-3 border-[#dfe0e1]"
-        columns={[
-          {
-            key: "inv_no",
-            title: "Invoice No",
-            dataIndex: "agency",
-          },
-          {
-            key: "inv_no",
-            title: "Name",
-            dataIndex: "agency",
-          },
-          {
-            key: "inv_no",
-            title: "Item Code",
-            dataIndex: "agency",
-          },
-          {
-            key: "inv_no",
-            title: "Date",
-            dataIndex: "agency",
-          },
-          {
-            key: "inv_no",
-            title: "Total",
-            dataIndex: "agency",
-          },
-          {
-            key: "inv_no",
-            title: "View",
-            dataIndex: "agency",
-            render: () => <Button type="primary">View</Button>,
-          },
-          {
-            key: "inv_no",
-            title: "Add",
-            dataIndex: "agency",
-            render: () => <Button type="primary">Add</Button>,
-          },
-        ]}
-        dataSource={Array.from({ length: 5 }).map((item, index) => ({
-          agency: "Agency" + index,
-          id: index,
-        }))}
-        pagination={{
-          pageSize: 10,
-          hideOnSinglePage: true,
-          pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
-        }}
+      <div className="max-w-full overflow-x-auto">
+        <Table
+          className="mt-3 border-[#dfe0e1]"
+          dataSource={data?.data || []}
+          loading={isLoading}
+          pagination={{
+            pageSize: 10,
+            hideOnSinglePage: true,
+            pageSizeOptions: [10, 25, 50, 100],
+            showTotal: (total, range) =>
+              `Showing ${range[0]}-${range[1]} of ${total} data`,
+          }}
+          bordered
+          columns={[
+            {
+              key: "inv_no",
+              title: "Invoice No",
+              dataIndex: "inv_no",
+            },
+            {
+              key: "supplier_name",
+              title: "Name",
+              dataIndex: "supplier_name",
+            },
+            {
+              key: "item_code",
+              title: "Item Code",
+              dataIndex: "item_code",
+            },
+            {
+              title: "Date",
+              key: "created_at",
+              dataIndex: "created_at",
+            },
+            {
+              title: "Total",
+              key: "total_amt",
+              dataIndex: "total_amt",
+            },
+            {
+              key: "inv_no",
+              title: "View",
+              dataIndex: "inv_no",
+              render: (_, item) => (
+                <Button onClick={() => setViewData(item)} type="primary">
+                  View
+                </Button>
+              ),
+            },
+            {
+              key: "id",
+              title: "Add",
+              dataIndex: "id",
+              render: (_, item) => {
+                const {
+                  status,
+                  purchase_qty = 0,
+                  returned_qty = 0,
+                } = item || {};
+
+                const condition =
+                  status !== "pending" &&
+                  Number(purchase_qty) > Number(returned_qty);
+
+                return condition ? (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      onAddPurchase(item);
+                      handleClose();
+                    }}
+                  >
+                    Add
+                  </Button>
+                ) : null;
+              },
+            },
+          ]}
+        />
+      </div>
+
+      <SparePartsPurchaseDetailsModal
+        data={viewData}
+        open={!!viewData}
+        onClose={() => setViewData(null)}
       />
     </Modal>
   );

@@ -1,17 +1,18 @@
 "use client";
 
+import Swal from "sweetalert2";
 import { useState } from "react";
 import { Button, Typography, Table } from "antd";
 
-import { faSave } from "@fortawesome/free-regular-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
 import ReturnPurchaseFormModal from "@/modals/inventory/ReturnPurchaseForm";
+import SparePartsPurchaseReturnEditModal from "@/modals/inventory/SparePartsPurchaseReturnEdit";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const [records, setRecords] = useState([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [returnItemData, setReturnItemData] = useState(null);
 
   return (
     <div>
@@ -19,66 +20,53 @@ export default function Page() {
         <Title level={2}>Return Purchase Form</Title>
 
         <div className="flex items-center gap-0.5">
-          <Button
-            type="primary"
-            className="!bg-[#ffc107] !rounded-tr-none !rounded-br-none"
-          >
-            <FontAwesomeIcon icon={faSave} className="!h-5" />
-          </Button>
-
-          <Button
-            type="primary"
-            onClick={() => setIsFormOpen(true)}
-            className="!bg-[#6c757d] !rounded-none"
-          >
+          <Button type="primary" onClick={() => setIsFormOpen(true)}>
             Purchase Return Form
           </Button>
         </div>
       </div>
 
-      <div className="flex justify-end"></div>
-
       <Table
         bordered
+        rowKey="id"
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
             title: "Inv No",
-            dataIndex: "plate_no",
+            dataIndex: "inv_no",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Item Code",
-            dataIndex: "customer",
+            dataIndex: "item_code",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Price",
-            dataIndex: "car_view",
+            dataIndex: "total_amt",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Quantity",
-            dataIndex: "car_type",
+            dataIndex: "purchase_qty",
             sorter: (a, b) => a.age - b.age,
           },
           {
             title: "Return",
-            dataIndex: "model",
-            sorter: (a, b) => a.age - b.age,
+            dataIndex: "id",
+            render: (_, item) => (
+              <Button
+                danger
+                size="small"
+                type="primary"
+                onClick={() => setReturnItemData(item)}
+              >
+                Return
+              </Button>
+            ),
           },
         ]}
-        dataSource={Array.from({ length: 100 }).map((item, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
+        dataSource={records}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
@@ -90,6 +78,20 @@ export default function Page() {
       <ReturnPurchaseFormModal
         open={isFormOpen}
         onClose={() => setIsFormOpen(false)}
+        onAddPurchase={(item) => setRecords([...records, item])}
+      />
+
+      <SparePartsPurchaseReturnEditModal
+        data={returnItemData}
+        open={!!returnItemData}
+        onClose={() => setReturnItemData(null)}
+        onRemove={(data) => {
+          setRecords((prev) => prev.filter((item) => item.id != data.id));
+          Swal.fire({
+            title: "Success",
+            text: "Purchased Item is removed!",
+          });
+        }}
       />
     </div>
   );
