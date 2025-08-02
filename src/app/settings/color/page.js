@@ -45,7 +45,7 @@ export default function Page() {
             key: "color",
             title: "Color",
             dataIndex: "color",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.color).localeCompare(b.color),
           },
           {
             width: 200,

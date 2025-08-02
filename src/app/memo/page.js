@@ -56,19 +56,19 @@ export default function Page() {
             key: "note",
             title: "Note",
             dataIndex: "note",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.note).localeCompare(b.note),
           },
           {
             key: "date",
             title: "Date",
             dataIndex: "date",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.date).localeCompare(b.date),
           },
           {
             key: "username",
             title: "Username",
             dataIndex: "username",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.username).localeCompare(b.username),
           },
           {
             width: 200,

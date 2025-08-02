@@ -130,22 +130,27 @@ export default function Page() {
               {
                 title: "ID",
                 dataIndex: "plate_no",
+                sorter: (a, b) => String(a.plate_no).localeCompare(b.plate_no),
               },
               {
                 title: "Inv No",
                 dataIndex: "customer",
+                sorter: (a, b) => String(a.customer).localeCompare(b.customer),
               },
               {
                 title: "Supplier",
                 dataIndex: "car_view",
+                sorter: (a, b) => String(a.car_view).localeCompare(b.car_view),
               },
               {
                 title: "Purchased Quantity",
                 dataIndex: "car_type",
+                sorter: (a, b) => String(a.car_type).localeCompare(b.car_type),
               },
               {
                 title: "Total Amount",
                 dataIndex: "model",
+                sorter: (a, b) => String(a.model).localeCompare(b.model),
               },
               {
                 title: "Details",
@@ -195,34 +200,42 @@ export default function Page() {
           {
             title: "Item Code",
             dataIndex: "plate_no",
+            sorter: (a, b) => String(a.plate_no).localeCompare(b.plate_no),
           },
           {
             title: "Item Name",
             dataIndex: "customer",
+            sorter: (a, b) => String(a.customer).localeCompare(b.customer),
           },
           {
             title: "Quantity",
             dataIndex: "car_view",
+            sorter: (a, b) => String(a.car_view).localeCompare(b.car_view),
           },
           {
             title: "Supplier Price",
             dataIndex: "car_type",
+            sorter: (a, b) => String(a.car_type).localeCompare(b.car_type),
           },
           {
             title: "Total Amount",
             dataIndex: "model",
+            sorter: (a, b) => String(a.model).localeCompare(b.model),
           },
           {
             title: "Balance",
             dataIndex: "car_make",
+            sorter: (a, b) => String(a.car_make).localeCompare(b.car_make),
           },
           {
             title: "Add",
             dataIndex: "car_make",
+            sorter: (a, b) => String(a.car_make).localeCompare(b.car_make),
           },
           {
             title: "Add New Spare",
             dataIndex: "car_make",
+            sorter: (a, b) => String(a.car_make).localeCompare(b.car_make),
           },
         ]}
         dataSource={Array.from({ length: 1 }).map((item, index) => ({

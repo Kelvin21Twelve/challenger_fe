@@ -61,25 +61,27 @@ export default function Page() {
             key: "make",
             title: "Make",
             dataIndex: "make_name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.make).localeCompare(b.make),
           },
           {
             key: "model",
             title: "Model",
             dataIndex: "model",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.model).localeCompare(b.model),
           },
           {
             key: "from",
             title: "From",
             dataIndex: "from_model_year",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.from_model_year).localeCompare(b.from_model_year),
           },
           {
             key: "to",
             title: "To",
             dataIndex: "to_model_year",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.to_model_year).localeCompare(b.to_model_year),
           },
           {
             key: "edit",

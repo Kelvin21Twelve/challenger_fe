@@ -56,25 +56,26 @@ export default function Page() {
             key: "make",
             title: "Make",
             dataIndex: "make_name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.make_name).localeCompare(b.make_name),
           },
           {
             key: "model",
             title: "Model",
             dataIndex: "model_name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.model_name).localeCompare(b.model_name),
           },
           {
             key: "engine",
             title: "Engine",
             dataIndex: "engine_type",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.engine_type).localeCompare(b.engine_type),
           },
           {
             key: "liter",
             title: "Liter",
             dataIndex: "liter",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.liter).localeCompare(b.liter),
           },
           {
             width: 200,

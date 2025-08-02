@@ -111,7 +111,7 @@ export default function Page() {
             key: "job_no",
             title: "Inv No",
             dataIndex: "job_no",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.job_no).localeCompare(b.job_no),
             render: (_, item) =>
               item?.job_no || item?.inv_no || item?.job_id || "-",
           },
@@ -119,20 +119,20 @@ export default function Page() {
             title: "Date",
             key: "created_at",
             dataIndex: "created_at",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.created_at).localeCompare(b.created_at),
           },
           {
             key: "id",
             title: "Type",
             dataIndex: "id",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.id).localeCompare(b.id),
             render: (_, item) => item.type || item.inv_type || "-",
           },
           {
             key: "price",
             title: "Amount",
             dataIndex: "price",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => Number(a.price).localeCompare(b.price),
             render: (_, item) => item.price || item.total_amt || "-",
           },
         ]}

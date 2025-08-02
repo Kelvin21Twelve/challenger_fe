@@ -49,19 +49,19 @@ export default function Page() {
             key: "cust_name",
             title: "Customer Name",
             dataIndex: "cust_name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.cust_name).localeCompare(b.cust_name),
           },
           {
             key: "civil_id",
             title: "Civil Id",
             dataIndex: "civil_id",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.civil_id).localeCompare(b.civil_id),
           },
           {
             key: "phone",
             title: "Mobile",
             dataIndex: "phone",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.phone).localeCompare(b.phone),
           },
           {
             width: 150,
@@ -69,7 +69,7 @@ export default function Page() {
             title: "Is Company",
             dataIndex: "is_company",
             render: (is_company) => (is_company ? "Yes" : "No"),
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.is_company).localeCompare(b.is_company),
           },
           {
             width: 150,

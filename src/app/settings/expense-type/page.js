@@ -54,19 +54,21 @@ export default function Page() {
             key: "account_no",
             title: "Account Number",
             dataIndex: "account_number",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.account_number).localeCompare(b.account_number),
           },
           {
             key: "account_name",
             title: "Account Name",
             dataIndex: "account_name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.account_name).localeCompare(b.account_name),
           },
           {
             key: "expense_type",
             title: "Expense Type",
             dataIndex: "type",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.type).localeCompare(b.type),
           },
           {
             width: 200,

@@ -47,19 +47,19 @@ export default function Page() {
             key: "name",
             title: "Name",
             dataIndex: "name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.name).localeCompare(b.name),
           },
           {
             key: "vacation",
             dataIndex: "vac_limit",
             title: "Vacation Limit",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => a.vac_limit - b.vac_limit,
           },
           {
             key: "is_payable",
             dataIndex: "is_payable",
             title: "Is Payable",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.is_payable).localeCompare(b.is_payable),
             render: (is_payable) => (is_payable ? "Yes" : "No"),
           },
           {

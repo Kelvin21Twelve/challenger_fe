@@ -69,22 +69,24 @@ export default function Page() {
           {
             title: "Start Date",
             dataIndex: "start_date",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.start_date).localeCompare(b.start_date),
           },
           {
             title: "End Date",
             dataIndex: "end_date",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.end_date).localeCompare(b.end_date),
           },
           {
             title: "Resume Date",
             dataIndex: "resume_date",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.resume_date).localeCompare(b.resume_date),
           },
           {
             title: "Description",
             dataIndex: "description",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.description).localeCompare(b.description),
           },
           {
             key: "edit",

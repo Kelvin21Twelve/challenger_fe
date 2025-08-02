@@ -44,7 +44,7 @@ export default function Page() {
             key: "name",
             title: "Name",
             dataIndex: "visa_type",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.visa_type).localeCompare(b.visa_type),
           },
           {
             width: 200,

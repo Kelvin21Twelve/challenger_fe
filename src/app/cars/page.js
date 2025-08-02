@@ -60,42 +60,42 @@ export default function Page() {
           {
             title: "Plate No.",
             dataIndex: "plate_no",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.plate_no).localeCompare(b.plate_no),
           },
           {
             title: "Customer",
             dataIndex: "customer",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.customer).localeCompare(b.customer),
           },
           {
             title: "Car View",
             dataIndex: "car_view",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.car_view).localeCompare(b.car_view),
           },
           {
             title: "Car Type",
             dataIndex: "car_type",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.car_type).localeCompare(b.car_type),
           },
           {
             title: "Model",
             dataIndex: "model",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.model).localeCompare(b.model),
           },
           {
             title: "Car Make",
             dataIndex: "car_make",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.car_make).localeCompare(b.car_make),
           },
           {
             title: "Engine Type",
             dataIndex: "car_engine",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.car_engine).localeCompare(b.car_engine),
           },
           {
             title: "Car Color",
             dataIndex: "car_color",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.car_color).localeCompare(b.car_color),
           },
           {
             key: "edit",

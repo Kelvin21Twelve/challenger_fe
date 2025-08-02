@@ -50,47 +50,48 @@ export default function Page() {
           {
             title: "Item Code",
             dataIndex: "item_code",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.item_code).localeCompare(b.item_code),
           },
           {
             title: "Item Name",
             dataIndex: "item_name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.item_name).localeCompare(b.item_name),
           },
           {
             title: "Item Unit",
             dataIndex: "item_unit",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.item_unit).localeCompare(b.item_unit),
           },
           {
             title: "Brand",
             dataIndex: "brand",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.brand).localeCompare(b.brand),
           },
           {
             title: "Supplier Price",
             dataIndex: "agent_price",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.agent_price).localeCompare(b.agent_price),
           },
           {
             title: "Sale Price",
             dataIndex: "sale_price",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.sale_price).localeCompare(b.sale_price),
           },
           {
             title: "Balance",
             dataIndex: "balance",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.balance).localeCompare(b.balance),
           },
           {
             title: "Avg Cost",
             dataIndex: "avg_cost",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.avg_cost).localeCompare(b.avg_cost),
           },
           {
             title: "Min Limit",
             dataIndex: "min_limit",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.min_limit).localeCompare(b.min_limit),
           },
           {
             key: "edit",

@@ -53,31 +53,33 @@ export default function Page() {
             title: "Date",
             key: "exp_date",
             dataIndex: "exp_date",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.exp_date).localeCompare(b.exp_date),
           },
           {
             key: "user_account",
             title: "Account Name",
             dataIndex: "user_account",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.user_account).localeCompare(b.user_account),
           },
           {
             title: "Expense Type",
             key: "expense_type_name",
             dataIndex: "expense_type_name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.expense_type_name).localeCompare(b.expense_type_name),
           },
           {
             key: "vendor",
             dataIndex: "vendor",
             title: "Account Number",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.vendor).localeCompare(b.vendor),
           },
           {
             key: "amount",
             title: "Amount",
             dataIndex: "amount",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.amount).localeCompare(b.amount),
           },
           {
             width: 100,

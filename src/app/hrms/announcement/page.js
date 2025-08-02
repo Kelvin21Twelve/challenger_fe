@@ -69,12 +69,13 @@ export default function Page() {
           {
             title: "Date",
             dataIndex: "ann_date",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.ann_date).localeCompare(b.ann_date),
           },
           {
             title: "Announcement",
             dataIndex: "description",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.description).localeCompare(b.description),
           },
           {
             key: "edit",
