@@ -14,26 +14,31 @@ export default function SparePartsInvoice({ data, total }) {
               key: "item_code",
               dataIndex: "item_code",
               title: "Item Code",
+              sorter: (a, b) => String(a.item_code).localeCompare(b.item_code),
             },
             {
               key: "item",
               title: "Item",
               dataIndex: "item",
+              sorter: (a, b) => String(a.item).localeCompare(b.item),
             },
             {
               key: "quantity",
               title: "Quantity",
               dataIndex: "quantity",
+              sorter: (a, b) => String(a.quantity).localeCompare(b.quantity),
             },
             {
               key: "price",
               title: "Price",
               dataIndex: "price",
+              sorter: (a, b) => String(a.price).localeCompare(b.price),
             },
             {
               key: "total",
               title: "Total",
               dataIndex: "total",
+              sorter: (a, b) => String(a.total).localeCompare(b.total),
             },
           ]}
           dataSource={data}

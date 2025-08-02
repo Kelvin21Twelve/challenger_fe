@@ -14,16 +14,19 @@ export default function UsedSpareParts({ data, total }) {
               dataIndex: "item_name",
               title: "Item Name",
               key: "item_name",
+              sorter: (a, b) => String(a.item_name).localeCompare(b.item_name),
             },
             {
               key: "quantity",
               title: "Quantity",
               dataIndex: "quantity",
+              sorter: (a, b) => String(a.quantity).localeCompare(b.quantity),
             },
             {
               key: "price",
               title: "Price",
               dataIndex: "price",
+              sorter: (a, b) => String(a.price).localeCompare(b.price),
             },
           ]}
           dataSource={data}

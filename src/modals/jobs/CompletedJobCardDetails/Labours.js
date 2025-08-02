@@ -14,16 +14,20 @@ export default function Labours({ data, total }) {
               dataIndex: "labour_name",
               key: "labour_name",
               title: "Item Name",
+              sorter: (a, b) =>
+                String(a.labour_name).localeCompare(b.labour_name),
             },
             {
               dataIndex: "quantity",
               title: "Quantity",
               key: "quantity",
+              sorter: (a, b) => String(a.quantity).localeCompare(b.quantity),
             },
             {
               key: "price",
               title: "Price",
               dataIndex: "price",
+              sorter: (a, b) => String(a.price).localeCompare(b.price),
             },
           ]}
           dataSource={data}

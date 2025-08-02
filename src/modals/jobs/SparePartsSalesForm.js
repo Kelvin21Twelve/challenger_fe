@@ -268,26 +268,32 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
           {
             title: "Item Code",
             dataIndex: "item_code",
+            sorter: (a, b) => String(a.item_code).localeCompare(b.item_code),
           },
           {
             title: "Item",
             dataIndex: "item_name",
+            sorter: (a, b) => String(a.item_name).localeCompare(b.item_name),
           },
           {
             title: "Quantity",
             dataIndex: "quantity",
+            sorter: (a, b) => String(a.quantity).localeCompare(b.quantity),
           },
           {
             title: "Price",
             dataIndex: "sale_price",
+            sorter: (a, b) => String(a.sale_price).localeCompare(b.sale_price),
           },
           {
             title: "Discount",
             dataIndex: "discount",
+            sorter: (a, b) => String(a.discount).localeCompare(b.discount),
           },
           {
             title: "Total",
             dataIndex: "total",
+            sorter: (a, b) => String(a.total).localeCompare(b.total),
           },
           {
             width: 100,
