@@ -77,3 +77,4 @@ export const sparePartsToReturnTableEndpoint = "/spare_part_to_return_table";
 export const searchMasterEndpoint = "/search_master";
 export const notifications1Endpoint = "/get_minlimit_spare";
 export const notifications2Endpoint = "/check_visa_expiry";
+export const changePasswordEndpoint = "/change_password";

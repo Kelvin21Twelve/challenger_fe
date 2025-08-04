@@ -250,23 +250,25 @@ export const getColorByStatus = (status) => {
 };
 
 export const handle422Errors = (form, response) => {
-  const { server_errors, success, msg } = response || {};
+  const { server_errors, errors, success, msg } = response || {};
 
   if (!success && !!msg && !server_errors) {
     Swal.fire({ text: msg });
     return true;
   }
 
-  if (!server_errors) return false;
+  if (!server_errors && !errors) return false;
 
-  const keys = Object.keys(server_errors);
+  const mainErrors = server_errors || errors;
+
+  const keys = Object.keys(mainErrors);
   if (keys.length === 0) return false;
 
   keys.forEach((key) => {
     form.setFields([
       {
         name: key,
-        errors: server_errors[key],
+        errors: mainErrors[key],
       },
     ]);
   });

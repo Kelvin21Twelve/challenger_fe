@@ -59,3 +59,4 @@ export * from "./useSparePartsToReturnTable";
 export * from "./useSparePartsToReturn";
 export * from "./useSearchMaster";
 export * from "./useNotifications";
+export * from "./useChangePassword";

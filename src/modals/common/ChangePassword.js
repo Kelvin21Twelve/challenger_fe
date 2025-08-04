@@ -1,29 +1,50 @@
 "use client";
 
-import { useEffect } from "react";
+import Swal from "sweetalert2";
+import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useChangePassword } from "@/queries";
 
 const { Item, useForm } = Form;
 
-export default function ChangePassword({ open, onClose, data }) {
+export default function ChangePassword({ open, onClose }) {
   const [form] = useForm();
 
-  const { isError, isPending, isSuccess, mutate } = useCreateEditMakeMutation();
+  const {
+    reset,
+    mutate,
+    isError,
+    isPending,
+    isSuccess,
+    data: response,
+  } = useChangePassword();
 
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => mutate();
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
-  };
+  }, [form, onClose, reset]);
+
+  const handleSubmit = useCallback(() => {
+    reset();
+    mutate(form.getFieldsValue());
+  }, [form, mutate, reset]);
 
   useEffect(() => {
-    if (data) form.setFieldsValue(data);
-  }, [data, form]);
+    handle422Errors(form, response);
+  }, [form, response]);
+
+  useEffect(() => {
+    const { success, msg } = response || {};
+    if (success) {
+      Swal.fire({ text: msg });
+      handleClose();
+    }
+  }, [handleClose, response]);
 
   return (
     <Modal
@@ -38,36 +59,58 @@ export default function ChangePassword({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          Submit
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
     >
-      <Form form={form} layout="vertical" onFinish={handleFinish}>
+      <Form form={form} layout="vertical" onFinish={handleSubmit}>
         <Item
-          name="oldPassword"
+          name="user_old_password"
           label="Old Password"
-          rules={[{ required: true, message: "Please enter old password" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input size="large" placeholder="Old Password" />
+          <Input size="large" type="password" placeholder="Old Password" />
         </Item>
         <Item
-          name="newPassword"
+          name="user_new_password"
           label="New Password"
-          rules={[{ required: true, message: "Please enter new password" }]}
-        >
-          <Input size="large" placeholder="New Password" />
-        </Item>
-        <Item
-          name="confirmNewPassword"
-          label="Confirm New Password"
           rules={[
-            { required: true, message: "Please enter confirm new password" },
+            { required: true, message: "This field is required" },
+            {
+              message: "New password must be at least six characters long",
+              validator: (_, value) =>
+                String(value).length < 6
+                  ? Promise.reject(new Error(""))
+                  : Promise.resolve(),
+            },
           ]}
         >
-          <Input size="large" placeholder="Confirm New Password" />
+          <Input size="large" type="password" placeholder="New Password" />
+        </Item>
+        <Item
+          name="user_confirm_password"
+          label="Confirm New Password"
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Confirm password does not match",
+              validator: (_, value) => {
+                const newPass = form.getFieldValue("user_new_password");
+                if (String(newPass).localeCompare(String(value)) === 0)
+                  return Promise.resolve();
+                return Promise.reject(new Error(""));
+              },
+            },
+          ]}
+        >
+          <Input
+            size="large"
+            type="password"
+            placeholder="Confirm New Password"
+          />
         </Item>
       </Form>
     </Modal>
