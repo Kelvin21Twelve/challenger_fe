@@ -197,7 +197,7 @@ export default function Page() {
           <Button
             type="primary"
             onClick={onClickSave}
-            className="!bg-[#ffc107]"
+            className="!bg-[#ffc107] !shadow-none"
           >
             <FontAwesomeIcon icon={faSave} className="!h-5" />
           </Button>

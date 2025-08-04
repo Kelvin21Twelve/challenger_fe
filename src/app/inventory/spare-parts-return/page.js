@@ -120,7 +120,7 @@ export default function Page() {
           <Button
             type="primary"
             onClick={handleSave}
-            className="!bg-[#ffc107] !rounded-tr-none !rounded-br-none"
+            className="!bg-[#ffc107] !rounded-tr-none !rounded-br-none !shadow-none"
           >
             <FontAwesomeIcon icon={faSave} className="!h-5" />
           </Button>

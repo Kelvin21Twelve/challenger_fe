@@ -20,7 +20,11 @@ export default function Page() {
         <Title level={2}>Return Purchase Form</Title>
 
         <div className="flex items-center gap-0.5">
-          <Button type="primary" onClick={() => setIsFormOpen(true)}>
+          <Button
+            type="primary"
+            onClick={() => setIsFormOpen(true)}
+            className="!bg-[#6c757d] !rounded-none"
+          >
             Purchase Return Form
           </Button>
         </div>
