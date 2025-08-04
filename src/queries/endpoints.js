@@ -74,3 +74,4 @@ export const purchaseReturnEndpoint = "/purchase_return";
 export const sparePartsReturnedEndpoint = "/spare_part_returned";
 export const sparePartsSoldEndpoint = "/spare_part_soled";
 export const sparePartsToReturnTableEndpoint = "/spare_part_to_return_table";
+export const searchMasterEndpoint = "/search_master";

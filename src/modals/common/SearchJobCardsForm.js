@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import dayjs from "dayjs";
+import Swal from "sweetalert2";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import {
   Row,
   Col,
   Form,
+  Spin,
   Modal,
   Input,
   Table,
@@ -14,28 +17,135 @@ import {
   DatePicker,
 } from "antd";
 
+import ActiveJobCard from "../jobs/JobCardDetails";
+import CompletedJobCard from "../jobs/CompletedJobCardDetails";
+
 import { SearchIcon } from "@/assets/icons";
 
-import { useCreateEditMakeMutation } from "@/queries";
+import { useTableSearch } from "@/utils";
+import { useSearchMaster, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function SearchJobCardsFormModal({ open, onClose }) {
-  const [enableDate, setEnableDate] = useState(false);
   const [form] = useForm();
 
-  const { mutate } = useCreateEditMakeMutation();
+  const [enableDate, setEnableDate] = useState(false);
+  const [jobCardDetails, setJobCardDetails] = useState(false);
 
-  const handleFinish = () => mutate();
+  const { data: customers } = useSyncDbQuery("Customer");
+  const { data: agencies } = useSyncDbQuery("Agency");
+  const { data: models } = useSyncDbQuery("CarModel");
+  const { data: makes } = useSyncDbQuery("CarMake");
 
-  const handleClose = () => {
+  const { mutate, reset, isPending, isSuccess, isError, data } =
+    useSearchMaster();
+  const isLoading = isPending && !isSuccess && !isError;
+
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    [
+      "job_no",
+      "cust_name",
+      "agency",
+      "view",
+      "type",
+      "model",
+      "color",
+      "plate_no",
+      "phone",
+      "entry_date",
+      "balance",
+      "status",
+    ],
+  );
+
+  const handleFinish = ({ to_date, from_date, is_date_btw, ...rest }) => {
+    const payload = {
+      ...rest,
+      ...(is_date_btw == "1"
+        ? {
+            is_date_btw,
+            to_date: dayjs(to_date).format("YYYY-MM-DD"),
+            from_date: dayjs(from_date).format("YYYY-MM-DD"),
+          }
+        : {}),
+
+      master_search_tbl_length: "10",
+    };
+
+    const formData = new FormData();
+    let count = 0;
+    Object.keys(payload).forEach((key) => {
+      if (payload[key]) {
+        count++;
+        formData.append(key, payload[key]);
+      }
+    });
+
+    if (count === 1) {
+      Swal.fire({ text: "Please select at least one field" });
+      return;
+    }
+
+    mutate(formData);
+  };
+
+  const handleClose = useCallback(() => {
     form.resetFields();
+    reset();
     onClose();
+  }, [form, onClose, reset]);
+
+  const getOptionsWithAll = (options) => {
+    return [{ label: "All", value: "" }, ...options];
   };
 
   useEffect(() => {
-    form.setFieldsValue();
-  }, [form]);
+    form.setFieldValue("is_date_btw", enableDate ? "1" : "0");
+  }, [enableDate, form]);
+
+  const customerOptions = useMemo(
+    () =>
+      customers?.data?.map((item) => ({
+        label: item.cust_name || "",
+        value: item.id,
+      })) || [],
+    [customers],
+  );
+
+  const agencyOptions = useMemo(
+    () =>
+      agencies?.data?.map((item) => ({
+        label: item.agency || "",
+        value: item.id,
+      })) || [],
+    [agencies],
+  );
+
+  const makeOptions = useMemo(
+    () =>
+      makes?.data?.map(({ id, make }) => ({
+        label: make,
+        value: id,
+      })) || [],
+    [makes],
+  );
+
+  const modelOptions = useMemo(
+    () =>
+      models?.data?.map(({ id, model }) => ({
+        label: model,
+        value: id,
+      })) || [],
+    [models],
+  );
+
+  const isCompletedJobCardOpen =
+    !!jobCardDetails && jobCardDetails?.status === "delivery";
+
+  const isActiveJobCardOpen =
+    !!jobCardDetails && jobCardDetails?.status !== "delivery";
 
   return (
     <Modal
@@ -47,14 +157,31 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
       }}
       footer={null}
     >
-      <Form form={form} labelCol={{ span: 6 }} onFinish={handleFinish}>
+      <Form
+        form={form}
+        labelCol={{ span: 6 }}
+        onFinish={handleFinish}
+        initialValues={{
+          car_make: "",
+          car_view: "",
+          car_type: "",
+          plate_no: "",
+          job_card_no: "",
+        }}
+      >
         <Row gutter={[24, 8]} align="middle">
           <Col span={12}>
-            <Item name="date" label="Customer Name">
-              <Select placeholder="Select Customer" showSearch options={[]} />
+            <Item name="is_date_btw" hidden />
+            <Item name="cust_name" label="Customer Name">
+              <Select
+                showSearch
+                allowClear
+                options={customerOptions}
+                placeholder="Select Customer"
+              />
             </Item>
 
-            <Item name="cab_no" label="Job Card No">
+            <Item name="job_card_no" label="Job Card No">
               <Input placeholder="Job Card No" />
             </Item>
 
@@ -64,11 +191,22 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
 
             <Item
               name="from_date"
+              required={false}
               label={
                 <div className="flex gap-2">
                   <Checkbox onClick={() => setEnableDate((prev) => !prev)} />
                   <div>From Date</div>
                 </div>
+              }
+              rules={
+                enableDate
+                  ? [
+                      {
+                        required: true,
+                        message: "This field is required",
+                      },
+                    ]
+                  : []
               }
             >
               <DatePicker
@@ -80,19 +218,45 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
           </Col>
 
           <Col span={12}>
-            <Item name="make" label="Car Make">
-              <Select placeholder="Select Make" showSearch options={[]} />
+            <Item name="car_make" label="Car Agency">
+              <Select
+                showSearch
+                placeholder="Select Make"
+                options={getOptionsWithAll(agencyOptions)}
+              />
             </Item>
 
-            <Item name="model" label="Car Model">
-              <Select placeholder="Select Model" showSearch options={[]} />
+            <Item name="car_view" label="Car Make">
+              <Select
+                showSearch
+                placeholder="Select Model"
+                options={getOptionsWithAll(makeOptions)}
+              />
             </Item>
 
             <Item name="car_type" label="Car Type">
-              <Select placeholder="Select Type" showSearch options={[]} />
+              <Select
+                showSearch
+                placeholder="Select Type"
+                options={getOptionsWithAll(modelOptions)}
+              />
             </Item>
 
-            <Item name="to_date" label="To Date">
+            <Item
+              name="to_date"
+              label="To Date"
+              required={false}
+              rules={
+                enableDate
+                  ? [
+                      {
+                        required: true,
+                        message: "This field is required",
+                      },
+                    ]
+                  : []
+              }
+            >
               <DatePicker
                 className="w-full"
                 placeholder="To Date"
@@ -101,89 +265,149 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
             </Item>
           </Col>
         </Row>
+
+        <div className="flex justify-end">
+          <Button
+            size="small"
+            type="primary"
+            htmlType="submit"
+            loading={isLoading}
+            disabled={isLoading}
+            icon={
+              <span className="[&_svg]:w-5 [&_svg]:h-5">
+                <SearchIcon />
+              </span>
+            }
+          >
+            <span>Search</span>
+          </Button>
+        </div>
       </Form>
 
-      <div className="flex justify-end">
-        <Button type="primary" size="small">
-          <SearchIcon />
-          <span>Search</span>
-        </Button>
-      </div>
-
       <hr />
+
+      <div className="flex justify-end">
+        <div className="flex justify-end gap-2 items-center">
+          <div className="font-medium">Search:</div>
+          <Input
+            onChange={(e) => setQueryValue(e.target.value)}
+            placeholder="Search"
+            suffix={
+              <div className="w-6 flex items-center justify-end">
+                {isSearchLoading && <Spin size="small" />}
+              </div>
+            }
+          />
+        </div>
+      </div>
 
       <div className="max-w-full overflow-x-auto">
         <Table
           bordered
+          loading={isLoading}
+          dataSource={filteredData}
           className="mt-3 border-[#dfe0e1]"
+          pagination={{
+            pageSize: 10,
+            hideOnSinglePage: true,
+            pageSizeOptions: [10, 25, 50, 100],
+            showTotal: (total, range) =>
+              `Showing ${range[0]}-${range[1]} of ${total} data`,
+          }}
           columns={[
             {
               title: "Action",
               dataIndex: "action",
+              render: (_, item) => (
+                <Button
+                  size="small"
+                  type="primary"
+                  onClick={() => setJobCardDetails(item)}
+                >
+                  <SearchIcon />
+                </Button>
+              ),
             },
             {
               title: "Job Card",
-              dataIndex: "job_card",
+              dataIndex: "job_no",
+              sorter: (a, b) => Number(a.job_no) - Number(b.job_no),
             },
             {
               title: "Customer Name",
-              dataIndex: "customer_name",
+              dataIndex: "cust_name",
+              sorter: (a, b) => a.cust_name.localeCompare(b.cust_name),
             },
             {
               title: "Agency",
               dataIndex: "agency",
+              sorter: (a, b) => a.agency.localeCompare(b.agency),
             },
             {
               title: "View",
               dataIndex: "view",
+              sorter: (a, b) => a.view.localeCompare(b.view),
             },
             {
               title: "Type",
               dataIndex: "type",
+              sorter: (a, b) => a.type.localeCompare(b.type),
             },
             {
               title: "Model",
               dataIndex: "model",
+              sorter: (a, b) => a.model.localeCompare(b.model),
             },
             {
               title: "Color",
               dataIndex: "color",
+              sorter: (a, b) => a.color.localeCompare(b.color),
             },
             {
               title: "Plate No",
               dataIndex: "plate_no",
+              sorter: (a, b) => a.plate_no.localeCompare(b.plate_no),
             },
             {
               title: "Phone",
               dataIndex: "phone",
+              sorter: (a, b) => a.phone.localeCompare(b.phone),
             },
             {
               title: "Entry",
-              dataIndex: "entry",
+              dataIndex: "entry_date",
+              sorter: (a, b) => a.entry_date.localeCompare(b.entry_date),
             },
             {
               title: "Remaining Balance",
-              dataIndex: "remaining_balance",
+              dataIndex: "balance",
+              sorter: (a, b) => Number(a.balance) - Number(b.balance),
             },
             {
               title: "Status",
               dataIndex: "status",
+              sorter: (a, b) => a.status.localeCompare(b.status),
+              render: (status) => String(status).split("_").join(" "),
             },
           ]}
-          dataSource={Array.from({ length: 5 }).map((_, index) => ({
-            id: index,
-            model: "2015",
-            customer: "210",
-            car_make: "2015",
-            plate_no: "1020",
-            car_color: "Blue",
-            engine_type: "V8",
-            car_view: "demo car",
-            car_type: "demo model",
-          }))}
-          pagination={{ hideOnSinglePage: true }}
         />
       </div>
+
+      {isCompletedJobCardOpen && (
+        <CompletedJobCard
+          onClose={() => setJobCardDetails(null)}
+          jobId={jobCardDetails?.id}
+          open
+        />
+      )}
+
+      {isActiveJobCardOpen && (
+        <ActiveJobCard
+          onClose={() => setJobCardDetails(null)}
+          data={jobCardDetails}
+          open
+        />
+      )}
     </Modal>
   );
 }
