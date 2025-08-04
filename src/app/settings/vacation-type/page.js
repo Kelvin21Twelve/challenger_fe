@@ -53,7 +53,7 @@ export default function Page() {
             key: "vacation",
             dataIndex: "vac_limit",
             title: "Vacation Limit",
-            sorter: (a, b) => a.vac_limit - b.vac_limit,
+            sorter: (a, b) => Number(a.vac_limit) - Number(b.vac_limit),
           },
           {
             key: "is_payable",

@@ -44,13 +44,12 @@ export default function Page() {
           {
             title: "Price",
             dataIndex: "total_amt",
-            sorter: (a, b) => Number(a.total_amt).localeCompare(b.total_amt),
+            sorter: (a, b) => Number(a.total_amt) - Number(b.total_amt),
           },
           {
             title: "Quantity",
             dataIndex: "purchase_qty",
-            sorter: (a, b) =>
-              Number(a.purchase_qty).localeCompare(b.purchase_qty),
+            sorter: (a, b) => Number(a.purchase_qty) - Number(b.purchase_qty),
           },
           {
             title: "Return",

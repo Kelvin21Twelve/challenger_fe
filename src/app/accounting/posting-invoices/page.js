@@ -132,7 +132,10 @@ export default function Page() {
             key: "price",
             title: "Amount",
             dataIndex: "price",
-            sorter: (a, b) => Number(a.price).localeCompare(b.price),
+            sorter: (a, b) =>
+              String(a.price || a.total_amt).localeCompare(
+                b.price || b.total_amt,
+              ),
             render: (_, item) => item.price || item.total_amt || "-",
           },
         ]}

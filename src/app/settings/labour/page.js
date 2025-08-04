@@ -60,7 +60,7 @@ export default function Page() {
             key: "price",
             title: "Price",
             dataIndex: "price",
-            sorter: (a, b) => a.price - b.price,
+            sorter: (a, b) => Number(a.price) - Number(b.price),
           },
           {
             key: "service_type",

@@ -174,7 +174,10 @@ export default function Page() {
             key: "item",
             title: "Item",
             dataIndex: "item",
-            sorter: (a, b) => String(a.item).localeCompare(b.item),
+            sorter: (a, b) =>
+              String(a?.item_name || a.item || "-").localeCompare(
+                b?.item_name || b.item || "-",
+              ),
             render: (_, item) => item?.item_name || item.item || "-",
           },
           {
@@ -187,7 +190,7 @@ export default function Page() {
             key: "price",
             title: "Price",
             dataIndex: "price",
-            sorter: (a, b) => Number(a.price).localeCompare(b.price),
+            sorter: (a, b) => Number(a.price) - Number(b.price),
           },
           {
             key: "discount",

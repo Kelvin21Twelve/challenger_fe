@@ -158,7 +158,7 @@ export default function ReturnPurchaseFormModal({
               title: "Total",
               key: "total_amt",
               dataIndex: "total_amt",
-              sorter: (a, b) => String(a.total_amt).localeCompare(b.total_amt),
+              sorter: (a, b) => Number(a.total_amt) - Number(b.total_amt),
             },
             {
               key: "inv_no",
