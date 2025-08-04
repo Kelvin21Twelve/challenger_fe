@@ -42,35 +42,42 @@ export default function Page() {
 
       <Table
         bordered
+        rowKey="id"
         loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
+            key: "item_name",
             title: "Item Name",
             dataIndex: "item_name",
             sorter: (a, b) => String(a.item_name).localeCompare(b.item_name),
           },
           {
+            key: "car_view",
             title: "Car View",
             dataIndex: "car_view",
             sorter: (a, b) => String(a.car_view).localeCompare(b.car_view),
           },
           {
+            key: "car_type",
             title: "Car Type",
             dataIndex: "car_type",
             sorter: (a, b) => String(a.car_type).localeCompare(b.car_type),
           },
           {
+            key: "sale_price",
             title: "Sale Price",
             dataIndex: "sale_price",
             sorter: (a, b) => String(a.sale_price).localeCompare(b.sale_price),
           },
           {
+            key: "balance",
             title: "Balance",
             dataIndex: "balance",
             sorter: (a, b) => String(a.balance).localeCompare(b.balance),
           },
           {
+            key: "min_limit",
             title: "Min Limit",
             dataIndex: "min_limit",
             sorter: (a, b) => String(a.min_limit).localeCompare(b.min_limit),

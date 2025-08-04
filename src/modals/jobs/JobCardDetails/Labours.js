@@ -202,6 +202,7 @@ export default function JobCardLabours({
           onClickAddNew={onClickAddNew}
         />
         <Table
+          rowId="id"
           columns={[
             {
               key: "labour_name",

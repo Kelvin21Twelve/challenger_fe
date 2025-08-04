@@ -8,6 +8,7 @@ export default function Labours({ data, total }) {
       <div className="py-1">
         <Table
           bordered
+          rowId="id"
           className="border-[#dfe0e1]"
           columns={[
             {

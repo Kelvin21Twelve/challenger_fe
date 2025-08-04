@@ -102,6 +102,7 @@ export default function SparePartsReturnFormModal({ open, onClose }) {
       <div className="max-w-full overflow-x-auto">
         <Table
           bordered
+          rowId="id"
           loading={isLoading}
           className="border-[#dfe0e1] mt-3"
           columns={[

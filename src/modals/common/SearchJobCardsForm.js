@@ -304,6 +304,7 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
       <div className="max-w-full overflow-x-auto">
         <Table
           bordered
+          rowId="id"
           loading={isLoading}
           dataSource={filteredData}
           className="mt-3 border-[#dfe0e1]"

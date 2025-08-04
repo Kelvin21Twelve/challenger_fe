@@ -130,6 +130,7 @@ export default function VacationFormModal({ open, onClose, data }) {
 
       <Table
         bordered
+        rowId="id"
         className="border-[#dfe0e1]"
         columns={[
           {

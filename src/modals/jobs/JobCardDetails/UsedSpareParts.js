@@ -114,6 +114,7 @@ export default function UsedSpareParts({ onClickAddNew, jobId }) {
       <div className="py-1">
         <SparePartsForm jobId={jobId} onClickAddNew={onClickAddNew} />
         <Table
+          rowId="id"
           columns={[
             {
               key: "item_name",

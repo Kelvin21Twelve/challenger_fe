@@ -8,6 +8,7 @@ export default function SparePartsInvoice({ data, total }) {
       <div className="py-3">
         <Table
           bordered
+          rowId="id"
           className="border-[#dfe0e1]"
           columns={[
             {

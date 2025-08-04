@@ -48,6 +48,7 @@ export default function SparePartsInvoice({ jobId }) {
     <FiledSet label="Spare Parts Invoice">
       <div className="py-3">
         <Table
+          rowId="id"
           bordered
           size="small"
           pagination={false}

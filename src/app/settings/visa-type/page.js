@@ -37,6 +37,7 @@ export default function Page() {
 
       <Table
         bordered
+        rowId="id"
         loading={isLoading}
         className="mt-3 border-[#dfe0e1]"
         columns={[

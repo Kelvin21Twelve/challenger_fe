@@ -80,6 +80,7 @@ export default function Page() {
 
       <Table
         bordered
+        rowId="id"
         loading={isLoading}
         className="border-[#dfe0e1]"
         columns={[

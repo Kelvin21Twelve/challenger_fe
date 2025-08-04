@@ -116,6 +116,7 @@ export default function ReturnPurchaseFormModal({
 
       <div className="max-w-full overflow-x-auto">
         <Table
+          rowId="id"
           className="mt-3 border-[#dfe0e1]"
           dataSource={data?.data || []}
           loading={isLoading}

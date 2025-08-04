@@ -88,6 +88,7 @@ export default function CreateJobCard({
                 </div>
               </div>
               <Table
+                rowId="id"
                 columns={[
                   {
                     key: "amount",

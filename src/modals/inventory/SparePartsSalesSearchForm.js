@@ -88,6 +88,7 @@ export default function SparePartsSalesSearchFormModal({
       <div className="max-w-full overflow-x-auto">
         <Table
           bordered
+          rowId="id"
           size="small"
           className="border-[#dfe0e1] mt-3"
           columns={[

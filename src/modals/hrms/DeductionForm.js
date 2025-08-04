@@ -146,6 +146,7 @@ export default function DeductionFormModal({ open, onClose, data }) {
 
       <Table
         bordered
+        rowId="id"
         className="border-[#dfe0e1]"
         columns={[
           {
