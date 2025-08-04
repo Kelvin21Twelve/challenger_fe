@@ -11,6 +11,7 @@ export default function Notifications({ open, onClose }) {
   const { data } = useNotifications();
   const { notifications = [], isExpired = false } = data || {};
 
+  const [counts, setCounts] = useState(0);
   const [isAllClear, setIsAllClear] = useState(false);
 
   const [, dispatch] = useContext(ModelContext);
@@ -18,22 +19,24 @@ export default function Notifications({ open, onClose }) {
   const handleClose = () => onClose();
   const handleClearAll = () => {
     setIsAllClear((prev) => !prev);
-    dispatch({
-      type: ACTIONS.setNotificationsCount,
-      payload: 0,
-    });
+    setCounts(0);
   };
 
   useEffect(() => {
     if (notifications) {
       const length1 = notifications?.length || 0;
+      setCounts(length1 + (isExpired ? 1 : 0));
+    }
+  }, [data, isExpired, notifications]);
 
+  useEffect(() => {
+    if (counts) {
       dispatch({
         type: ACTIONS.setNotificationsCount,
-        payload: length1 + (isExpired ? 1 : 0),
+        payload: counts,
       });
     }
-  }, [data, dispatch, isExpired, notifications]);
+  }, [counts, dispatch]);
 
   return (
     <Modal

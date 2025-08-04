@@ -47,7 +47,7 @@ export function Sidebar() {
           {items.map((item) => (
             <MenuItem
               {...item}
-              key={item.label + pageId}
+              key={item.label + pageId + item.isLabel}
               isActive={pageId === item.href}
               onClick={() => dispatch({ type: item.action })}
             />
