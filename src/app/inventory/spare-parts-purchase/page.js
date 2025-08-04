@@ -9,88 +9,106 @@ import {
   DatePicker,
   Typography,
 } from "antd";
-import { useState } from "react";
-
+import dayjs from "dayjs";
+import Swal from "sweetalert2";
+import { useEffect, useState } from "react";
 import { faSave } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-import { ViewIcon } from "@/assets/icons/actions";
+import { ViewIcon, PlusIcon, TrashIcon } from "@/assets/icons/actions";
 
 import AddSparePartsItemModal from "@/modals/inventory/AddSparePartsItem";
+import PurchaseOrderDetailsModal from "@/modals/inventory/PurchaseOrderDetails";
 
-const { Item } = Form;
+import {
+  useSyncDbQuery,
+  useSparePartsHistory,
+  useAddSparePartsPurchase,
+} from "@/queries";
+
+const { Item, useForm, useWatch } = Form;
+const { TextArea } = Input;
 const { Title } = Typography;
 
-function PartsForm() {
+function PartsForm({ form, onFinish }) {
+  const { data: suppliers } = useSyncDbQuery("Supplier");
+  const { data: invoiceTypes } = useSyncDbQuery("InvoiceType");
+
   return (
     <div className="py-5">
-      <Form layout="vertical">
-        <Item label="Date">
-          <DatePicker className="!w-full" placeholder="Date" />
+      <Form
+        layout="vertical"
+        form={form}
+        onFinish={onFinish}
+        initialValues={{
+          date: new dayjs(),
+        }}
+      >
+        <Item
+          name="date"
+          label="Date"
+          rules={[{ required: true, message: "This field is required" }]}
+        >
+          <DatePicker className="!w-full" placeholder="Date" size="large" />
         </Item>
 
-        <Item label="Inv Type">
+        <Item
+          name="inv_type"
+          label="Invoice Type"
+          rules={[{ required: true, message: "This field is required" }]}
+        >
           <Select
-            placeholder="Inv Type"
-            options={[
-              {
-                label: "Test",
-                value: "test",
-              },
-              {
-                label: "Cash",
-                value: "cash",
-              },
-              {
-                label: "Credit",
-                value: "credit",
-              },
-            ]}
+            size="large"
+            placeholder="Invoice Type"
+            options={
+              invoiceTypes?.data?.map(({ type }) => ({
+                label: type,
+                value: type,
+              })) || []
+            }
           />
         </Item>
 
-        <Item label="Supplier">
-          <Select
-            placeholder="Select Supplier Name"
-            options={[
-              {
-                label: "Test",
-                value: "test",
-              },
-              {
-                label: "Cash",
-                value: "cash",
-              },
-              {
-                label: "Credit",
-                value: "credit",
-              },
-            ]}
-          />
+        <div className="flex gap-4 items-start">
+          <Item
+            label="Supplier"
+            className="grow"
+            name="supplier_name"
+            rules={[{ required: true, message: "This field is required" }]}
+          >
+            <Select
+              allowClear
+              showSearch
+              size="large"
+              placeholder="Supplier Name"
+              options={
+                suppliers?.data?.map(({ name }) => ({
+                  label: name,
+                  value: name,
+                })) || []
+              }
+            />
+          </Item>
+          <Button
+            size="small"
+            type="primary"
+            className="mt-8"
+            htmlType="submit"
+          >
+            <PlusIcon />
+          </Button>
+        </div>
+
+        <Item
+          name="inv_no"
+          label="Invoice No"
+          rules={[{ required: true, message: "This field is required" }]}
+        >
+          <Input placeholder="Invoice No" size="large" type="number" />
         </Item>
 
-        <Item label="Invoice No">
-          <Select
-            placeholder="Select Invoice No"
-            options={[
-              {
-                label: "Test",
-                value: "test",
-              },
-              {
-                label: "Cash",
-                value: "cash",
-              },
-              {
-                label: "Credit",
-                value: "credit",
-              },
-            ]}
-          />
-        </Item>
-
-        <Item label="Notes">
-          <Input.TextArea placeholder="Notes" />
+        <Item name="notes" label="Notes">
+          <TextArea placeholder="Notes" size="large" />
         </Item>
       </Form>
     </div>
@@ -98,7 +116,77 @@ function PartsForm() {
 }
 
 export default function Page() {
+  const [form] = useForm();
+  const [invoiceNo, setInvoiceNo] = useState();
+  const supplierValue = useWatch("supplier_name", form);
+
+  const { mutate: submitPurchase, data: response } = useAddSparePartsPurchase();
+
+  const {
+    reset,
+    mutate,
+    isError,
+    isPending,
+    isSuccess,
+    data: sparePartsHistory,
+  } = useSparePartsHistory();
+  const isLoading = isPending && !isSuccess && !isError;
+
+  const [records, setRecords] = useState([]);
   const [addItemOpen, setAddItemOpen] = useState(false);
+
+  const onClickSave = () => form.submit();
+
+  const handleSubmit = () => {
+    const formValues = form.getFieldsValue();
+
+    const formData = new FormData();
+    Object.keys(formValues).forEach((key) =>
+      formData.append(key, formValues[key] || ""),
+    );
+
+    formData.set("date", dayjs(formValues.date).format("YYYY-MM-DD"));
+
+    records.forEach((item, index) => {
+      const { total_amount, quantity, item_code, item_name, agent_price } =
+        item || {};
+
+      formData.append(`item_data[${index}][]`, item_code);
+      formData.append(`item_data[${index}][]`, item_name);
+      formData.append(`item_data[${index}][]`, quantity);
+      formData.append(`item_data[${index}][]`, agent_price);
+      formData.append(`item_data[${index}][]`, total_amount);
+      formData.append(`item_data[${index}][]`, quantity);
+    });
+
+    submitPurchase(formData);
+  };
+
+  useEffect(() => {
+    if (supplierValue) {
+      const formData = new FormData();
+      formData.append("supplier", supplierValue);
+      mutate(formData);
+    }
+  }, [mutate, supplierValue]);
+
+  useEffect(() => {
+    if (response) {
+      const { msg } = response || {};
+      if (msg) Swal.fire({ text: msg });
+    }
+  }, [response]);
+
+  useEffect(() => {
+    if (response) {
+      const { success } = response || {};
+      if (success) {
+        form.resetFields();
+        setRecords([]);
+        reset();
+      }
+    }
+  }, [form, reset, response]);
 
   return (
     <div>
@@ -106,7 +194,11 @@ export default function Page() {
         <Title level={2}>Spare Parts Purchase Form</Title>
 
         <div className="flex items-center gap-0.5">
-          <Button type="primary" className="!bg-[#ffc107]">
+          <Button
+            type="primary"
+            onClick={onClickSave}
+            className="!bg-[#ffc107]"
+          >
             <FontAwesomeIcon icon={faSave} className="!h-5" />
           </Button>
         </div>
@@ -114,69 +206,66 @@ export default function Page() {
 
       <div className="grid grid-cols-2 gap-8">
         <div>
-          <PartsForm />
+          <PartsForm form={form} onFinish={handleSubmit} />
         </div>
+
         <div>
-          <div className="flex justify-end">
-            <div className="flex items-center gap-2">
-              <div className="text-sm font-semibold">Search: </div>
-              <Input />
-            </div>
-          </div>
           <Table
             bordered
             rowId="id"
+            loading={isLoading}
             className="mt-3 border-[#dfe0e1]"
+            dataSource={sparePartsHistory || []}
             columns={[
               {
+                key: "id",
                 title: "ID",
-                dataIndex: "plate_no",
-                sorter: (a, b) => String(a.plate_no).localeCompare(b.plate_no),
+                dataIndex: "id",
+                sorter: (a, b) => Number(a.id) - Number(b.id),
               },
               {
+                key: "inv_no",
                 title: "Inv No",
-                dataIndex: "customer",
-                sorter: (a, b) => String(a.customer).localeCompare(b.customer),
+                dataIndex: "inv_no",
+                sorter: (a, b) => String(a.inv_no).localeCompare(b.inv_no),
               },
               {
                 title: "Supplier",
-                dataIndex: "car_view",
-                sorter: (a, b) => String(a.car_view).localeCompare(b.car_view),
+                key: "supplier_name",
+                dataIndex: "supplier_name",
+                sorter: (a, b) =>
+                  String(a.supplier_name).localeCompare(b.supplier_name),
               },
               {
+                key: "total_qty",
+                dataIndex: "total_qty",
                 title: "Purchased Quantity",
-                dataIndex: "car_type",
-                sorter: (a, b) => String(a.car_type).localeCompare(b.car_type),
+                sorter: (a, b) => Number(a.total_qty) - Number(b.total_qty),
               },
               {
+                key: "totalAmt",
                 title: "Total Amount",
-                dataIndex: "model",
-                sorter: (a, b) => String(a.model).localeCompare(b.model),
+                dataIndex: "totalAmt",
+                sorter: (a, b) => Number(a.totalAmt) - Number(b.totalAmt),
               },
               {
+                key: "action",
                 title: "Details",
-                dataIndex: "car_make",
-                render: () => (
-                  <Button type="primary" size="small">
+                dataIndex: "action",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    size="small"
+                    onClick={() => setInvoiceNo(item?.inv_no || "")}
+                  >
                     <ViewIcon />
                     <span>View</span>
                   </Button>
                 ),
               },
             ]}
-            dataSource={Array.from({ length: 5 }).map((_, index) => ({
-              id: index,
-              model: "2015",
-              customer: "210",
-              car_make: "2015",
-              plate_no: "1020",
-              car_color: "Blue",
-              engine_type: "V8",
-              car_view: "demo car",
-              car_type: "demo model",
-            }))}
             pagination={{
-              pageSize: 10,
+              pageSize: 5,
               hideOnSinglePage: true,
               pageSizeOptions: [10, 25, 50, 100],
               showTotal: (total, range) =>
@@ -196,72 +285,96 @@ export default function Page() {
 
       <Table
         bordered
-        rowId="id"
+        rowId="uuid"
+        dataSource={records}
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
+            key: "item_code",
             title: "Item Code",
-            dataIndex: "plate_no",
-            sorter: (a, b) => String(a.plate_no).localeCompare(b.plate_no),
+            dataIndex: "item_code",
+            sorter: (a, b) => String(a.item_code).localeCompare(b.item_code),
           },
           {
+            key: "item_name",
             title: "Item Name",
-            dataIndex: "customer",
-            sorter: (a, b) => String(a.customer).localeCompare(b.customer),
+            dataIndex: "item_name",
+            sorter: (a, b) => String(a.item_name).localeCompare(b.item_name),
           },
           {
+            key: "quantity",
             title: "Quantity",
-            dataIndex: "car_view",
-            sorter: (a, b) => String(a.car_view).localeCompare(b.car_view),
+            dataIndex: "quantity",
+            sorter: (a, b) => Number(a.quantity) - Number(b.quantity),
           },
           {
+            key: "agent_price",
             title: "Supplier Price",
-            dataIndex: "car_type",
-            sorter: (a, b) => String(a.car_type).localeCompare(b.car_type),
+            dataIndex: "agent_price",
+            sorter: (a, b) => Number(a.agent_price) - Number(b.agent_price),
           },
           {
+            key: "total_amount",
             title: "Total Amount",
-            dataIndex: "model",
-            sorter: (a, b) => String(a.model).localeCompare(b.model),
+            dataIndex: "total_amount",
+            sorter: (a, b) => Number(a.total_amount) - Number(b.total_amount),
           },
           {
+            key: "quantity",
             title: "Balance",
-            dataIndex: "car_make",
-            sorter: (a, b) => String(a.car_make).localeCompare(b.car_make),
+            dataIndex: "quantity",
+            sorter: (a, b) => Number(a.quantity) - Number(b.quantity),
           },
           {
-            title: "Add",
-            dataIndex: "car_make",
-            sorter: (a, b) => String(a.car_make).localeCompare(b.car_make),
-          },
-          {
-            title: "Add New Spare",
-            dataIndex: "car_make",
-            sorter: (a, b) => String(a.car_make).localeCompare(b.car_make),
+            key: "action",
+            title: "Delete",
+            render: (_, item) => (
+              <Button
+                danger
+                size="small"
+                type="primary"
+                onClick={() =>
+                  setRecords((prev) =>
+                    prev.filter((record) => record.uuid != item.uuid),
+                  )
+                }
+              >
+                <TrashIcon />
+              </Button>
+            ),
           },
         ]}
-        dataSource={Array.from({ length: 1 }).map((item, index) => ({
-          id: index,
-          model: "2015",
-          customer: "210",
-          car_make: "2015",
-          plate_no: "1020",
-          car_color: "Blue",
-          engine_type: "V8",
-          car_view: "demo car",
-          car_type: "demo model",
-        }))}
         pagination={{
           pageSize: 10,
+          hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
           showTotal: (total, range) =>
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
 
+      {records.length > 0 && (
+        <div className="pt-4 flex items-center gap-2 text-2xl font-semibold">
+          <div className="">Total Amount: </div>
+          <div>
+            {records.reduceRight(
+              (acc, item) => acc + Number(item.total_amount),
+              0,
+            )}
+          </div>
+        </div>
+      )}
+
       <AddSparePartsItemModal
         open={addItemOpen}
         onClose={() => setAddItemOpen(false)}
+        onSubmit={(item) => setRecords((prev) => [...prev, item])}
+      />
+
+      <PurchaseOrderDetailsModal
+        open={!!invoiceNo}
+        invoiceNo={invoiceNo}
+        onClose={() => setInvoiceNo(null)}
       />
     </div>
   );

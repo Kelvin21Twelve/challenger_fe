@@ -60,3 +60,7 @@ export * from "./useSparePartsToReturn";
 export * from "./useSearchMaster";
 export * from "./useNotifications";
 export * from "./useChangePassword";
+export * from "./useSparePartsHistory";
+export * from "./useAddSparePartsPurchase";
+export * from "./useOrderHistory";
+export * from "./usePrintInvoiceDetails";
