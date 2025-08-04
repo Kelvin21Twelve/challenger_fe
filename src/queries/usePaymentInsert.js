@@ -10,15 +10,17 @@ export function usePaymentInsert() {
     mutationKey: ["payment-insert"],
     mutationFn: async (payload) => {
       const response = await axios.post(jobCardPaymentInsertEndpoint, payload);
-      return response.data;
+      return response?.data;
     },
     onSuccess: (response) => {
       if (!response.success) return;
 
-      queryClient.setQueryData(["sync-db", "JobCardPayment"], (oldData) => ({
-        ...oldData,
-        data: [...(oldData?.data || []), ...(response?.data?.data || {})],
-      }));
+      try {
+        queryClient.setQueryData(["sync-db", "JobCardPayment"], (oldData) => ({
+          ...oldData,
+          data: [...(oldData?.data || []), ...(response?.data?.data || {})],
+        }));
+      } catch {}
     },
   });
 }

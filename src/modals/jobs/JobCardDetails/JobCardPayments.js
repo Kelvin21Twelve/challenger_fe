@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import { faClose } from "@fortawesome/free-solid-svg-icons";
 import { Modal, Form, Table, Input, Select, Button } from "antd";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { getPaymentMethod } from "@/utils";
 import {
@@ -12,13 +14,10 @@ import {
 
 import { RoundTickIcon, PrintIcon } from "@/assets/icons/actions";
 
-import { faClose } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
 import FiledSet from "@/components/FiledSet";
 
-const { useForm, Item, useWatch } = Form;
 const { Option } = Select;
+const { useForm, Item, useWatch } = Form;
 
 export default function CreateJobCard({
   open,
@@ -31,8 +30,8 @@ export default function CreateJobCard({
   const [form] = useForm();
   const payBy = useWatch("pay_by", form);
 
-  const { mutate } = usePaymentInsert();
-  const { data, isLoading } = useGetJobCardPaymentList(jobNo);
+  const { mutate, data: response } = usePaymentInsert();
+  const { data, isLoading, refetch } = useGetJobCardPaymentList(jobNo);
   const { mutate: handlePrint, data: printData } =
     useJobCardPaymentsPrint(jobId);
 
@@ -68,6 +67,10 @@ export default function CreateJobCard({
       form.setFieldValue("grand_total", grand_total);
     }
   }, [calculations, form, open]);
+
+  useEffect(() => {
+    if (response?.success) refetch();
+  }, [response, refetch]);
 
   return (
     <Modal
