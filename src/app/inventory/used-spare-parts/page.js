@@ -48,32 +48,32 @@ export default function Page() {
           {
             title: "Item Name",
             dataIndex: "item_name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.item_name).localeCompare(b.item_name),
           },
           {
             title: "Car View",
             dataIndex: "car_view",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.car_view).localeCompare(b.car_view),
           },
           {
             title: "Car Type",
             dataIndex: "car_type",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.car_type).localeCompare(b.car_type),
           },
           {
             title: "Sale Price",
             dataIndex: "sale_price",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.sale_price).localeCompare(b.sale_price),
           },
           {
             title: "Balance",
             dataIndex: "balance",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.balance).localeCompare(b.balance),
           },
           {
             title: "Min Limit",
             dataIndex: "min_limit",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.min_limit).localeCompare(b.min_limit),
           },
           {
             key: "edit",

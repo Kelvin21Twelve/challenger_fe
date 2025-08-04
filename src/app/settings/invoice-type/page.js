@@ -54,7 +54,7 @@ export default function Page() {
             key: "type",
             title: "Type",
             dataIndex: "type",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.type).localeCompare(b.type),
           },
           {
             width: 200,

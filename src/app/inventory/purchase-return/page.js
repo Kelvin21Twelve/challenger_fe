@@ -34,22 +34,22 @@ export default function Page() {
           {
             title: "Inv No",
             dataIndex: "inv_no",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.inv_no).localeCompare(b.inv_no),
           },
           {
             title: "Item Code",
             dataIndex: "item_code",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.item_code).localeCompare(b.item_code),
           },
           {
             title: "Price",
             dataIndex: "total_amt",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => Number(a.total_amt) - Number(b.total_amt),
           },
           {
             title: "Quantity",
             dataIndex: "purchase_qty",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => Number(a.purchase_qty) - Number(b.purchase_qty),
           },
           {
             title: "Return",

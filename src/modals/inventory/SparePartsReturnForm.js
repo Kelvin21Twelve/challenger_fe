@@ -109,26 +109,32 @@ export default function SparePartsReturnFormModal({ open, onClose }) {
               key: "inv_no",
               title: "Inv No",
               dataIndex: "inv_no",
+              sorter: (a, b) => String(a.inv_no).localeCompare(b.inv_no),
             },
             {
               key: "item_code",
               title: "Item Code",
               dataIndex: "item_code",
+              sorter: (a, b) => String(a.item_code).localeCompare(b.item_code),
             },
             {
               key: "item",
               title: "Name",
               dataIndex: "item",
+              sorter: (a, b) => String(a.item).localeCompare(b.item),
             },
             {
               key: "quantity",
               title: "Quantity",
               dataIndex: "quantity",
+              sorter: (a, b) => String(a.quantity).localeCompare(b.quantity),
             },
             {
               title: "Date",
               key: "created_at",
               dataIndex: "created_at",
+              sorter: (a, b) =>
+                String(a.created_at).localeCompare(b.created_at),
             },
           ]}
           dataSource={data?.data || []}

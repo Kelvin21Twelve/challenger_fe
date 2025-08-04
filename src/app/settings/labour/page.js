@@ -54,25 +54,27 @@ export default function Page() {
             key: "name",
             title: "Name",
             dataIndex: "name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.name).localeCompare(b.name),
           },
           {
             key: "price",
             title: "Price",
             dataIndex: "price",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => Number(a.price) - Number(b.price),
           },
           {
             key: "service_type",
             title: "Service Type",
             dataIndex: "labour_service",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.labour_service).localeCompare(b.labour_service),
           },
           {
             key: "print_adoption",
             title: "Print Adoption",
             dataIndex: "print_adoption",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.print_adoption).localeCompare(b.print_adoption),
           },
           {
             width: 200,

@@ -54,7 +54,7 @@ export default function Page() {
             key: "brand",
             title: "Brand",
             dataIndex: "brand_name",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.brand_name).localeCompare(b.brand_name),
           },
           {
             width: 200,

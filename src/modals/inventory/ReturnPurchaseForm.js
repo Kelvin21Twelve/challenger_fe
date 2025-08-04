@@ -132,31 +132,40 @@ export default function ReturnPurchaseFormModal({
               key: "inv_no",
               title: "Invoice No",
               dataIndex: "inv_no",
+              sorter: (a, b) => String(a.inv_no).localeCompare(b.inv_no),
             },
             {
               key: "supplier_name",
               title: "Name",
               dataIndex: "supplier_name",
+              sorter: (a, b) =>
+                String(a.supplier_name).localeCompare(b.supplier_name),
             },
             {
               key: "item_code",
               title: "Item Code",
               dataIndex: "item_code",
+              sorter: (a, b) => String(a.item_code).localeCompare(b.item_code),
             },
             {
               title: "Date",
               key: "created_at",
               dataIndex: "created_at",
+              sorter: (a, b) =>
+                String(a.created_at).localeCompare(b.created_at),
             },
             {
               title: "Total",
               key: "total_amt",
               dataIndex: "total_amt",
+              sorter: (a, b) => Number(a.total_amt) - Number(b.total_amt),
             },
             {
               key: "inv_no",
               title: "View",
               dataIndex: "inv_no",
+              sorter: (a, b) => String(a.inv_no).localeCompare(b.inv_no),
+
               render: (_, item) => (
                 <Button onClick={() => setViewData(item)} type="primary">
                   View

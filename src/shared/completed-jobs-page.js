@@ -38,60 +38,62 @@ export default function Page() {
             key: "id",
             title: "Job Id",
             dataIndex: "id",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => a.id - b.id,
           },
           {
             key: "job_no",
             title: "Job No",
             dataIndex: "job_no",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.job_no).localeCompare(b.job_no),
           },
           {
             key: "cab_no",
             title: "Cab No",
             dataIndex: "cab_no",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.cab_no).localeCompare(b.cab_no),
           },
           {
             key: "customer",
             title: "Customer Name",
             dataIndex: "customer",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.customer).localeCompare(b.customer),
           },
 
           {
             key: "phone",
             title: "Customer Phone",
             dataIndex: "phone",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.phone).localeCompare(b.phone),
           },
 
           {
             key: "total_amount",
             title: "Total Payments",
             dataIndex: "total_amount",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.total_amount).localeCompare(b.total_amount),
           },
 
           {
             key: "status",
             title: "Status",
             dataIndex: "status",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.status).localeCompare(b.status),
           },
 
           {
             key: "created_at",
             title: "Created Date",
             dataIndex: "created_at",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.created_at).localeCompare(b.created_at),
           },
 
           {
             key: "delivery_date",
             title: "Delivery Date",
             dataIndex: "delivery_date",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a.delivery_date).localeCompare(b.delivery_date),
           },
           {
             key: "edit",

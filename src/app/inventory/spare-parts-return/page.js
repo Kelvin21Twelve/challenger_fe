@@ -162,44 +162,47 @@ export default function Page() {
             key: "job_id",
             title: "Invoice No",
             dataIndex: "job_id",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.job_id).localeCompare(b.job_id),
           },
           {
             key: "item_code",
             title: "Item Code",
             dataIndex: "item_code",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.item_code).localeCompare(b.item_code),
           },
           {
             key: "item",
             title: "Item",
             dataIndex: "item",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) =>
+              String(a?.item_name || a.item || "-").localeCompare(
+                b?.item_name || b.item || "-",
+              ),
             render: (_, item) => item?.item_name || item.item || "-",
           },
           {
             key: "quantity",
             title: "Quantity",
             dataIndex: "quantity",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.quantity).localeCompare(b.quantity),
           },
           {
             key: "price",
             title: "Price",
             dataIndex: "price",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => Number(a.price) - Number(b.price),
           },
           {
             key: "discount",
             title: "Discount",
             dataIndex: "discount",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.discount).localeCompare(b.discount),
           },
           {
             key: "total",
             title: "Total",
             dataIndex: "total",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => Number(a.total).localeCompare(b.total),
           },
         ]}
         dataSource={array || []}

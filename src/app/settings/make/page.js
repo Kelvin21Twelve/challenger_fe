@@ -49,7 +49,7 @@ export default function Page() {
             key: "make",
             title: "Make",
             dataIndex: "make",
-            sorter: (a, b) => a.age - b.age,
+            sorter: (a, b) => String(a.make).localeCompare(b.make),
           },
           {
             key: "edit",
