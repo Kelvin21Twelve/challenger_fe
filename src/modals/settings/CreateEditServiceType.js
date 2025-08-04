@@ -16,8 +16,6 @@ export default function CreateEditServiceType({ open, onClose, data }) {
     data: response,
   } = useCommonInsertUpdate("labourservicetype", "LabourServiceType");
 
-  console.debug(">> ", response);
-
   const isEdit = !!data;
   const isSuccess = !!response?.success;
 
