@@ -31,7 +31,7 @@ export function Sidebar() {
       confirmButtonText: "Logout!",
       confirmButtonColor: "#007bff",
       cancelButtonColor: "rgb(221, 51, 51)",
-      title: "Are you sure you want to logout?",
+      title: "Are you sure?",
     });
 
     if (isConfirmed) {
