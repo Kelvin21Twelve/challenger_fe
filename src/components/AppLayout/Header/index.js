@@ -109,7 +109,7 @@ const headerItems = [
 ];
 
 export function Header() {
-  const [, dispatch] = useContext(ModelContext);
+  const [state, dispatch] = useContext(ModelContext);
   const pathName = usePathname();
 
   return (
@@ -138,9 +138,15 @@ export function Header() {
 
           <button
             type="button"
+            onClick={() =>
+              dispatch({ type: ACTIONS.toggleNotificationModalOpen })
+            }
             className="[&_svg]:h-[22px] w-[70px] flex justify-center cursor-pointer"
           >
-            <Badge count={5} className="[&_sup]:!shadow !text-white">
+            <Badge
+              count={state.notificationCount}
+              className="[&_sup]:!shadow !text-white"
+            >
               <NotificationIcon />
             </Badge>
           </button>

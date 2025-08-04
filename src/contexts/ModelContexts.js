@@ -6,6 +6,7 @@ import { createContext, useReducer } from "react";
 export const ModelContext = createContext();
 
 export const ACTIONS = {
+  setNotificationsCount: "setNotificationsCount",
   setJobCardListFetchStatus: "setJobCardListFetchStatus",
   setJobCardStatusCounts: "setJobCardStatusCounts",
   refetchJobCardList: "refetchJobCardList",
@@ -16,6 +17,7 @@ export const ACTIONS = {
   toggleIsChangePasswordModalOpen: "TICPMO",
   toggleSparePartsSalesFormModal: "TSPSFM",
   resetSystemToDefaultAction: "RSTDA",
+  toggleNotificationModalOpen: "TNMO",
   toggleIsSearchModalOpen: "TISMO",
   clearInventoryAction: "CIA",
 };
@@ -120,6 +122,20 @@ function reducer(state, { type, payload }) {
     };
   }
 
+  if (type === ACTIONS.setNotificationsCount) {
+    return {
+      ...state,
+      notificationCount: payload,
+    };
+  }
+
+  if (type === ACTIONS.toggleNotificationModalOpen) {
+    return {
+      ...state,
+      isNotificationModalOpen: !state.isNotificationModalOpen,
+    };
+  }
+
   return state;
 }
 
@@ -128,11 +144,13 @@ export default function ModelProvider({ children }) {
     isSparePartsSalesFormModalOpen: false,
     isGeneratePayrollModalOpen: false,
     isChangePasswordModalOpen: false,
+    isNotificationModalOpen: false,
     isRefetchJobCardList: false,
     jobCardAddCustomer: false,
     isSearchModalOpen: false,
     jobCardListStatus: "all",
     jobCardSearch: false,
+    notificationCount: 0,
     jobSwapCard: false,
     statusCounts: {
       clean_polish: 0,
