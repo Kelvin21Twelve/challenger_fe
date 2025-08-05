@@ -34,7 +34,7 @@ function ActionForm({ form, isFormLock, onSubmit }) {
         name="additions_type"
         rules={[{ required: true, message: "This field is required" }]}
       >
-        <Select placeholder="Type" size="large" options={typeOptions} />
+        <Select placeholder="Type" options={typeOptions} />
       </Item>
 
       <Item
@@ -42,7 +42,7 @@ function ActionForm({ form, isFormLock, onSubmit }) {
         name="additions_amount"
         rules={[{ required: true, message: "This field is required" }]}
       >
-        <Input size="large" placeholder="Amount" />
+        <Input placeholder="Amount" />
       </Item>
 
       <Item
@@ -50,7 +50,7 @@ function ActionForm({ form, isFormLock, onSubmit }) {
         name="additions_date"
         rules={[{ required: true, message: "This field is required" }]}
       >
-        <DatePicker size="large" placeholder="Date" className="w-full" />
+        <DatePicker placeholder="Date" className="w-full" />
       </Item>
 
       <Item
@@ -58,7 +58,7 @@ function ActionForm({ form, isFormLock, onSubmit }) {
         name="additions_description"
         rules={[{ required: true, message: "This field is required" }]}
       >
-        <TextArea size="large" placeholder="Description" />
+        <TextArea placeholder="Description" />
       </Item>
     </Form>
   );
