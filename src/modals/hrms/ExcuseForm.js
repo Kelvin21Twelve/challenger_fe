@@ -1,219 +1,219 @@
 "use client";
 
-import { useEffect } from "react";
+import dayjs from "dayjs";
+import { useCallback, useMemo } from "react";
+import { Input, Modal, Form, DatePicker, TimePicker } from "antd";
+
+import { useSyncDbQuery, useCreateEditHrms } from "@/queries";
+
 import {
-  Button,
-  Input,
-  Modal,
-  Form,
-  Table,
-  DatePicker,
-  TimePicker,
-} from "antd";
+  ModalTitle,
+  ModalTable,
+  SearchForm,
+  useCommonModalOperations,
+} from "./shared";
 
-import { SearchIcon } from "@/assets/icons";
-import { ViewIcon } from "@/assets/icons/actions";
+const { TextArea } = Input;
+const { Item, useWatch } = Form;
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSave } from "@fortawesome/free-regular-svg-icons";
-import {
-  faX,
-  faPlus,
-  faEdit,
-  faTrash,
-} from "@fortawesome/free-solid-svg-icons";
+const modelFormId = "UsersExcuses";
 
-const { Item, useForm } = Form;
-
-function Actions() {
+function ActionForm({ form, onSubmit, isFormLock }) {
   return (
-    <div className="flex items-center gap-0.5">
-      <Button type="primary" className="!rounded-tr-none !rounded-br-none">
-        <FontAwesomeIcon icon={faPlus} className="!h-4.5" />
-      </Button>
-
-      <Button type="primary" className="!rounded-none !bg-[#28a745]">
-        <FontAwesomeIcon icon={faEdit} className="!h-4" />
-      </Button>
-
-      <Button type="primary" className="!rounded-none !bg-[#ffc107]">
-        <FontAwesomeIcon icon={faSave} className="!h-4.5" />
-      </Button>
-
-      <Button
-        type="primary"
-        className="!rounded-tl-none !rounded-bl-none !bg-[#6c757d]"
+    <Form
+      form={form}
+      layout="vertical"
+      onFinish={onSubmit}
+      disabled={isFormLock}
+      className="grid grid-cols-2 gap-x-8"
+    >
+      <Item name="excuses_id" hidden />
+      <Item
+        label="Date"
+        name="excuses_on_date"
+        rules={[{ required: true, message: "This field is required" }]}
       >
-        <FontAwesomeIcon icon={faX} />
-      </Button>
-    </div>
+        <DatePicker placeholder="Date" className="w-full" />
+      </Item>
+
+      <Item
+        label="Start Time"
+        name="excuses_start_time"
+        rules={[{ required: true, message: "This field is required" }]}
+      >
+        <TimePicker
+          placeholder="Start Time"
+          className="w-full"
+          format="h:mm:ss A"
+        />
+      </Item>
+
+      <Item
+        label="End Time"
+        name="excuses_end_time"
+        rules={[{ required: true, message: "This field is required" }]}
+      >
+        <TimePicker
+          placeholder="End Time"
+          className="w-full"
+          format="h:mm:ss A"
+        />
+      </Item>
+
+      <Item
+        label="Description"
+        name="excuses_description"
+        rules={[{ required: true, message: "This field is required" }]}
+      >
+        <TextArea placeholder="Description" />
+      </Item>
+    </Form>
   );
 }
 
-export default function VacationFormModal({ open, onClose, data }) {
-  const [form] = useForm();
+export default function VacationFormModal({ employeeId, open, onClose }) {
+  const { data, isLoading, refetch } = useSyncDbQuery(modelFormId);
+  const { mutate, data: response } = useCreateEditHrms("eexcuses");
 
-  const handleFinish = () => mutate();
+  const {
+    form,
+    tableData,
+    isFormLock,
+    handleClose,
+    setIsFormLock,
+    handleActions,
+    setFilterData,
+  } = useCommonModalOperations({
+    data,
+    onClose,
+    refetch,
+    response,
+    employeeId,
+    filterCallback: (item, values) => {
+      const { start_date, end_date } = values || {};
+      const onDateTime = new Date(item.on_date).getTime();
+      const startDateTime = new Date(start_date).getTime();
+      const endDateTime = new Date(end_date).getTime();
 
-  const handleClose = () => {
-    form.resetFields();
-    onClose();
+      const condition =
+        onDateTime >= startDateTime && onDateTime <= endDateTime;
+
+      return condition;
+    },
+  });
+
+  const recordId = useWatch("excuses_id", form);
+
+  const handleSubmit = () => {
+    const payload = form.getFieldsValue();
+
+    const { excuses_on_date, excuses_end_time, excuses_start_time, ...rest } =
+      payload || {};
+
+    const newPayload = {
+      ...rest,
+      eexcuses_id: employeeId,
+      excuses_on_date: dayjs(excuses_on_date).format("YYYY-MM-DD"),
+      excuses_end_time: dayjs(excuses_end_time, "hh:mm:ssA").format(
+        "hh:mm:ssA",
+      ),
+      excuses_start_time: dayjs(excuses_start_time, "hh:mm:ssA").format(
+        "hh:mm:ssA",
+      ),
+    };
+
+    mutate(newPayload);
   };
 
-  useEffect(() => {
-    if (data) form.setFieldsValue(data);
-  }, [data, form]);
+  const handleClickView = useCallback(
+    (item) => {
+      const payload = {
+        ...item,
+        on_date: dayjs(item.on_date),
+        end_time: dayjs(item.end_time, "hh:mm:ssA"),
+        start_time: dayjs(item.start_time, "hh:mm:ssA"),
+      };
+
+      const newPayload = {};
+      Object.keys(payload).forEach(
+        (key) => (newPayload["excuses_" + key] = payload[key]),
+      );
+
+      form.setFieldsValue(newPayload);
+      setIsFormLock(true);
+      setIsFormLock(true);
+      setIsFormLock(true);
+      setIsFormLock(true);
+    },
+    [form, setIsFormLock],
+  );
 
   return (
     <Modal
       title={
-        <div className="grid gap-6 grid-cols-2">
-          <div className="text-3xl">Excuses Form</div>
-          <Actions />
-        </div>
+        <ModalTitle
+          recordId={recordId}
+          title="Excuses Form"
+          isFormLock={isFormLock}
+          onAction={handleActions}
+        />
       }
       open={open}
       footer={null}
       width={{ lg: "80%" }}
       onCancel={handleClose}
     >
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={handleFinish}
-        className="grid grid-cols-2 gap-x-8"
-      >
-        <Item
-          name="agency"
-          label="Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <DatePicker placeholder="Agency" className="w-full" />
-        </Item>
-
-        <Item
-          name="agency"
-          label="Start Time"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <TimePicker placeholder="Agency" className="w-full" />
-        </Item>
-
-        <Item
-          name="agency"
-          label="End Time"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <TimePicker placeholder="Agency" className="w-full" />
-        </Item>
-
-        <Item
-          name="agency"
-          label="Description"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <Input.TextArea placeholder="Agency" />
-        </Item>
-      </Form>
+      <ActionForm form={form} onSubmit={handleSubmit} isFormLock={isFormLock} />
 
       <hr />
 
-      <Form layout="vertical" onFinish={handleFinish} className="flex gap-x-6">
-        <Item
-          name="agency"
-          label="From Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <DatePicker placeholder="Agency" className="w-full" />
-        </Item>
-
-        <Item
-          name="agency"
-          label="To Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <DatePicker placeholder="Agency" className="w-full" />
-        </Item>
-
-        <div className="pt-7 flex items-start gap-2">
-          <Button
-            size="small"
-            type="primary"
-            className="!bg-[#dc3545] [&_svg]:w-[20px]"
-          >
-            <FontAwesomeIcon icon={faX} />
-          </Button>
-
-          <Button type="primary" size="small" className="[&_svg]:w-[20px]">
-            <SearchIcon />
-          </Button>
-        </div>
-      </Form>
+      <SearchForm
+        onReset={() => setFilterData()}
+        onSubmit={(data) =>
+          setFilterData({
+            end_date: dayjs(data.end_date).format("YYYY-MM-DD"),
+            start_date: dayjs(data.start_date).format("YYYY-MM-DD"),
+          })
+        }
+      />
 
       <hr />
 
-      <Table
-        bordered
-        rowId="id"
-        className="border-[#dfe0e1]"
-        columns={[
-          {
-            title: "Id",
-            dataIndex: "id",
-            key: "customer_name",
-          },
-          {
-            key: "description",
-            title: "Description",
-            dataIndex: "description",
-          },
-          {
-            key: "date",
-            title: "Date",
-            dataIndex: "date",
-          },
-          {
-            key: "amount",
-            title: "Amount",
-            dataIndex: "amount",
-          },
-          {
-            key: "action",
-            title: "Action",
-            dataIndex: "action",
-            render: () => (
-              <div className="flex gap-2">
-                <Button
-                  size="small"
-                  type="primary"
-                  className="[&_svg]:w-[20px]"
-                >
-                  <ViewIcon />
-                </Button>
-                <Button
-                  size="small"
-                  type="primary"
-                  className="!bg-[#dc3545] [&_svg]:w-[20px]"
-                >
-                  <FontAwesomeIcon icon={faTrash} />
-                </Button>
-              </div>
-            ),
-          },
-        ]}
-        dataSource={Array.from({ length: 5 }).map((item, index) => ({
-          customer_name: "customer_name" + index,
-          civil_id: "civil_id" + index,
-          mobile: "mobile" + index,
-          is_company: false,
-          id: index,
-        }))}
-        pagination={{
-          pageSize: 10,
-          pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
-        }}
+      <ModalTable
+        columns={useMemo(
+          () => [
+            {
+              key: "id",
+              title: "Id",
+              dataIndex: "id",
+            },
+            {
+              title: "Date",
+              key: "on_date",
+              dataIndex: "on_date",
+            },
+            {
+              key: "start_time",
+              title: "Start Time",
+              dataIndex: "start_time",
+            },
+            {
+              key: "end_time",
+              title: "End Time",
+              dataIndex: "end_time",
+            },
+            {
+              key: "description",
+              title: "Description",
+              dataIndex: "description",
+            },
+          ],
+          [],
+        )}
+        loading={isLoading}
+        dataSource={tableData}
+        deleteModal={modelFormId}
+        onClickView={handleClickView}
       />
     </Modal>
   );
