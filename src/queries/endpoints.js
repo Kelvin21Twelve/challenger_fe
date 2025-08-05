@@ -82,3 +82,4 @@ export const getSparePartsHistoryEndpoint = "/spare_part_history";
 export const addSparePartsPurchaseEndpoint = "/add_spare_purcahse";
 export const getOrderHistoryEndpoint = "/order_history";
 export const printInvoiceDetailsEndpoint = "/print_invoice_details";
+export const createEditEmployeeEndpoint = "/employee_insert";

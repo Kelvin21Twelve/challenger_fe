@@ -1,348 +1,256 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Button, Typography, Form, Select, Input } from "antd";
+import dayjs from "dayjs";
+import Swal from "sweetalert2";
+import { Typography, Form } from "antd";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSave } from "@fortawesome/free-regular-svg-icons";
+import { showConfirmBox, handle422Errors } from "@/utils";
 import {
-  faX,
-  faPlus,
-  faEdit,
-  faTrash,
-} from "@fortawesome/free-solid-svg-icons";
+  useCreateEditEmployee,
+  useCommonDelete,
+  useSyncDbQuery,
+} from "@/queries";
 
-import { useSyncDbQuery } from "@/queries";
-
-import AdditionFormModal from "@/modals/hrms/AdditionForm";
 import DeductionFormModal from "@/modals/hrms/DeductionForm";
+import AdditionFormModal from "@/modals/hrms/AdditionForm";
 import VacationFormModal from "@/modals/hrms/VacationForm";
 import AbsenceFormModal from "@/modals/hrms/AbsenceForm";
 import WarningFormModal from "@/modals/hrms/WarningForm";
 import ExcuseFormModal from "@/modals/hrms/ExcuseForm";
 
+import { Actions, EmployeeForm, SearchForm, Sidebar } from "./components";
+
 const { Title } = Typography;
-const { Item } = Form;
-
-function Actions() {
-  return (
-    <div className="flex items-center gap-0.5">
-      <Button type="primary" className="!rounded-tr-none !rounded-br-none">
-        <FontAwesomeIcon icon={faPlus} className="!h-4.5" />
-      </Button>
-
-      <Button type="primary" className="!rounded-none !bg-[#28a745]">
-        <FontAwesomeIcon icon={faEdit} className="!h-4" />
-      </Button>
-
-      <Button type="primary" className="!rounded-none !bg-[#ffc107]">
-        <FontAwesomeIcon icon={faSave} className="!h-4.5" />
-      </Button>
-
-      <Button type="primary" className="!rounded-none !bg-[#dc3545]">
-        <FontAwesomeIcon icon={faTrash} />
-      </Button>
-
-      <Button
-        type="primary"
-        className="!rounded-tl-none !rounded-bl-none !bg-[#6c757d]"
-      >
-        <FontAwesomeIcon icon={faX} />
-      </Button>
-    </div>
-  );
-}
-
-function SearchForm({ employees, isLoading }) {
-  return (
-    <div className="pt-4">
-      <Form layout="vertical">
-        <div className="grid grid-cols-2 gap-8">
-          <Item label="ID">
-            <Select
-              showSearch
-              isLoading={isLoading}
-              placeholder="Search ID"
-              options={employees.map((item) => ({
-                value: item.id,
-                label: item.id,
-              }))}
-            />
-          </Item>
-
-          <Item label="Name">
-            <Select
-              showSearch
-              isLoading={isLoading}
-              placeholder="Search Name"
-              options={employees.map((item) => ({
-                value: item.id,
-                label: item.name,
-              }))}
-            />
-          </Item>
-        </div>
-      </Form>
-    </div>
-  );
-}
-
-function Sidebar({
-  onClickDeduction,
-  onClickSalaryRel,
-  onClickAddition,
-  onClickVacation,
-  onClickExcuses,
-  onClickAbsence,
-  onClickWarning,
-}) {
-  return (
-    <div className="flex flex-col gap-1 w-48">
-      <div className="border rounded h-28 mb-4 border-[#e5e5e5]" />
-
-      <Button
-        className="!bg-[#6c757d] !rounded-bl-none !rounded-br-none"
-        onClick={onClickAddition}
-        type="primary"
-        block
-      >
-        Additions
-      </Button>
-
-      <Button
-        className="!bg-[#6c757d] !rounded-none"
-        onClick={onClickDeduction}
-        type="primary"
-        block
-      >
-        Deductions
-      </Button>
-
-      <Button
-        className="!bg-[#6c757d] !rounded-none"
-        onClick={onClickVacation}
-        type="primary"
-        block
-      >
-        Vacations
-      </Button>
-
-      <Button
-        className="!bg-[#6c757d] !rounded-none"
-        onClick={onClickExcuses}
-        type="primary"
-        block
-      >
-        Excuses
-      </Button>
-
-      <Button
-        className="!bg-[#6c757d] !rounded-none"
-        onClick={onClickAbsence}
-        type="primary"
-        block
-      >
-        Absences
-      </Button>
-
-      <Button
-        className="!bg-[#6c757d] !rounded-none"
-        onClick={onClickWarning}
-        type="primary"
-        block
-      >
-        Warnings
-      </Button>
-
-      <Button
-        className="!bg-[#6c757d] !rounded-none"
-        onClick={onClickSalaryRel}
-        type="primary"
-        block
-      >
-        Salary Rel
-      </Button>
-    </div>
-  );
-}
-
-function EmployeeForm({
-  jobTitles,
-  visaTypes,
-  nationality,
-  jobTitleLoading,
-  visaTypesLoading,
-  nationalityLoading,
-}) {
-  return (
-    <div className="grow">
-      <Form layout="vertical">
-        <div className="grid grid-cols-3 gap-x-8 gap-y-0">
-          <Item label="ID" name="id">
-            <Input />
-          </Item>
-          <Item label="Name" name="name">
-            <Input />
-          </Item>
-          <Item label="Name in Arabic" name="name_in_arabic">
-            <Input />
-          </Item>
-          <Item label="Civil ID" name="civil_id">
-            <Input />
-          </Item>
-          <Item label="D.O.B." name="dob">
-            <Input />
-          </Item>
-          <Item label="Job Title" name="job_title">
-            <Select
-              showSearch
-              loading={jobTitleLoading}
-              options={jobTitles.map((item) => ({
-                value: item.id,
-                label: item.job_title,
-              }))}
-            />
-          </Item>
-          <Item label="Join Date" name="join_date">
-            <Input />
-          </Item>
-          <Item label="Nationality" name="nationality">
-            <Select
-              showSearch
-              loading={nationalityLoading}
-              options={nationality.map((item) => ({
-                label: item.nationality,
-                value: item.id,
-              }))}
-            />
-          </Item>
-          <Item label="Salary" name="salary">
-            <Input />
-          </Item>
-          <Item label="Email" name="email">
-            <Input />
-          </Item>
-
-          <Item label="Password">
-            <Input />
-          </Item>
-
-          <Item label="Visa Type" name="visa_type">
-            <Select
-              showSearch
-              options={visaTypes.map((item) => ({
-                label: item.visa_type,
-                value: item.id,
-              }))}
-              loading={visaTypesLoading}
-            />
-          </Item>
-
-          <Item label="Visa Start" name="visa_start">
-            <Input />
-          </Item>
-          <Item label="Visa End" name="visa_end">
-            <Input />
-          </Item>
-          <Item label="Pass No" name="pass_no">
-            <Input />
-          </Item>
-          <Item label="Pass Start" name="pass_start">
-            <Input />
-          </Item>
-          <Item label="Pass End" name="pass_end">
-            <Input />
-          </Item>
-        </div>
-      </Form>
-    </div>
-  );
-}
+const { useForm, useWatch } = Form;
 
 export default function Page() {
-  const { data: visaTypes, isLoading: visaTypesLoading } =
-    useSyncDbQuery("VisaType");
+  const { mutate, data: deleteResponse, reset } = useCommonDelete("User");
+  const {
+    refetch,
+    data: userData,
+    isLoading: employeeLoading,
+  } = useSyncDbQuery("User");
+  const {
+    reset: insertUpdateReset,
+    data: insertUpdateResponse,
+    mutate: handleInsertUpdateSubmit,
+  } = useCreateEditEmployee();
 
-  const { data: nationality, isLoading: nationalityLoading } =
-    useSyncDbQuery("Nationality");
+  const [modelId, setModelId] = useState(false);
+  const [isFormLock, setIsFormLock] = useState(false);
 
-  const { data: jobTitles, isLoading: jobTitleLoading } =
-    useSyncDbQuery("JobTitle");
-
-  const { data: userData, isLoading } = useSyncDbQuery("User");
-
-  const [isVacationFormModalOpen, setIsVacationFormModalOpen] = useState(false);
-  const [isAbsenceFormModalOpen, setIsAbsenceFormModalOpen] = useState(false);
-  const [isWarningFormModalOpen, setIsWarningFormModalOpen] = useState(false);
-  const [isExcuseFormModalOpen, setIsExcuseFormModalOpen] = useState(false);
-  const [isDeductionFormOpen, setIsDeductionFormOpen] = useState(false);
-  const [isAdditionFormOpen, setIsAdditionFormOpen] = useState(false);
-
+  const [form] = useForm();
+  const selectedEmployee = useWatch("selectedEmployee", form);
   const employees = useMemo(
     () => userData?.data?.filter((item) => item.department == "7") || [],
     [userData],
   );
 
+  const resetForm = useCallback(() => {
+    setIsFormLock(false);
+    setIsFormLock(false);
+    setIsFormLock(false);
+    setIsFormLock(false);
+    form.resetFields();
+  }, [form]);
+
+  const handleSubmit = useCallback(() => {
+    const {
+      selectedEmployee,
+      name_in_arabic,
+      unique_code,
+      nationality,
+      join_date,
+      job_title,
+      civil_id,
+      name,
+      dob,
+      email,
+      salary,
+      pass_no,
+      visa_end,
+      password,
+      pass_end,
+      visa_type,
+      visa_start,
+      pass_start,
+    } = form.getFieldsValue() || {};
+
+    const payload = {
+      employee_id: selectedEmployee,
+      ara_name: name_in_arabic,
+      user_type: "hrms",
+      department: 7,
+      unique_code,
+      nationality,
+      job_title,
+      join_date,
+      civil_id,
+      password,
+      salary,
+      email,
+      dob,
+      name,
+      pass_no,
+      pass_end,
+      visa_end,
+      visa_type,
+      visa_start,
+      pass_start,
+    };
+
+    handleInsertUpdateSubmit(payload);
+  }, [form, handleInsertUpdateSubmit]);
+
+  const handleButtonActions = async (action) => {
+    switch (action) {
+      case "add":
+      case "cancel":
+        return resetForm();
+
+      case "edit":
+        setIsFormLock(false);
+        setIsFormLock(false);
+        setIsFormLock(false);
+        setIsFormLock(false);
+        return;
+
+      case "save":
+        return form.submit();
+
+      case "delete":
+        return showConfirmBox().then(
+          ({ isConfirmed }) => isConfirmed && mutate(selectedEmployee),
+        );
+    }
+  };
+
+  const handleSidebarAction = (action) => {
+    if (selectedEmployee) {
+      setModelId(action);
+      return;
+    }
+
+    Swal.fire({ text: "Please select an employee first!" });
+  };
+
+  useEffect(() => {
+    if (insertUpdateResponse?.success) {
+      Swal.fire({ text: insertUpdateResponse.msg });
+      refetch();
+      insertUpdateReset();
+      resetForm();
+    }
+
+    handle422Errors(form, insertUpdateResponse);
+  }, [
+    form,
+    refetch,
+    resetForm,
+    selectedEmployee,
+    insertUpdateReset,
+    insertUpdateResponse,
+  ]);
+
+  useEffect(() => {
+    if (deleteResponse?.success) {
+      Swal.fire({ text: "Employee is deleted successfully!" });
+      reset();
+      resetForm();
+    }
+  }, [deleteResponse, form, reset, resetForm]);
+
+  useEffect(() => {
+    if (selectedEmployee) {
+      const {
+        visa_start,
+        pass_start,
+        join_date,
+        pass_end,
+        visa_end,
+        dob,
+        ...rest
+      } = employees.find((item) => item.id == selectedEmployee) || {};
+
+      setIsFormLock(true);
+
+      form.setFieldsValue({
+        ...rest,
+        dob: !!dob ? dayjs(dob) : "",
+        visa_end: !!visa_end ? dayjs(visa_end) : "",
+        pass_end: !!pass_end ? dayjs(pass_end) : "",
+        join_date: !!join_date ? dayjs(join_date) : "",
+        visa_start: !!visa_start ? dayjs(visa_start) : "",
+        pass_start: !!pass_start ? dayjs(pass_start) : "",
+      });
+    }
+  }, [employees, form, selectedEmployee]);
+
   return (
     <div>
       <div className="flex justify-between items-center">
         <Title level={2}>Employee Form</Title>
-        <Actions />
+        <Actions
+          hasEmployee={!!selectedEmployee}
+          onAction={handleButtonActions}
+          isFormLock={isFormLock}
+        />
       </div>
 
       <div className="border-b pb-3 border-[#e5e5e5]" />
 
-      <SearchForm employees={employees} isLoading={isLoading} />
+      <SearchForm
+        form={form}
+        employees={employees}
+        employeeLoading={employeeLoading}
+      />
 
       <div className="border-b pb-2.5 border-[#e5e5e5]" />
 
       <div className="pt-6 flex gap-8">
         <EmployeeForm
-          visaTypes={visaTypes?.data || []}
-          jobTitles={jobTitles?.data || []}
-          jobTitleLoading={jobTitleLoading}
-          visaTypesLoading={visaTypesLoading}
-          nationality={nationality?.data || []}
-          nationalityLoading={nationalityLoading}
+          form={form}
+          isFormLock={isFormLock}
+          onSubmit={handleSubmit}
         />
 
-        <Sidebar
-          onClickAddition={() => setIsAdditionFormOpen(true)}
-          onClickDeduction={() => setIsDeductionFormOpen(true)}
-          onClickExcuses={() => setIsExcuseFormModalOpen(true)}
-          onClickAbsence={() => setIsAbsenceFormModalOpen(true)}
-          onClickWarning={() => setIsWarningFormModalOpen(true)}
-          onClickVacation={() => setIsVacationFormModalOpen(true)}
-        />
+        <Sidebar onAction={handleSidebarAction} />
 
         <AdditionFormModal
-          open={isAdditionFormOpen}
-          onClose={() => setIsAdditionFormOpen(false)}
+          employeeId={selectedEmployee}
+          open={modelId == "additions"}
+          onClose={() => setModelId()}
         />
 
         <DeductionFormModal
-          open={isDeductionFormOpen}
-          onClose={() => setIsDeductionFormOpen(false)}
+          employeeId={selectedEmployee}
+          open={modelId == "deductions"}
+          onClose={() => setModelId()}
         />
 
         <VacationFormModal
-          open={isVacationFormModalOpen}
-          onClose={() => setIsVacationFormModalOpen(false)}
+          employeeId={selectedEmployee}
+          open={modelId == "vacations"}
+          onClose={() => setModelId()}
         />
 
         <AbsenceFormModal
-          open={isAbsenceFormModalOpen}
-          onClose={() => setIsAbsenceFormModalOpen(false)}
+          employeeId={selectedEmployee}
+          open={modelId == "absences"}
+          onClose={() => setModelId()}
         />
 
         <WarningFormModal
-          open={isWarningFormModalOpen}
-          onClose={() => setIsWarningFormModalOpen(false)}
+          employeeId={selectedEmployee}
+          open={modelId == "warnings"}
+          onClose={() => setModelId()}
         />
 
         <ExcuseFormModal
-          open={isExcuseFormModalOpen}
-          onClose={() => setIsExcuseFormModalOpen(false)}
+          employeeId={selectedEmployee}
+          open={modelId == "excuses"}
+          onClose={() => setModelId()}
         />
       </div>
     </div>

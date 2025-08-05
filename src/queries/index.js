@@ -64,3 +64,4 @@ export * from "./useSparePartsHistory";
 export * from "./useAddSparePartsPurchase";
 export * from "./useOrderHistory";
 export * from "./usePrintInvoiceDetails";
+export * from "./useCreateEditEmployee";
