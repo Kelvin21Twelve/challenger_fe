@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 
-export function useDebounce(delay = 500) {
+export function useDebounce(delay = 800) {
   const [queryValue, setQueryValue] = useState("");
   const [debouncedValue, setDebouncedValue] = useState("");
 
