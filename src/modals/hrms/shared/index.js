@@ -1,5 +1,4 @@
 export * from "./Table";
-export * from "./Actions";
-export * from "./SearchBar";
-export * from "./ModalTitle";
 export * from "./constants";
+export * from "./ModalTitle";
+export * from "./SearchForm";

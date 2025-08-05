@@ -17,13 +17,25 @@ export function useCommonModalOperations({
   refetch,
   response,
   employeeId,
+  filterCallback,
 }) {
   const [form] = Form.useForm();
+  const [filterData, setFilterData] = useState();
   const [isFormLock, setIsFormLock] = useState(false);
+
+  const hasFilter = !!filterData && filterCallback;
 
   const tableData = useMemo(
     () => (data?.data || []).filter((item) => item.user_id == employeeId),
     [data?.data, employeeId],
+  );
+
+  const filteredData = useMemo(
+    () =>
+      hasFilter
+        ? tableData.filter((item) => filterCallback(item, filterData))
+        : tableData,
+    [hasFilter, tableData, filterCallback, filterData],
   );
 
   const resetForm = useCallback(() => {
@@ -69,10 +81,11 @@ export function useCommonModalOperations({
 
   return {
     form,
-    tableData,
     isFormLock,
     handleClose,
     setIsFormLock,
     handleActions,
+    setFilterData,
+    tableData: filteredData,
   };
 }

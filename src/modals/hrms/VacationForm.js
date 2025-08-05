@@ -1,232 +1,246 @@
 "use client";
 
-import { useEffect } from "react";
-import { Button, Input, Modal, Form, DatePicker, Select, Table } from "antd";
+import dayjs from "dayjs";
+import { useMemo, useCallback, useEffect } from "react";
+import { Input, Modal, Form, DatePicker, Select } from "antd";
 
-import { SearchIcon } from "@/assets/icons";
-import { ViewIcon } from "@/assets/icons/actions";
+import { useSyncDbQuery, useCreateEditHrms } from "@/queries";
 
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSave } from "@fortawesome/free-regular-svg-icons";
 import {
-  faX,
-  faPlus,
-  faEdit,
-  faTrash,
-} from "@fortawesome/free-solid-svg-icons";
+  SearchForm,
+  ModalTable,
+  ModalTitle,
+  useCommonModalOperations,
+} from "./shared";
 
-const { Item, useForm } = Form;
+const { TextArea } = Input;
+const { Item, useWatch } = Form;
 
-function Actions() {
+const modelFormId = "UsersVacations";
+
+function ActionForm({ form, onSubmit, isFormLock }) {
+  const { data, isLoading } = useSyncDbQuery("VacType");
+
+  const typeValue = useWatch("vacations_type", form);
+
+  const options = useMemo(
+    () =>
+      data?.data?.map((item) => ({
+        value: item.id,
+        label: item.name,
+        balance: item.vac_limit,
+      })) || [],
+    [data?.data],
+  );
+
+  useEffect(() => {
+    if (typeValue && options?.length > 0) {
+      const balance = options.find((item) => item.value == typeValue)?.balance;
+      form.setFieldValue("vacations_balance", balance);
+    }
+  }, [form, options, typeValue]);
+
   return (
-    <div className="flex items-center gap-0.5">
-      <Button type="primary" className="!rounded-tr-none !rounded-br-none">
-        <FontAwesomeIcon icon={faPlus} className="!h-4.5" />
-      </Button>
-
-      <Button type="primary" className="!rounded-none !bg-[#28a745]">
-        <FontAwesomeIcon icon={faEdit} className="!h-4" />
-      </Button>
-
-      <Button type="primary" className="!rounded-none !bg-[#ffc107]">
-        <FontAwesomeIcon icon={faSave} className="!h-4.5" />
-      </Button>
-
-      <Button
-        type="primary"
-        className="!rounded-tl-none !rounded-bl-none !bg-[#6c757d]"
+    <Form
+      form={form}
+      layout="vertical"
+      onFinish={onSubmit}
+      disabled={isFormLock}
+      className="grid grid-cols-2 gap-x-8"
+    >
+      <Item name="vacations_id" hidden />
+      <Item
+        label="Type"
+        name="vacations_type"
+        rules={[{ required: true, message: "This field is required" }]}
       >
-        <FontAwesomeIcon icon={faX} />
-      </Button>
-    </div>
+        <Select placeholder="Type" loading={isLoading} options={options} />
+      </Item>
+
+      <Item
+        label="Balance Leaves"
+        name="vacations_balance"
+        rules={[{ required: true, message: "This field is required" }]}
+      >
+        <Input placeholder="Balance Leaves" disabled />
+      </Item>
+
+      <Item
+        label="Start Date"
+        name="vacations_start_date"
+        rules={[{ required: true, message: "This field is required" }]}
+      >
+        <DatePicker placeholder="Start Date" className="w-full" />
+      </Item>
+
+      <Item
+        label="To Date"
+        name="vacations_end_date"
+        rules={[{ required: true, message: "This field is required" }]}
+      >
+        <DatePicker placeholder="To Date" className="w-full" />
+      </Item>
+
+      <Item
+        label="Resume Date"
+        name="vacations_resume_date"
+        rules={[{ required: true, message: "This field is required" }]}
+      >
+        <DatePicker placeholder="Resume Date" className="w-full" />
+      </Item>
+
+      <Item
+        label="Description"
+        name="vacations_description"
+        rules={[{ required: true, message: "This field is required" }]}
+      >
+        <TextArea placeholder="Description" />
+      </Item>
+    </Form>
   );
 }
 
-export default function VacationFormModal({ open, onClose, data }) {
-  const [form] = useForm();
+export default function VacationFormModal({ employeeId, open, onClose }) {
+  const { data, isLoading, refetch } = useSyncDbQuery(modelFormId);
+  const { mutate, data: response } = useCreateEditHrms("evacations");
 
-  const handleFinish = () => mutate();
+  const {
+    form,
+    tableData,
+    isFormLock,
+    handleClose,
+    setIsFormLock,
+    handleActions,
+    setFilterData,
+  } = useCommonModalOperations({
+    data,
+    onClose,
+    refetch,
+    response,
+    employeeId,
+    filterCallback: (item, values) => {
+      const { start_date, end_date } = values || {};
 
-  const handleClose = () => {
-    form.resetFields();
-    onClose();
+      const condition1 =
+        new Date(item.start_date).getTime() >= new Date(start_date).getTime();
+      const condition2 =
+        new Date(item.end_date).getTime() <= new Date(end_date).getTime();
+
+      return condition1 && condition2;
+    },
+  });
+
+  const recordId = useWatch("vacations_id", form);
+
+  const handleSubmit = () => {
+    const payload = form.getFieldsValue();
+    const {
+      vacations_end_date,
+      vacations_start_date,
+      vacations_resume_date,
+      ...rest
+    } = payload || {};
+
+    const newPayload = {
+      ...rest,
+      evacations_id: employeeId,
+      vacations_end_date: dayjs(vacations_end_date).format("YYYY-MM-DD"),
+      vacations_start_date: dayjs(vacations_start_date).format("YYYY-MM-DD"),
+      vacations_resume_date: dayjs(vacations_resume_date).format("YYYY-MM-DD"),
+    };
+
+    mutate(newPayload);
   };
 
-  useEffect(() => {
-    if (data) form.setFieldsValue(data);
-  }, [data, form]);
+  const handleClickView = useCallback(
+    (item) => {
+      const payload = {
+        ...item,
+        end_date: dayjs(item.end_date),
+        start_date: dayjs(item.start_date),
+        resume_date: dayjs(item.resume_date),
+      };
+
+      const newPayload = {};
+      Object.keys(payload).forEach(
+        (key) => (newPayload["vacations_" + key] = payload[key]),
+      );
+
+      form.setFieldsValue(newPayload);
+      setIsFormLock(true);
+      setIsFormLock(true);
+      setIsFormLock(true);
+      setIsFormLock(true);
+    },
+    [form, setIsFormLock],
+  );
 
   return (
     <Modal
-      title={
-        <div className="grid gap-6 grid-cols-2">
-          <div className="text-3xl">Vacations Form</div>
-          <Actions />
-        </div>
-      }
       open={open}
       footer={null}
       width={{ lg: "80%" }}
       onCancel={handleClose}
+      title={
+        <ModalTitle
+          recordId={recordId}
+          title="Vacations Form"
+          isFormLock={isFormLock}
+          onAction={handleActions}
+        />
+      }
     >
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={handleFinish}
-        className="grid grid-cols-2 gap-x-8"
-      >
-        <Item
-          name="agency"
-          label="Type"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <Select placeholder="Agency" />
-        </Item>
-
-        <Item
-          name="agency"
-          label="Balance Leaves"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <Input placeholder="Agency" />
-        </Item>
-
-        <Item
-          name="agency"
-          label="Start Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <DatePicker placeholder="Agency" className="w-full" />
-        </Item>
-
-        <Item
-          name="agency"
-          label="To Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <DatePicker placeholder="Agency" className="w-full" />
-        </Item>
-
-        <Item
-          name="agency"
-          label="Resume Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <DatePicker placeholder="Agency" className="w-full" />
-        </Item>
-
-        <Item
-          name="agency"
-          label="Description"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <Input.TextArea placeholder="Agency" />
-        </Item>
-      </Form>
+      <ActionForm form={form} onSubmit={handleSubmit} isFormLock={isFormLock} />
 
       <hr />
 
-      <Form layout="vertical" onFinish={handleFinish} className="flex gap-x-6">
-        <Item
-          name="agency"
-          label="From Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <DatePicker placeholder="Agency" className="w-full" />
-        </Item>
-
-        <Item
-          name="agency"
-          label="To Date"
-          rules={[{ required: true, message: "Please enter agency" }]}
-        >
-          <DatePicker placeholder="Agency" className="w-full" />
-        </Item>
-
-        <div className="pt-7 flex items-start gap-2">
-          <Button
-            size="small"
-            type="primary"
-            className="!bg-[#dc3545] [&_svg]:w-[20px]"
-          >
-            <FontAwesomeIcon icon={faX} />
-          </Button>
-
-          <Button type="primary" size="small" className="[&_svg]:w-[20px]">
-            <SearchIcon />
-          </Button>
-        </div>
-      </Form>
+      <SearchForm
+        onReset={() => setFilterData()}
+        onSubmit={(data) =>
+          setFilterData({
+            end_date: dayjs(data.end_date).format("YYYY-MM-DD"),
+            start_date: dayjs(data.start_date).format("YYYY-MM-DD"),
+          })
+        }
+      />
 
       <hr />
 
-      <Table
-        bordered
-        rowId="id"
-        className="border-[#dfe0e1]"
-        columns={[
-          {
-            title: "Id",
-            dataIndex: "id",
-            key: "customer_name",
-          },
-          {
-            title: "Start",
-            key: "start_date",
-            dataIndex: "start_date",
-          },
-          {
-            title: "End",
-            key: "end_date",
-            dataIndex: "end_date",
-          },
-          {
-            key: "resume",
-            title: "Resume",
-            dataIndex: "resume",
-          },
-          {
-            key: "description",
-            title: "Description",
-            dataIndex: "description",
-          },
-          {
-            key: "action",
-            title: "Action",
-            dataIndex: "action",
-            render: () => (
-              <div className="flex gap-2">
-                <Button
-                  size="small"
-                  type="primary"
-                  className="[&_svg]:w-[20px]"
-                >
-                  <ViewIcon />
-                </Button>
-                <Button
-                  size="small"
-                  type="primary"
-                  className="!bg-[#dc3545] [&_svg]:w-[20px]"
-                >
-                  <FontAwesomeIcon icon={faTrash} />
-                </Button>
-              </div>
-            ),
-          },
-        ]}
-        dataSource={Array.from({ length: 5 }).map((item, index) => ({
-          customer_name: "customer_name" + index,
-          civil_id: "civil_id" + index,
-          mobile: "mobile" + index,
-          is_company: false,
-          id: index,
-        }))}
-        pagination={{
-          pageSize: 10,
-          pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
-        }}
+      <ModalTable
+        columns={useMemo(
+          () => [
+            {
+              title: "Id",
+              dataIndex: "id",
+              key: "customer_name",
+            },
+            {
+              title: "Start",
+              key: "start_date",
+              dataIndex: "start_date",
+            },
+            {
+              title: "End",
+              key: "end_date",
+              dataIndex: "end_date",
+            },
+            {
+              title: "Resume",
+              key: "resume_date",
+              dataIndex: "resume_date",
+            },
+            {
+              key: "description",
+              title: "Description",
+              dataIndex: "description",
+            },
+          ],
+          [],
+        )}
+        loading={isLoading}
+        dataSource={tableData}
+        deleteModal={modelFormId}
+        onClickView={handleClickView}
       />
     </Modal>
   );
