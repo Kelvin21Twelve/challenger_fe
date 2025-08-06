@@ -1,6 +1,7 @@
 "use client";
 
 import axios from "axios";
+import Swal from "sweetalert2";
 import { useEffect } from "react";
 import { usePathname, redirect } from "next/navigation";
 
@@ -18,6 +19,32 @@ export default function AppLayout({ children }) {
     const token = localStorage.getItem("token");
     if (!token && pathName !== "/login") redirect("/login");
   }, [pathName]);
+
+  useEffect(() => {
+    axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        const { response, message } = error || {};
+
+        if (!response) {
+          Swal.fire({ text: message });
+          return Promise.reject(error);
+        }
+
+        const { status } = response || {};
+
+        if (status === 401) {
+          Swal.fire({
+            text: "Your session is expired! Please login again to continue!",
+          });
+          localStorage.clear();
+          setTimeout(() => redirect("/login"), 500);
+        }
+
+        return Promise.reject(error);
+      },
+    );
+  }, []);
 
   if (pathName === "/login") return children;
 
