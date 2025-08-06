@@ -9,6 +9,7 @@ import { useSyncDbQuery, useCreateEditHrms } from "@/queries";
 import {
   ModalTable,
   ModalTitle,
+  SearchForm,
   typeOptions,
   useCommonModalOperations,
 } from "./shared";
@@ -74,12 +75,22 @@ export default function DeductionFormModal({ employeeId, open, onClose }) {
     handleClose,
     setIsFormLock,
     handleActions,
+    setFilterData,
   } = useCommonModalOperations({
     data,
     onClose,
     refetch,
     response,
     employeeId,
+    filterCallback: (item, values) => {
+      const { start_date, end_date } = values || {};
+      const veTime = new Date(end_date).getTime();
+      const vsTime = new Date(start_date).getTime();
+      const iTime = new Date(item.start_date).getTime();
+
+      const condition = iTime >= vsTime && iTime <= veTime;
+      return condition;
+    },
   });
 
   const recordId = useWatch("deductions_id", form);
@@ -137,6 +148,18 @@ export default function DeductionFormModal({ employeeId, open, onClose }) {
       onCancel={handleClose}
     >
       <ActionForm form={form} onSubmit={handleSubmit} isFormLock={isFormLock} />
+
+      <hr />
+
+      <SearchForm
+        onReset={() => setFilterData()}
+        onSubmit={(data) =>
+          setFilterData({
+            end_date: dayjs(data.end_date).format("YYYY-MM-DD"),
+            start_date: dayjs(data.start_date).format("YYYY-MM-DD"),
+          })
+        }
+      />
 
       <hr />
 
