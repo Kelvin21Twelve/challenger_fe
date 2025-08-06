@@ -98,8 +98,7 @@ export default function AdditionFormModal({ employeeId, open, onClose }) {
 
   const handleSubmit = () => {
     const payload = form.getFieldsValue();
-    const { additions_user_id, additions_date, additions_end_date, ...rest } =
-      payload || {};
+    const { additions_date, additions_end_date, ...rest } = payload || {};
 
     const newPayload = {
       ...rest,

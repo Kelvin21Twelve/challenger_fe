@@ -137,7 +137,7 @@ export default function Page() {
     Swal.fire({ text: "Please select an employee first!" });
   };
 
-  const handleSalaryPrint = () => {
+  const handleSalaryPrint = useCallback(() => {
     if (modelId === "salaryRel") {
       Swal.fire({
         text: "Print generation will take few minutes, Don't close the page!",
@@ -150,7 +150,7 @@ export default function Page() {
         printSalary(name);
       }
     }
-  };
+  }, [employees, modelId, printSalary, selectedEmployee]);
 
   useEffect(() => {
     if (insertUpdateResponse?.success) {
@@ -206,7 +206,7 @@ export default function Page() {
 
   useEffect(() => {
     handleSalaryPrint();
-  }, [modelId]);
+  }, [handleSalaryPrint, modelId]);
 
   return (
     <div>
