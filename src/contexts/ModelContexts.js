@@ -1,5 +1,6 @@
 "use client";
 
+import axios from "axios";
 import Swal from "sweetalert2";
 import { createContext, useReducer } from "react";
 
@@ -34,7 +35,7 @@ const handleResetSystemToDefaultAction = async () => {
     text: "You won't be able to revert this!",
   });
 
-  if (isConfirmed) window.alert("reset");
+  if (isConfirmed) axios.post("/clear_all_tables");
 };
 
 const handleClearInventoryAction = async () => {
@@ -49,7 +50,7 @@ const handleClearInventoryAction = async () => {
     text: "You won't be able to revert this!",
   });
 
-  if (isConfirmed) window.alert("clear");
+  if (isConfirmed) axios.post("/clear_inventory");
 };
 
 function reducer(state, { type, payload }) {
