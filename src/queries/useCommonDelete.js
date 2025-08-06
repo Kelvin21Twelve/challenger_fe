@@ -14,12 +14,16 @@ export function useCommonDelete(model) {
       const response = await axios.put(commonDeleteEndpoint + id, { model });
       return response.data;
     },
-    onSuccess: ({ success }, deleteId) =>
-      success &&
-      queryClient.setQueryData(["sync-db", model], (oldData) => {
-        return {
-          data: oldData?.data?.filter?.((item) => item.id !== deleteId),
-        };
-      }),
+    onSuccess: ({ success }, deleteId) => {
+      try {
+        if (success) {
+          queryClient.setQueryData(["sync-db", model], (oldData) => {
+            return {
+              data: oldData?.data?.filter?.((item) => item.id !== deleteId),
+            };
+          });
+        }
+      } catch {}
+    },
   });
 }

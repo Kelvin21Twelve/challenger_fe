@@ -21,29 +21,35 @@ export function useCommonInsertUpdate(apiModel, syncDbModel, record) {
     },
     onSuccess: (response, payload) => {
       if (!response.success) return;
-      const isEdit = !!payload?.id;
-      const { id } = payload || {};
 
-      if (!isEdit) {
-        queryClient.setQueryData(["sync-db", syncDbModel], (oldData) => {
-          return { data: [response.data, ...oldData.data] };
-        });
-      } else {
-        queryClient.setQueryData(["sync-db", syncDbModel], (oldData) => ({
-          data: oldData.data.map((item) =>
-            item.id == id ? response.data : item,
-          ),
-        }));
-      }
+      try {
+        const isEdit = !!payload?.id;
+        const { id } = payload || {};
+
+        if (!isEdit) {
+          queryClient.setQueryData(["sync-db", syncDbModel], (oldData) => {
+            return { data: [response.data, ...oldData.data] };
+          });
+        } else {
+          queryClient.setQueryData(["sync-db", syncDbModel], (oldData) => ({
+            data: oldData.data.map((item) =>
+              item.id == id ? response.data : item,
+            ),
+          }));
+        }
+      } catch {}
     },
   });
 
-  const { isError, isPending, data: response } = queryData;
-  const isSuccess = !!response?.success;
+  const { isError, isPending, data, ...rest } = queryData;
+  const isSuccess = !!data?.success;
   const isLoading = isPending && !isSuccess && !isError;
 
   return {
-    ...queryData,
+    ...rest,
+    data,
+    isError,
+    isPending,
     isSuccess,
     isLoading,
   };

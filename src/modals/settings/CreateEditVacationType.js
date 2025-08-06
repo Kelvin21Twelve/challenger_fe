@@ -11,16 +11,10 @@ const { Item, useForm } = Form;
 export default function CreateEditVacationType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const {
-    reset,
-    isError,
-    mutate,
-    isPending,
-    data: response,
-  } = useCommonInsertUpdate("vac_type", "VacationType");
-
-  const isSuccess = !!response?.success;
-  const isLoading = isPending && !isSuccess && !isError;
+  const { reset, mutate, isLoading, isSuccess } = useCommonInsertUpdate(
+    "vac_type",
+    "VacationType",
+  );
 
   const handleFinish = (value) => mutate(value);
 
@@ -50,12 +44,13 @@ export default function CreateEditVacationType({ open, onClose, data }) {
           key="submit"
           type="primary"
           htmlType="button"
+          loading={isLoading}
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          Submit
         </Button>,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}
@@ -65,26 +60,26 @@ export default function CreateEditVacationType({ open, onClose, data }) {
         <Item
           name="name"
           label="Name"
-          rules={[{ required: true, message: "Please enter name" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Name" />
         </Item>
         <Item
           name="vac_limit"
           label="Limit"
-          rules={[{ required: true, message: "Please enter limit" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input size="large" placeholder="Limit" />
+          <Input size="large" placeholder="Limit" type="number" />
         </Item>
         <Item
           name="is_payable"
           label="Is Payable"
-          rules={[{ required: true, message: "Please select is payable" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Select
             showSearch
             size="large"
-            placeholder="-- Select Is Payable --"
+            placeholder="Select"
             options={[
               { label: "Yes", value: true },
               { label: "No", value: false },

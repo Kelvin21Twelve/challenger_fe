@@ -36,8 +36,6 @@ export default function Page() {
         </div>
       </div>
 
-      <div className="flex justify-end"></div>
-
       <Table
         bordered
         rowId="id"
