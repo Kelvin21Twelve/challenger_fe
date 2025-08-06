@@ -49,13 +49,6 @@ export default function AppLayout({ children }) {
 
   if (pathName === "/login") return children;
 
-  if (typeof window !== "undefined") {
-    axios.defaults.baseURL =
-      localStorage.getItem("base_url") || process.env.NEXT_PUBLIC_API_URL || "";
-    axios.defaults.headers.common["Authorization"] =
-      "Bearer " + localStorage.getItem("token");
-  }
-
   return (
     <ModelContextProvider>
       <div className="min-h-screen flex flex-col border-[#dfdfdf]">

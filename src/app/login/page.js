@@ -1,23 +1,23 @@
 "use client";
 
-import axios from "axios";
 import Swal from "sweetalert2";
 import Image from "next/image";
-import { useEffect } from "react";
+import { redirect } from "next/navigation";
+import { useEffect, useContext } from "react";
 import { Input, Checkbox, Form, Button } from "antd";
 
-import { redirect } from "next/navigation";
-
 import { useGetLogo, useLoginMutation } from "@/queries";
+
+import { UserContext } from "@/contexts/UserContext";
 
 const { Item, useForm } = Form;
 
 export default function Page() {
   const [form] = useForm();
+  const { setUser } = useContext(UserContext);
 
   const { data: logoUrl } = useGetLogo();
   const { mutate, data, isSuccess, isPending, isError } = useLoginMutation();
-
   const isLoading = isPending && !isSuccess && !isError;
 
   const handleSubmit = async (values) => mutate(values);
@@ -26,36 +26,21 @@ export default function Page() {
     if (data) {
       const { success, msg } = data || {};
 
-      if (!success)
+      if (!success) {
         Swal.fire({
           title: "Error",
           icon: "error",
           text: msg,
         });
-      else {
-        const {
-          token,
-          user_id,
-          base_url,
-          ip_address,
-          remember_me,
-          permission_slug,
-        } = data?.success || {};
+      } else {
+        const store = data?.success || {};
+        const permissions = JSON.parse(store?.permission_slug);
 
-        axios.defaults.baseURL = base_url;
-        axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-
-        localStorage.setItem("token", token);
-        localStorage.setItem("user_id", user_id);
-        localStorage.setItem("base_url", base_url);
-        localStorage.setItem("ip_address", ip_address);
-        localStorage.setItem("remember_me", remember_me);
-        localStorage.setItem("permission_slug", permission_slug);
-
-        redirect("/dashboard");
+        setUser({ permissions, ...store });
+        redirect(permissions.includes("dash-view") ? "/dashboard" : "/jobs");
       }
     }
-  }, [data]);
+  }, [data, setUser]);
 
   return (
     <div className="fixed top-0 left-0 right-0 bottom-0 flex items-center justify-center bg-[#3598dc] p-5">

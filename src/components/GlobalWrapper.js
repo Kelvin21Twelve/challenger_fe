@@ -1,18 +1,16 @@
 "use client";
 
-import axios from "axios";
 import { ConfigProvider } from "antd";
 import { AntdRegistry } from "@ant-design/nextjs-registry";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import StyledComponentsRegistry from "./StyledComponentsRegistry";
 
+import UserContextProvider from "@/contexts/UserContext";
+
 const queryClient = new QueryClient();
 
 export default function GlobalWrapper({ children }) {
-  axios.defaults.baseURL = process.env.NEXT_PUBLIC_API_URL;
-  axios.defaults.headers.common["Content-Type"] = "application/json";
-
   return (
     <AntdRegistry>
       <ConfigProvider
@@ -35,7 +33,9 @@ export default function GlobalWrapper({ children }) {
       >
         <StyledComponentsRegistry>
           <QueryClientProvider client={queryClient}>
-            <div>{children}</div>
+            <UserContextProvider>
+              <div>{children}</div>
+            </UserContextProvider>
           </QueryClientProvider>
         </StyledComponentsRegistry>
       </ConfigProvider>

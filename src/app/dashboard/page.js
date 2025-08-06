@@ -1,6 +1,10 @@
 "use client";
 
 import { Typography } from "antd";
+import { redirect } from "next/navigation";
+import { useContext, useEffect } from "react";
+
+import { UserContext } from "@/contexts/UserContext";
 
 import { useGetJobCount } from "@/queries";
 
@@ -11,7 +15,12 @@ import { EarningsOverview } from "./components/EarningsOverview";
 const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
   const { data, isLoading } = useGetJobCount();
+
+  useEffect(() => {
+    if (!permissions.includes("dash-view")) redirect("/jobs");
+  }, [permissions]);
 
   return (
     <div>
