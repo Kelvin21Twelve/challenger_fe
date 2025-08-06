@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Typography, Table, Input, Select } from "antd";
+import { Button, Typography, Table, Select } from "antd";
 
 import { ViewIcon } from "@/assets/icons/actions";
 

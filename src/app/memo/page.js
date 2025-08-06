@@ -2,7 +2,7 @@
 
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-import { Button, Typography, Table, Input } from "antd";
+import { Button, Typography, Table } from "antd";
 
 import { useTableSearch, showConfirmBox } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";

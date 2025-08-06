@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Table,
-  Form,
-  Input,
-  Button,
-  Select,
-  Typography,
-  DatePicker,
-} from "antd";
+import { Table, Form, Button, Select, Typography, DatePicker } from "antd";
 import dayjs from "dayjs";
 
 import { SearchIcon } from "@/assets/icons";

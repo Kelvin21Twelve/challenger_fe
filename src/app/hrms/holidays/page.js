@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
+import { Button, Typography, Table, Form, DatePicker } from "antd";
 
 import { SearchIcon } from "@/assets/icons";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
