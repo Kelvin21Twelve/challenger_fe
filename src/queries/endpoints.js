@@ -87,3 +87,6 @@ export const createEditAdditionsEndpoint = "/eadditions_store";
 export const createEditHrmsEndpoint = "/:modal_name_store";
 export const getSalaryDetailsEndpoint = "/get_salaryrel";
 export const getSalaryPrintEndpoint = "/print_sal_rel_details";
+export const searchPayrollEndpoint = "/search_payroll";
+export const getPayrollEndpoint = "/get_payroll";
+export const printPayrollEndpoint = "/print_payroll_details";
