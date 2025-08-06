@@ -8,7 +8,9 @@ export function useGetCabDetails(cabNo) {
     enabled: !!cabNo,
     queryKey: ["get-cab-details", cabNo],
     queryFn: async () => {
-      const response = await axios.post(getCabDetailsEndpoint, cabNo);
+      const response = await axios.post(getCabDetailsEndpoint, {
+        cab_id: cabNo,
+      });
       return response?.data;
     },
   });

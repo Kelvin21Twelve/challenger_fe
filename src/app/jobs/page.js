@@ -104,7 +104,10 @@ export default function Page() {
                 type="button"
                 onClick={() => setSelectedData(data)}
                 style={{ backgroundColor: getColorByStatus(status) }}
-                className="p-6 min-h-[210px] text-white flex flex-col cursor-pointer"
+                className="
+                  p-6 min-h-[210px] text-white flex
+                  cursor-pointer rounded shadow flex-col 
+                "
               >
                 <div>
                   <div

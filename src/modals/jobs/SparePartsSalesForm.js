@@ -253,8 +253,12 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
           className="!bg-[#28a745]"
           onClick={() => setAddItemFormOpen(true)}
         >
-          <PlusIcon />
-          <span>Add New Item</span>
+          <div className="flex gap-1.5 items-center">
+            <span className="[&_svg]:w-5 [&_svg]:h-5">
+              <PlusIcon />
+            </span>
+            <span className="text-sm">Add New Item</span>
+          </div>
         </Button>
       </div>
 

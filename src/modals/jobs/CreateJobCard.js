@@ -254,11 +254,15 @@ export default function CreateJobCard({ open, onClose, onRefetch }) {
   }, [form, onClose]);
 
   useEffect(() => {
-    if (response?.success) {
-      onRefetch();
-      handleClose();
-    } else {
-      Swal.fire({ text: response?.msg });
+    if (response) {
+      const { success, msg } = response || {};
+
+      if (success) {
+        onRefetch();
+        handleClose();
+      } else {
+        Swal.fire({ text: msg });
+      }
     }
   }, [handleClose, onRefetch, response]);
 
