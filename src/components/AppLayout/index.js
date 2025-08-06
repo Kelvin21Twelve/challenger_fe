@@ -11,6 +11,7 @@ import CommonModalWrapper from "../CommonModalWrapper";
 
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
+import { OfflineBar } from "./OfflineBar";
 
 export default function AppLayout({ children }) {
   const pathName = usePathname();
@@ -58,6 +59,7 @@ export default function AppLayout({ children }) {
   return (
     <ModelContextProvider>
       <div className="min-h-screen flex flex-col border-[#dfdfdf]">
+        <OfflineBar />
         <Header />
         <div className="flex grow">
           <Sidebar />
