@@ -1,20 +1,35 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button, Typography, Table, Input } from "antd";
+import { Button, Typography, Table } from "antd";
 
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useGetUsedSpareParts, useCommonDelete } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateUsedSparePartsModal from "@/modals/inventory/CreateUsedSpareParts";
-import { showConfirmBox } from "@/utils";
 
 const { Title } = Typography;
 
 export default function Page() {
   const { data, refetch, isLoading } = useGetUsedSpareParts();
   const { mutate, data: response } = useCommonDelete("UsedSpareParts");
+
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    [
+      "item_name",
+      "car_view",
+      "car_type",
+      "sale_price",
+      "balance",
+      "min_limit",
+      "edit",
+    ],
+  );
 
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
@@ -29,10 +44,10 @@ export default function Page() {
         <Title level={2}>Manage Used Spare Parts</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button type="primary" onClick={() => setIsModelOpen(true)}>
             Create
@@ -119,7 +134,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data || []}
+        dataSource={filteredData || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

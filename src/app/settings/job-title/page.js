@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
+import { SearchBar } from "@/components/SearchBar";
 import CreateEditJobTitle from "@/modals/settings/CreateEditJobTitle";
-import { showConfirmBox } from "@/utils";
 
 const { Title } = Typography;
 
@@ -19,6 +20,10 @@ export default function Page() {
 
   const { data, isLoading } = useSyncDbQuery("JobTitle");
   const { mutate, data: response } = useCommonDelete("JobTitle");
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    ["job_title"],
+  );
 
   useEffect(() => {
     if (deleteId) mutate(deleteId);
@@ -34,10 +39,10 @@ export default function Page() {
         <Title level={2}>Manage Job Title</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button type="primary" onClick={() => setIsPopupVisible(true)}>
             Create New
@@ -98,7 +103,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

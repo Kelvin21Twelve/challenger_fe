@@ -13,6 +13,9 @@ import dayjs from "dayjs";
 
 import { SearchIcon } from "@/assets/icons";
 
+import { SearchBar } from "@/components/SearchBar";
+
+import { useTableSearch } from "@/utils";
 import { useSearchPastInvoice } from "@/queries";
 
 const { Item } = Form;
@@ -22,6 +25,11 @@ export default function Page() {
   const { mutate, data, isSuccess, isPending, isError } =
     useSearchPastInvoice();
   const isLoading = isPending && !isSuccess && !isError;
+
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    ["job_no", "created_at", "id", "price"],
+  );
 
   return (
     <div>
@@ -95,11 +103,11 @@ export default function Page() {
         </Form>
       </div>
 
-      <div className="flex justify-end">
-        <div className="inline-flex items-center gap-2 pb-2.5">
-          <div>Search:</div>
-          <Input />
-        </div>
+      <div className="pb-3">
+        <SearchBar
+          setQueryValue={setQueryValue}
+          isSearchLoading={isSearchLoading}
+        />
       </div>
 
       <Table
@@ -140,7 +148,7 @@ export default function Page() {
             render: (_, item) => item.price || item.total_amt || "-",
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

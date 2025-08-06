@@ -5,8 +5,10 @@ import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import SparePartsUploadModal from "@/modals/inventory/SparePartsUploadModal";
 import CreateNewSparePartsModal from "@/modals/inventory/CreateNewSpareParts";
@@ -16,6 +18,21 @@ const { Title } = Typography;
 export default function Page() {
   const { mutate } = useCommonDelete("NewSpareParts");
   const { data, isLoading } = useSyncDbQuery("NewSpareParts");
+
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    [
+      "item_code",
+      "item_name",
+      "item_unit",
+      "brand",
+      "agent_price",
+      "sale_price",
+      "balance",
+      "avg_cost",
+      "min_limit",
+    ],
+  );
 
   const [uploadData, setUploadData] = useState(false);
   const [isModelOpen, setIsModelOpen] = useState(false);
@@ -27,10 +44,10 @@ export default function Page() {
         <Title level={2}>Manage New Spare Parts</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button type="primary" onClick={() => setIsModelOpen(true)}>
             Create
@@ -131,7 +148,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData || []}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

@@ -7,7 +7,10 @@ import { faSave } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
 
+import { useTableSearch } from "@/utils";
 import { useSparePartsToReturnTable, useSparePartsToReturn } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import SparePartsReturnForm from "@/modals/inventory/SparePartsReturnForm";
 import SparePartsSalesSearchFormModal from "@/modals/inventory/SparePartsSalesSearchForm";
@@ -80,6 +83,10 @@ export default function Page() {
 
   const { mutate, data, reset } = useSparePartsToReturn();
   const { details, data: array } = data || {};
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    array || [],
+    ["job_id", "item_code", "item", "quantity", "price", "discount", "total"],
+  );
 
   const { mutate: mutateReport, data: response } = useSparePartsToReturnTable();
   const { success } = response || {};
@@ -147,12 +154,10 @@ export default function Page() {
 
       <div className="border-b mb-10 border-[#0000001a]" />
 
-      <div className="flex justify-end">
-        <div className="inline-flex items-center gap-2">
-          <div>Search:</div>
-          <Input />
-        </div>
-      </div>
+      <SearchBar
+        setQueryValue={setQueryValue}
+        isSearchLoading={isSearchLoading}
+      />
 
       <Table
         bordered
@@ -206,7 +211,7 @@ export default function Page() {
             sorter: (a, b) => Number(a.total).localeCompare(b.total),
           },
         ]}
-        dataSource={array || []}
+        dataSource={filteredData || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
@@ -214,13 +219,11 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
-
       <SparePartsSalesSearchFormModal
         onClose={() => setIsSparePartsSalesSearchFormOpen(false)}
         open={isSparePartsSalesSearchFormOpen}
         onAddItem={(item) => mutate(item)}
       />
-
       <SparePartsReturnForm
         open={isSparePartsReturnFormOpen}
         onClose={() => setIsSparePartsReturnFormOpen(false)}

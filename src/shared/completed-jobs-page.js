@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Typography, Table, Input } from "antd";
+import { Button, Typography, Table } from "antd";
 
+import { useTableSearch } from "@/utils";
 import { useGetCompleteJobs } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import { ViewIcon } from "@/assets/icons/actions";
 
@@ -12,21 +15,33 @@ import CompletedJobCardDetailsModal from "@/modals/jobs/CompletedJobCardDetails"
 const { Title } = Typography;
 
 export default function Page() {
-  const [jobId, setJobId] = useState(null);
-
   const { data, isLoading } = useGetCompleteJobs();
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    [
+      "id",
+      "phone",
+      "cab_no",
+      "status",
+      "job_no",
+      "customer",
+      "created_at",
+      "total_amount",
+      "delivery_date",
+    ],
+  );
+
+  const [jobId, setJobId] = useState(null);
 
   return (
     <div>
       <div className="flex justify-between items-center">
         <Title level={2}>Complete Jobs</Title>
 
-        <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
-        </div>
+        <SearchBar
+          setQueryValue={setQueryValue}
+          isSearchLoading={isSearchLoading}
+        />
       </div>
 
       <Table
@@ -108,7 +123,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

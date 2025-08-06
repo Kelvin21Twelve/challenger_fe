@@ -6,8 +6,10 @@ import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
 import { SearchIcon } from "@/assets/icons";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import CreateAnnouncementModal from "@/modals/hrms/CreateAnnouncement";
 
@@ -17,6 +19,10 @@ const { Title } = Typography;
 export default function Page() {
   const { mutate } = useCommonDelete("Announcement");
   const { data, isLoading } = useSyncDbQuery("Announcement");
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    ["ann_date", "description"],
+  );
 
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
@@ -27,11 +33,6 @@ export default function Page() {
         <Title level={2}>Manage Announcement</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
-
           <Button type="primary" onClick={() => setIsModelOpen(true)}>
             Create
           </Button>
@@ -59,6 +60,13 @@ export default function Page() {
             </div>
           </div>
         </Form>
+      </div>
+
+      <div>
+        <SearchBar
+          setQueryValue={setQueryValue}
+          isSearchLoading={isSearchLoading}
+        />
       </div>
 
       <Table
@@ -115,7 +123,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData || []}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

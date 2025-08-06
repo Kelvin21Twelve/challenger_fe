@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Typography, Table, Input, Spin } from "antd";
+import { Button, Typography, Table } from "antd";
 
 import SparePartsPaymentsModal from "@/modals/accounts/SparePartsPayment";
 
 import { useTableSearch } from "@/utils";
 import { useSupplierPayments } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 const { Title } = Typography;
 
@@ -16,12 +18,12 @@ export default function Page() {
     data || [],
     [
       "inv_no",
-      "supplier_name",
       "inv_type",
       "item_code",
       "total_amt",
-      "remaining_amt",
       "purchase_qty",
+      "remaining_amt",
+      "supplier_name",
     ],
   );
 
@@ -34,18 +36,10 @@ export default function Page() {
         <Title level={2}>Supplier Payment</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input
-              placeholder="Search"
-              suffix={
-                <div className="w-6 flex items-center justify-end">
-                  {isSearchLoading && <Spin size="small" />}
-                </div>
-              }
-              onChange={(e) => setQueryValue(e.target.value)}
-            />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
         </div>
       </div>
 

@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
@@ -15,6 +17,10 @@ const { Title } = Typography;
 export default function Page() {
   const { mutate } = useCommonDelete("Nationality");
   const { data, isLoading } = useSyncDbQuery("Nationality");
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    ["nationality"],
+  );
 
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [nationalityData, setNationalityData] = useState(null);
@@ -25,10 +31,10 @@ export default function Page() {
         <Title level={2}>Manage Nationality</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button type="primary" onClick={() => setIsPopupVisible(true)}>
             Create New
@@ -88,7 +94,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

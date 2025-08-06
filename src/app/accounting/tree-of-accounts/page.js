@@ -7,6 +7,8 @@ import CreateEditAccountModal from "@/modals/accounts/CreateEditAccount";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
+import { SearchBar } from "@/components/SearchBar";
+
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
@@ -37,18 +39,10 @@ export default function Page() {
         <Title level={2}>Manage Accounts</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input
-              onChange={(e) => setQueryValue(e.target.value)}
-              placeholder="Search"
-              suffix={
-                <div className="w-6 flex items-center justify-end">
-                  {isSearchLoading && <Spin size="small" />}
-                </div>
-              }
-            />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button onClick={() => setIsModelOpen(true)} type="primary">
             Create

@@ -55,17 +55,13 @@ export default function Page() {
       <div className="flex justify-between items-center">
         <Title level={2}>Manage Cars</Title>
 
-        <div className="flex items-center gap-3 -mb-3">
+        <div className="flex items-center gap-3">
           <SearchBar
             setQueryValue={setQueryValue}
             isSearchLoading={isSearchLoading}
           />
 
-          <Button
-            type="primary"
-            onClick={() => setIsCreateCarOpen(true)}
-            className="mb-3"
-          >
+          <Button type="primary" onClick={() => setIsCreateCarOpen(true)}>
             Create Car
           </Button>
         </div>

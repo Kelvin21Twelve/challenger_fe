@@ -7,7 +7,9 @@ import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateEditMakeModal from "@/modals/settings/CreateEditMake";
 
-import { showConfirmBox } from "@/utils";
+import { SearchBar } from "@/components/SearchBar";
+
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 const { Title } = Typography;
@@ -15,6 +17,11 @@ const { Title } = Typography;
 export default function Page() {
   const { mutate } = useCommonDelete("CarMake");
   const { data, isLoading } = useSyncDbQuery("CarMake");
+
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    ["make"],
+  );
 
   const [modalData, setModalData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -29,10 +36,10 @@ export default function Page() {
         <Title level={2}>Manage Make</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button type="primary" onClick={() => setIsPopupVisible(true)}>
             Create New
@@ -91,7 +98,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

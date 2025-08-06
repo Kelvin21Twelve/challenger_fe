@@ -3,8 +3,10 @@
 import { useState, useEffect } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
@@ -29,16 +31,21 @@ export default function Page() {
     make_name: carMake?.data?.find((make) => make.id == item.make)?.make,
   }));
 
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    updatedData,
+    ["make_name", "model", "from_model_year", "to_model_year"],
+  );
+
   return (
     <div>
       <div className="flex justify-between items-center">
         <Title level={2}>Manage Model</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button
             type="primary"
@@ -121,7 +128,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={updatedData || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

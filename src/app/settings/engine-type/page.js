@@ -6,8 +6,10 @@ import { Button, Typography, Table, Input } from "antd";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditEngineType from "@/modals/settings/CreateEditEngineType";
 
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 const { Title } = Typography;
 
@@ -20,15 +22,20 @@ export default function Page() {
   const [modalData, setModalData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
 
-  useEffect(() => {
-    if (!isPopupVisible) setModalData(null);
-  }, [isPopupVisible]);
-
-  const filterData = data?.data?.map((item) => ({
+  const updatedData = data?.data?.map((item) => ({
     ...item,
     make_name: makeData?.data?.find((make) => make.id == item.make)?.make,
     model_name: modelData?.data?.find((model) => model.id == item.model)?.model,
   }));
+
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    updatedData || [],
+    ["make_name", "model_name", "engine_type", "liter"],
+  );
+
+  useEffect(() => {
+    if (!isPopupVisible) setModalData(null);
+  }, [isPopupVisible]);
 
   return (
     <div>
@@ -36,10 +43,10 @@ export default function Page() {
         <Title level={2}>Manage Engine Type</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button type="primary" onClick={() => setIsPopupVisible(true)}>
             Create New
@@ -117,7 +124,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={filterData || []}
+        dataSource={filteredData || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

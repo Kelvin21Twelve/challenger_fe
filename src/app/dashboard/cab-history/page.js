@@ -5,6 +5,9 @@ import { Button, Typography, Table, Input, Select } from "antd";
 
 import { ViewIcon } from "@/assets/icons/actions";
 
+import { SearchBar } from "@/components/SearchBar";
+
+import { useTableSearch } from "@/utils";
 import { useCabHistory } from "@/queries";
 
 import CompletedJobCardDetailsModal from "@/modals/jobs/CompletedJobCardDetails";
@@ -14,7 +17,22 @@ const { Title } = Typography;
 export default function Page() {
   const [cabNo, setCabNo] = useState("All");
   const [jobId, setJobId] = useState(null);
+
   const { data, isLoading } = useCabHistory(cabNo);
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    [
+      "id",
+      "phone",
+      "status",
+      "job_no",
+      "cab_no",
+      "customer",
+      "created_at",
+      "total_amount",
+      "delivery_date",
+    ],
+  );
 
   return (
     <div>
@@ -44,10 +62,10 @@ export default function Page() {
             </div>
           </div>
 
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
         </div>
       </div>
 
@@ -81,14 +99,12 @@ export default function Page() {
             title: "Customer Name",
             sorter: (a, b) => String(a.customer).localeCompare(b.customer),
           },
-
           {
             key: "phone",
             dataIndex: "phone",
             title: "Customer Phone",
             sorter: (a, b) => String(a.phone).localeCompare(b.phone),
           },
-
           {
             key: "total_amount",
             title: "Total Payments",
@@ -111,7 +127,6 @@ export default function Page() {
               new Date(a.created_at).getTime() -
               new Date(b.created_at).getTime(),
           },
-
           {
             key: "delivery_date",
             title: "Delivery Date",
@@ -120,7 +135,6 @@ export default function Page() {
               new Date(a.delivery_date).getTime() -
               new Date(b.delivery_date).getTime(),
           },
-
           {
             key: "edit",
             title: "View",
@@ -133,7 +147,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data || []}
+        dataSource={filteredData || []}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

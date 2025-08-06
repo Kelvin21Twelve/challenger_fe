@@ -4,19 +4,24 @@ import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
+import { useTableSearch, showConfirmBox } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import CreateEditMemoModal from "@/modals/memo/CreateEditMemo";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
-
-import { showConfirmBox } from "@/utils";
 
 const { Title } = Typography;
 
 export default function Page() {
   const { data, isLoading } = useSyncDbQuery("Memo");
   const { mutate, data: response } = useCommonDelete("Memo");
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    ["note", "date", "username"],
+  );
 
   const [memoData, setMemoData] = useState(null);
   const [deleteId, setDeleteId] = useState(false);
@@ -36,10 +41,10 @@ export default function Page() {
         <Title level={2}>Manage Memo</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            isSearchLoading={isSearchLoading}
+            setQueryValue={setQueryValue}
+          />
 
           <Button onClick={() => setIsModelOpen(true)} type="primary">
             Create Memo
@@ -113,7 +118,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

@@ -7,7 +7,9 @@ import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateEditColor from "@/modals/settings/CreateEditColor";
 
-import { showConfirmBox } from "@/utils";
+import { SearchBar } from "@/components/SearchBar";
+
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 const { Title } = Typography;
@@ -15,6 +17,10 @@ const { Title } = Typography;
 export default function Page() {
   const { mutate } = useCommonDelete("CarColor");
   const { data, isLoading } = useSyncDbQuery("CarColor");
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    ["color"],
+  );
 
   const [colorData, setColorData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -25,10 +31,10 @@ export default function Page() {
         <Title level={2}>Manage Color</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button type="primary" onClick={() => setIsPopupVisible(true)}>
             Create New
@@ -87,7 +93,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

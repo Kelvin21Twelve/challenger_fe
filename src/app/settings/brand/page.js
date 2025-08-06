@@ -3,10 +3,12 @@
 import { useState, useEffect } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import CreateEditBrand from "@/modals/settings/CreateEditBrand";
 
@@ -19,6 +21,10 @@ export default function Page() {
 
   const { data, isLoading } = useSyncDbQuery("Brand");
   const { mutate, data: response } = useCommonDelete("Brand");
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    ["brand_name"],
+  );
 
   useEffect(() => {
     if (deleteId) mutate(deleteId);
@@ -34,10 +40,10 @@ export default function Page() {
         <Title level={2}>Manage Brand</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button type="primary" onClick={() => setIsPopupVisible(true)}>
             Create New
@@ -96,7 +102,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

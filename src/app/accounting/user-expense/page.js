@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { Button, Typography, Table, Input } from "antd";
 
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import CreateEditExpenseModal from "@/modals/accounts/CreateEditExpense";
 
@@ -27,16 +29,21 @@ export default function Page() {
     )?.type,
   }));
 
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    tableData || [],
+    ["exp_date", "user_account", "expense_type_name", "vendor", "amount"],
+  );
+
   return (
     <div>
       <div className="flex justify-between items-center">
         <Title level={2}>User Expense</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button type="primary" onClick={() => setIsModelOpen(true)}>
             Create
@@ -121,7 +128,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={tableData || []}
+        dataSource={filteredData || []}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

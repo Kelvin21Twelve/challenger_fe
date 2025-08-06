@@ -6,8 +6,10 @@ import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
 import { SearchIcon } from "@/assets/icons";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import CreateHolidaysModal from "@/modals/hrms/CreateHolidays";
 
@@ -17,6 +19,10 @@ const { Item } = Form;
 export default function Page() {
   const { mutate } = useCommonDelete("Holyday");
   const { data, isLoading } = useSyncDbQuery("Holyday");
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    ["start_date", "end_date", "resume_date", "description"],
+  );
 
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
@@ -27,11 +33,6 @@ export default function Page() {
         <Title level={2}>Manage Holiday</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
-
           <Button type="primary" onClick={() => setIsModelOpen(true)}>
             Create
           </Button>
@@ -60,6 +61,11 @@ export default function Page() {
           </div>
         </Form>
       </div>
+
+      <SearchBar
+        setQueryValue={setQueryValue}
+        isSearchLoading={isSearchLoading}
+      />
 
       <Table
         bordered
@@ -126,7 +132,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

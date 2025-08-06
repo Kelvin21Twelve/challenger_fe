@@ -5,8 +5,10 @@ import { Button, Typography, Table, Input } from "antd";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import CreateCustomerModal from "@/modals/customers/CreateCustomer";
 
@@ -15,6 +17,11 @@ const { Title } = Typography;
 export default function Page() {
   const { mutate } = useCommonDelete("Customer");
   const { data, isLoading } = useSyncDbQuery("Customer");
+
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    ["cust_name", "civil_id", "phone"],
+  );
 
   const [customerDataId, setCustomerDataId] = useState(null);
   const [isCreateCustomerModalOpen, setIsCreateCustomerModalOpen] =
@@ -26,10 +33,10 @@ export default function Page() {
         <Title level={2}>Manage Customers</Title>
 
         <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
           <Button
             type="primary"
@@ -113,7 +120,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

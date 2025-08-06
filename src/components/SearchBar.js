@@ -3,7 +3,7 @@ import { Input, Spin } from "antd";
 export function SearchBar({ setQueryValue, isSearchLoading }) {
   return (
     <div className="flex justify-end">
-      <div className="flex items-center gap-2 pb-3">
+      <div className="flex items-center gap-2">
         <div className="font-semibold">Search:</div>
         <div>
           <Input
