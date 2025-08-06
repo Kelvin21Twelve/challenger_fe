@@ -66,3 +66,4 @@ export * from "./useOrderHistory";
 export * from "./usePrintInvoiceDetails";
 export * from "./useCreateEditEmployee";
 export * from "./useCreateEditHrms";
+export * from "./useGetSalaryPrint";

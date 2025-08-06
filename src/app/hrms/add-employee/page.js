@@ -7,9 +7,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { showConfirmBox, handle422Errors } from "@/utils";
 import {
-  useCreateEditEmployee,
-  useCommonDelete,
   useSyncDbQuery,
+  useCommonDelete,
+  useGetSalaryPrint,
+  useCreateEditEmployee,
 } from "@/queries";
 
 import DeductionFormModal from "@/modals/hrms/DeductionForm";
@@ -25,6 +26,7 @@ const { Title } = Typography;
 const { useForm, useWatch } = Form;
 
 export default function Page() {
+  const { mutate: printSalary } = useGetSalaryPrint();
   const { mutate, data: deleteResponse, reset } = useCommonDelete("User");
   const {
     refetch,
@@ -135,6 +137,21 @@ export default function Page() {
     Swal.fire({ text: "Please select an employee first!" });
   };
 
+  const handleSalaryPrint = () => {
+    if (modelId === "salaryRel") {
+      Swal.fire({
+        text: "Print generation will take few minutes, Don't close the page!",
+      });
+      setModelId();
+
+      const employee = employees.find((item) => item.id == selectedEmployee);
+      if (employee) {
+        const { name } = employee || {};
+        printSalary(name);
+      }
+    }
+  };
+
   useEffect(() => {
     if (insertUpdateResponse?.success) {
       Swal.fire({ text: insertUpdateResponse.msg });
@@ -186,6 +203,10 @@ export default function Page() {
       });
     }
   }, [employees, form, selectedEmployee]);
+
+  useEffect(() => {
+    handleSalaryPrint();
+  }, [modelId]);
 
   return (
     <div>
