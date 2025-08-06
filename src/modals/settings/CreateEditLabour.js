@@ -105,6 +105,9 @@ export default function CreateEditLabour({ open, onClose, data }) {
                   value: id,
                 })) || []
               }
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
             />
           </Item>
           <Item
@@ -127,6 +130,9 @@ export default function CreateEditLabour({ open, onClose, data }) {
                 label: model,
                 value: id,
               }))}
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
             />
           </Item>
           <Item
@@ -143,6 +149,9 @@ export default function CreateEditLabour({ open, onClose, data }) {
                   label: type,
                   value: String(id),
                 })) || []
+              }
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
               }
             />
           </Item>

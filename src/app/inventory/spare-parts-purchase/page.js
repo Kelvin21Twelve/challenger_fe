@@ -60,6 +60,9 @@ function PartsForm({ form, onFinish }) {
           <Select
             size="large"
             placeholder="Invoice Type"
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
             options={
               invoiceTypes?.data?.map(({ type }) => ({
                 label: type,
@@ -81,6 +84,9 @@ function PartsForm({ form, onFinish }) {
               showSearch
               size="large"
               placeholder="Supplier Name"
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
               options={
                 suppliers?.data?.map(({ name }) => ({
                   label: name,

@@ -103,6 +103,9 @@ export default function CreateCar({ open, data, onClose, onRefetch }) {
               ]}
               size="large"
               placeholder="Payment Type"
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
             />
           </Item>
 

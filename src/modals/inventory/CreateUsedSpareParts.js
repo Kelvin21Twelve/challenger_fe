@@ -136,6 +136,9 @@ export default function CreateUsedSparePartsModal({
             options={makeOptions}
             loading={makeLoading}
             placeholder="Car View"
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 
@@ -158,6 +161,9 @@ export default function CreateUsedSparePartsModal({
             placeholder="Car Type"
             loading={modelLoading}
             options={filteredModelOptions}
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 

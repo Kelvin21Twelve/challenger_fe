@@ -48,6 +48,9 @@ export default function Page() {
                 defaultValue="All"
                 className="w-full"
                 onChange={setCabNo}
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
                 options={[
                   {
                     label: "All",

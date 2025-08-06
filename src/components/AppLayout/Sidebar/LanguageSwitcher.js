@@ -7,8 +7,8 @@ export default function LanguageSwitcher() {
         showSearch
         defaultValue="en"
         className="w-full"
-        filterOption={(input, option) =>
-          (option?.label ?? "").toLowerCase().includes(input.toLowerCase())
+        filterOption={(input = "", { label = "" } = {}) =>
+          label.toLowerCase().includes(input.toLowerCase())
         }
         options={[
           { value: "en", label: "English" },

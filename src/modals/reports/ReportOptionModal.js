@@ -126,6 +126,9 @@ export default function ReportOptionModal({
               }
               className="w-full"
               placeholder="Supplier"
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
             />
           </Item>
         )}

@@ -61,6 +61,9 @@ function SparePartsForm({ jobId, onClickAddNew }) {
                 label: item.item_name,
                 value: item.id,
               }))}
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
             />
           </Item>
         </div>

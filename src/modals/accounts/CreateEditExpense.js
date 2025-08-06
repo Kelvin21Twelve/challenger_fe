@@ -117,6 +117,9 @@ export default function CreateEditExpenseModal({ open, onClose, data }) {
                 ?.filter((item) => !!item.label) || []
             }
             placeholder="Expense Type"
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 

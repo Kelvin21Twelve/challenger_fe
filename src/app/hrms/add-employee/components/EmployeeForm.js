@@ -68,6 +68,9 @@ export function EmployeeForm({ form, isFormLock, onSubmit }) {
               showSearch
               placeholder="Job Title"
               loading={jobTitleLoading}
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
               options={jobTitles?.data?.map((item) => ({
                 value: item.id,
                 label: item.job_title,
@@ -90,6 +93,9 @@ export function EmployeeForm({ form, isFormLock, onSubmit }) {
               showSearch
               placeholder="Nationality"
               loading={nationalityLoading}
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
               options={nationality?.data?.map((item) => ({
                 label: item.nationality,
                 value: item.id,
@@ -127,6 +133,9 @@ export function EmployeeForm({ form, isFormLock, onSubmit }) {
             <Select
               showSearch
               placeholder="Visa Type"
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
               options={visaTypes?.data?.map((item) => ({
                 label: item.visa_type,
                 value: item.id,

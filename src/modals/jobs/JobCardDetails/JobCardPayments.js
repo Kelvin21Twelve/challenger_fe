@@ -155,7 +155,14 @@ export default function CreateJobCard({
               </Item>
 
               <Item label="Pay By" name="pay_by" colon={false}>
-                <Select size="large" placeholder="Pay By">
+                <Select
+                  showSearch
+                  size="large"
+                  placeholder="Pay By"
+                  filterOption={(input = "", { label = "" } = {}) =>
+                    label.toLowerCase().includes(input.toLowerCase())
+                  }
+                >
                   <Option value="1">Cash</Option>
                   <Option value="2">K-Net</Option>
                   <Option value="3">Visa</Option>

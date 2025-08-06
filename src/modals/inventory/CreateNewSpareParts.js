@@ -124,6 +124,9 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
               { label: "Litre", value: "Litre" },
               { label: "Carton", value: "Carton" },
             ]}
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 
@@ -151,6 +154,9 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
                   label: brand_name,
                   value: String(id),
                 })) || []
+              }
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
               }
             />
           </Item>
@@ -192,6 +198,9 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
                   label: name,
                   value: String(id),
                 })) || []
+              }
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
               }
             />
           </Item>

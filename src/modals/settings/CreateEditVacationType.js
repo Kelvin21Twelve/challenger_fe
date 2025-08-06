@@ -84,6 +84,9 @@ export default function CreateEditVacationType({ open, onClose, data }) {
               { label: "Yes", value: true },
               { label: "No", value: false },
             ]}
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
         <Item name="description" label="Description">

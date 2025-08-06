@@ -131,6 +131,9 @@ export default function CreateEditGeneralLedger({
                 showSearch
                 options={accountOptions}
                 placeholder="From Account No"
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
               />
             </Item>
 
@@ -143,6 +146,9 @@ export default function CreateEditGeneralLedger({
                 showSearch
                 options={accountOptions}
                 placeholder="To Account No"
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
               />
             </Item>
 
@@ -190,6 +196,9 @@ export default function CreateEditGeneralLedger({
                   },
                 ]}
                 placeholder="Type"
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
               />
             </Item>
 

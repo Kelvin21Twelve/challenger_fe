@@ -57,6 +57,9 @@ function SearchForm({ searchCabMutate }) {
                   label: cust_name,
                   value: id,
                 }))}
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
               />
             </Item>
           </div>
@@ -154,6 +157,9 @@ function CreateForm({ form, handleFinish, data }) {
                 value: cab_no,
               })) || []
             }
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 
@@ -192,6 +198,9 @@ function CreateForm({ form, handleFinish, data }) {
                   label: `${view.make} - ${type.model} - ${engine.engine_type}`,
                   value: id,
                 })) || []
+              }
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
               }
             />
           </Item>

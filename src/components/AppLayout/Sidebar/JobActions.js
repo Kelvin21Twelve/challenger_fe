@@ -22,6 +22,9 @@ function Actions() {
           showSearch
           className="w-full"
           defaultValue="all"
+          filterOption={(input = "", { label = "" } = {}) =>
+            label.toLowerCase().includes(input.toLowerCase())
+          }
           value={jobCardListStatus}
           options={[
             {

@@ -115,6 +115,9 @@ export default function CreateCar({ open, onClose, data }) {
                 ]}
                 className="grow"
                 placeholder="Super Account"
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
               />
             </Item>
           </div>

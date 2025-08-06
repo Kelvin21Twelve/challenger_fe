@@ -24,6 +24,9 @@ export function SearchForm({ employees, employeeLoading, form }) {
               showSearch
               loading={employeeLoading}
               placeholder="Search Name"
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
               options={employees.map((item) => ({
                 value: item.id,
                 label: item.name,

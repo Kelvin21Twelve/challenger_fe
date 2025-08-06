@@ -114,6 +114,9 @@ export default function CreateAddSparePartsItemModal({
                   value: item_code,
                 })) || []
               }
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
             />
           </Item>
           <Button

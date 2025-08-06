@@ -114,6 +114,9 @@ export default function CreateCustomer({
                     label: nationality,
                     value: String(id),
                   }))}
+                  filterOption={(input = "", { label = "" } = {}) =>
+                    label.toLowerCase().includes(input.toLowerCase())
+                  }
                 />
               </Item>
 

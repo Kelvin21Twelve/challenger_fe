@@ -218,6 +218,9 @@ export default function ActionContainer({ jobId, data }) {
                     },
                   ]}
                   onChange={(value) => mutate({ status: value })}
+                  filterOption={(input = "", { label = "" } = {}) =>
+                    label.toLowerCase().includes(input.toLowerCase())
+                  }
                 />
               </Item>
             </div>

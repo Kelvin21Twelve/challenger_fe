@@ -42,6 +42,9 @@ function SearchFrom({ mutate, form, handleClose }) {
                 value: name,
               })) || []
             }
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 

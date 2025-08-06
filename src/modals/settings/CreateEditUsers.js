@@ -116,6 +116,9 @@ export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
                 label: name,
                 value: id,
               }))}
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
             />
           </Item>
 

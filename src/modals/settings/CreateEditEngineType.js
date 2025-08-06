@@ -88,6 +88,9 @@ export default function CreateEditEngineType({ open, onClose, data }) {
               label: item.make,
               value: String(item.id),
             }))}
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
         <Item
@@ -105,6 +108,9 @@ export default function CreateEditEngineType({ open, onClose, data }) {
               label: item.model,
               value: String(item.id),
             }))}
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 

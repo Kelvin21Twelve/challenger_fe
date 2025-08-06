@@ -70,6 +70,9 @@ export default function CreateEditMake({ open, onClose, onSetCustomerIds }) {
               value: item.id,
               label: item.cust_name,
             }))}
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 

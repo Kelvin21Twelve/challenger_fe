@@ -171,6 +171,9 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
                   value: item.cab_no,
                   label: item.cab_no,
                 }))}
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
               />
             </Item>
 

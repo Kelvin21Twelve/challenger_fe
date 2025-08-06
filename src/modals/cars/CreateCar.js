@@ -191,6 +191,9 @@ export default function CreateCar({
                         value: String(id),
                       })) || []
                     }
+                    filterOption={(input = "", { label = "" } = {}) =>
+                      label.toLowerCase().includes(input.toLowerCase())
+                    }
                     disabled={isReadOnly}
                     placeholder="Vehicle Make"
                   />
@@ -223,6 +226,9 @@ export default function CreateCar({
                         value: String(id),
                       })) || []
                     }
+                    filterOption={(input = "", { label = "" } = {}) =>
+                      label.toLowerCase().includes(input.toLowerCase())
+                    }
                   />
                 </Item>
                 <Button
@@ -248,6 +254,9 @@ export default function CreateCar({
                   }))}
                   disabled={isReadOnly}
                   placeholder="Vehicle Year"
+                  filterOption={(input = "", { label = "" } = {}) =>
+                    label.toLowerCase().includes(input.toLowerCase())
+                  }
                 />
               </Item>
 
@@ -271,6 +280,9 @@ export default function CreateCar({
                     className="grow"
                     disabled={isReadOnly}
                     placeholder="Vehicle Engine Type"
+                    filterOption={(input = "", { label = "" } = {}) =>
+                      label.toLowerCase().includes(input.toLowerCase())
+                    }
                   />
                 </Item>
                 <Button
@@ -301,6 +313,9 @@ export default function CreateCar({
                     className="grow"
                     disabled={isReadOnly}
                     placeholder="Vehicle Agency"
+                    filterOption={(input = "", { label = "" } = {}) =>
+                      label.toLowerCase().includes(input.toLowerCase())
+                    }
                   />
                 </Item>
                 <Button
@@ -332,6 +347,9 @@ export default function CreateCar({
                     }
                     placeholder="Color"
                     disabled={isReadOnly}
+                    filterOption={(input = "", { label = "" } = {}) =>
+                      label.toLowerCase().includes(input.toLowerCase())
+                    }
                   />
                 </Item>
                 <Button
@@ -367,6 +385,9 @@ export default function CreateCar({
                   }
                   disabled={isReadOnly}
                   placeholder="Vehicle Make"
+                  filterOption={(input = "", { label = "" } = {}) =>
+                    label.toLowerCase().includes(input.toLowerCase())
+                  }
                 />
               </Item>
 

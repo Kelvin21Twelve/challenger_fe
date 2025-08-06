@@ -69,6 +69,9 @@ export default function SearchAccountModal({ open, onClose }) {
                   value: account_code,
                 })) || []
               }
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
             />
           </Item>
 

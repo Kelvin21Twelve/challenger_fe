@@ -97,6 +97,9 @@ export default function TransferCab({ open, onClose }) {
                 label: item.cab_no,
               })) || []
             }
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 
@@ -115,6 +118,9 @@ export default function TransferCab({ open, onClose }) {
                 value: item.cab_no,
                 label: item.cab_no,
               })) || []
+            }
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
             }
           />
         </Item>

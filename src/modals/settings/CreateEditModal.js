@@ -81,6 +81,9 @@ export default function CreateEditModal({ open, onClose, data }) {
                 value: String(item.id),
               })) || []
             }
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 

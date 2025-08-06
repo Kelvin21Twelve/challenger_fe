@@ -54,7 +54,14 @@ function ActionForm({ form, onSubmit, isFormLock }) {
         name="vacations_type"
         rules={[{ required: true, message: "This field is required" }]}
       >
-        <Select placeholder="Type" loading={isLoading} options={options} />
+        <Select
+          placeholder="Type"
+          loading={isLoading}
+          options={options}
+          filterOption={(input = "", { label = "" } = {}) =>
+            label.toLowerCase().includes(input.toLowerCase())
+          }
+        />
       </Item>
 
       <Item

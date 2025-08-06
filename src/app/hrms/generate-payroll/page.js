@@ -42,6 +42,9 @@ export default function Page() {
               className="min-w-40"
               options={yearOptions}
               placeholder="Select Year"
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
             />
           </Item>
 
@@ -57,6 +60,9 @@ export default function Page() {
                 label: i + 1,
                 value: i + 1,
               }))}
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
               placeholder="Select Year"
             />
           </Item>

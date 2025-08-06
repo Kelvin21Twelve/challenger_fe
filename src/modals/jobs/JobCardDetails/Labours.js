@@ -85,6 +85,9 @@ function LabourForm({ onClickAddNew, carType, jobId }) {
                 value: item.id,
                 label: item.name,
               }))}
+              filterOption={(input = "", { label = "" } = {}) =>
+                label.toLowerCase().includes(input.toLowerCase())
+              }
             />
           </Item>
           <Item

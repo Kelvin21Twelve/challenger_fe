@@ -97,6 +97,9 @@ export default function AddSparePartsSalesItem({ open, onClose, onAddNew }) {
             allowClear
             options={itemsOptions}
             placeholder="Vehicle Make"
+            filterOption={(input = "", { label = "" } = {}) =>
+              label.toLowerCase().includes(input.toLowerCase())
+            }
           />
         </Item>
 

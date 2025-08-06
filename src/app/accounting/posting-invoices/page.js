@@ -73,6 +73,9 @@ export default function Page() {
                 size="large"
                 className="min-w-52"
                 placeholder="Select Type"
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
                 options={[
                   {
                     label: "All",

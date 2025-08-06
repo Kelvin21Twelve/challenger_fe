@@ -178,6 +178,9 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
                 allowClear
                 options={customerOptions}
                 placeholder="Select Customer"
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
               />
             </Item>
 
@@ -223,6 +226,9 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
                 showSearch
                 placeholder="Select Make"
                 options={getOptionsWithAll(agencyOptions)}
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
               />
             </Item>
 
@@ -231,6 +237,9 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
                 showSearch
                 placeholder="Select Model"
                 options={getOptionsWithAll(makeOptions)}
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
               />
             </Item>
 
@@ -239,6 +248,9 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
                 showSearch
                 placeholder="Select Type"
                 options={getOptionsWithAll(modelOptions)}
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
               />
             </Item>
 

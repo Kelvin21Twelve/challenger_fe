@@ -35,7 +35,13 @@ function ActionForm({ form, isFormLock, onSubmit }) {
         name="additions_type"
         rules={[{ required: true, message: "This field is required" }]}
       >
-        <Select placeholder="Type" options={typeOptions} />
+        <Select
+          placeholder="Type"
+          options={typeOptions}
+          filterOption={(input = "", { label = "" } = {}) =>
+            label.toLowerCase().includes(input.toLowerCase())
+          }
+        />
       </Item>
 
       <Item
