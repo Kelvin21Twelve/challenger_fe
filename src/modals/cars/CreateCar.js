@@ -166,7 +166,7 @@ export default function CreateCar({
             {isLoading ? "Submitting" : "Submit"}
           </Button>
         ) : null,
-        <Button key="search" type="primary" danger onClick={onClose}>
+        <Button key="search" type="primary" danger onClick={handleClose}>
           Close
         </Button>,
       ]}

@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button, Typography, Table } from "antd";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button, Typography, Table, Input } from "antd";
 
 import CreateCarModal from "@/modals/cars/CreateCar";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { showConfirmBox } from "@/utils";
+import { SearchBar } from "@/components/SearchBar";
+
+import { showConfirmBox, useTableSearch } from "@/utils";
 import { useGetCarDetails, useCommonDelete } from "@/queries";
 
 const { Title } = Typography;
@@ -16,6 +18,19 @@ export default function Page() {
   const queryClient = useQueryClient();
   const { data, isLoading, refetch } = useGetCarDetails();
   const { mutate, data: deleteResponse } = useCommonDelete("Vehicle");
+  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
+    data?.data || [],
+    [
+      "model",
+      "plate_no",
+      "customer",
+      "car_view",
+      "car_type",
+      "car_make",
+      "car_color",
+      "car_engine",
+    ],
+  );
 
   const [dataId, setDataId] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
@@ -40,13 +55,17 @@ export default function Page() {
       <div className="flex justify-between items-center">
         <Title level={2}>Manage Cars</Title>
 
-        <div className="flex items-center gap-3">
-          <div className="inline-flex gap-2 py-2">
-            <div>Search:</div>
-            <Input />
-          </div>
+        <div className="flex items-center gap-3 -mb-3">
+          <SearchBar
+            setQueryValue={setQueryValue}
+            isSearchLoading={isSearchLoading}
+          />
 
-          <Button type="primary" onClick={() => setIsCreateCarOpen(true)}>
+          <Button
+            type="primary"
+            onClick={() => setIsCreateCarOpen(true)}
+            className="mb-3"
+          >
             Create Car
           </Button>
         </div>
@@ -105,6 +124,7 @@ export default function Page() {
             render: (_, item) => (
               <Button
                 type="primary"
+                size="small"
                 onClick={() => {
                   setDataId(item.id);
                   setIsCreateCarOpen(true);
@@ -122,6 +142,7 @@ export default function Page() {
             render: (_, item) => (
               <Button
                 danger
+                size="small"
                 type="primary"
                 onClick={() =>
                   showConfirmBox().then(
@@ -135,7 +156,7 @@ export default function Page() {
             ),
           },
         ]}
-        dataSource={data?.data || []}
+        dataSource={filteredData}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

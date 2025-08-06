@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useCommonDelete } from "@/queries";
 import { showConfirmBox, useTableSearch } from "@/utils";
 
-import { SearchBar } from "./SearchBar";
+import { SearchBar } from ".";
 
 export function ModalTable({
   loading,
