@@ -20,6 +20,7 @@ import {
   NotificationIcon,
 } from "@/assets/icons";
 
+import { UserContext } from "@/contexts/UserContext";
 import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 
 import Logo from "@/assets/images/logo.png";
@@ -30,6 +31,7 @@ import HeaderItem from "./HeaderItem";
 const headerItems = [
   {
     id: 1,
+    slug: "dash-view",
     path: "/dashboard",
     label: "Dashboard",
     icon: <DashboardIcon />,
@@ -39,6 +41,7 @@ const headerItems = [
     path: "/jobs",
     label: "Jobs",
     icon: <JobsIcon />,
+    slug: "job-menu-visible",
   },
   {
     id: 4,
@@ -51,6 +54,7 @@ const headerItems = [
     id: 5,
     path: "/memo",
     label: "Memo",
+    slug: "memo-view",
     icon: <CustomersIcon />,
   },
   {
@@ -58,6 +62,7 @@ const headerItems = [
     path: "/cars",
     label: "Cars",
     icon: <CarsIcon />,
+    slug: "car-menu-visible",
   },
   {
     id: 7,
@@ -65,26 +70,29 @@ const headerItems = [
     label: "Inventory",
     icon: <InventoryIcon />,
     subPath: "/used-spare-parts",
+    slug: "inventory-menu-visible",
   },
   {
     id: 8,
     path: "/accounting",
-    subPath: "/tree-of-accounts",
     label: "Accounting",
     icon: <AccountingIcon />,
+    subPath: "/tree-of-accounts",
   },
   {
     id: 9,
     path: "/hrms",
-    subPath: "/add-employee",
     label: "HRMS",
     icon: <HrmsIcon />,
+    subPath: "/add-employee",
+    slug: "hrms-menu-visible",
   },
   {
     id: 10,
     path: "/customers",
     label: "Customers",
     icon: <CustomersIcon />,
+    slug: "customer-menu-visible",
   },
   {
     id: 11,
@@ -98,19 +106,23 @@ const headerItems = [
     subPath: "/make",
     label: "Settings",
     icon: <SettingsIcon />,
+    slug: "setting-menu-visible",
   },
   {
     id: 13,
     path: "#",
     label: "Search",
     icon: <SearchIcon />,
+    slug: "master-search-view",
     action: ACTIONS.toggleIsSearchModalOpen,
   },
 ];
 
 export function Header() {
-  const [state, dispatch] = useContext(ModelContext);
   const pathName = usePathname();
+
+  const { permissions } = useContext(UserContext);
+  const [state, dispatch] = useContext(ModelContext);
 
   return (
     <div className="bg-[#267ff8] text-white flex shadow-lg z-10">
@@ -127,29 +139,34 @@ export function Header() {
 
       <div className="grow">
         <div className="flex h-full items-center">
-          {headerItems.map((item) => (
-            <HeaderItem
-              {...item}
-              key={item.id}
-              onClick={() => dispatch({ type: item.action })}
-              isActive={item.path !== "#" && pathName.includes(item.path)}
-            />
-          ))}
+          {headerItems.map(
+            (item) =>
+              (!item.slug || permissions.includes(item.slug)) && (
+                <HeaderItem
+                  {...item}
+                  key={item.id}
+                  onClick={() => dispatch({ type: item.action })}
+                  isActive={item.path !== "#" && pathName.includes(item.path)}
+                />
+              ),
+          )}
 
-          <button
-            type="button"
-            onClick={() =>
-              dispatch({ type: ACTIONS.toggleNotificationModalOpen })
-            }
-            className="[&_svg]:h-[22px] w-[70px] flex justify-center cursor-pointer"
-          >
-            <Badge
-              count={state.notificationCount}
-              className="[&_sup]:!shadow !text-white"
+          {permissions.includes("visa-notification-view") && (
+            <button
+              type="button"
+              onClick={() =>
+                dispatch({ type: ACTIONS.toggleNotificationModalOpen })
+              }
+              className="[&_svg]:h-[22px] w-[70px] flex justify-center cursor-pointer"
             >
-              <NotificationIcon />
-            </Badge>
-          </button>
+              <Badge
+                count={state.notificationCount}
+                className="[&_sup]:!shadow !text-white"
+              >
+                <NotificationIcon />
+              </Badge>
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Modal } from "antd";
-import { useState } from "react";
+import { useState, useContext } from "react";
 
 import Labours from "./Labours";
 import ModalHeader from "./ModalHeader";
@@ -17,9 +17,13 @@ import CreateUsedSparePartsModal from "@/modals/inventory/CreateUsedSpareParts";
 
 import JobCardPaymentsModal from "./JobCardPayments";
 
+import { UserContext } from "@/contexts/UserContext";
+
 import { useGetJobCardCreatedDetails, useSyncDbQuery } from "@/queries";
 
 export default function JobCardDetails({ data = {}, open, onClose }) {
+  const { permissions } = useContext(UserContext);
+
   const { data: calculations } = useSyncDbQuery("JobCardsCalculation");
   const { data: jobCreatedDetails } = useGetJobCardCreatedDetails(data.job_no);
 
@@ -67,22 +71,28 @@ export default function JobCardDetails({ data = {}, open, onClose }) {
         <div className="grid grid-cols-2 gap-8">
           <div className="flex flex-col gap-8">
             <JobCardInfoContainer data={combinedInfo} />
-            <SparePartsInvoice calculations={jobCalculation} jobId={jobId} />
-            <Labours
-              jobId={jobId}
-              carType={carType}
-              calculations={jobCalculation}
-              discount={Number(combinedInfo.labour_desc || 0)}
-              onClickAddNew={() => setIsCreateLabourModalOpen(true)}
-            />
+            {permissions.includes("customers-new-spare-parts-view") && (
+              <SparePartsInvoice calculations={jobCalculation} jobId={jobId} />
+            )}
+            {permissions.includes("customers-labour-view") && (
+              <Labours
+                jobId={jobId}
+                carType={carType}
+                calculations={jobCalculation}
+                discount={Number(combinedInfo.labour_desc || 0)}
+                onClickAddNew={() => setIsCreateLabourModalOpen(true)}
+              />
+            )}
           </div>
           <div className="flex flex-col gap-8">
             <ActionContainer jobId={jobId} data={combinedInfo} />
-            <UsedSpareParts
-              jobId={jobId}
-              calculations={jobCalculation}
-              onClickAddNew={() => setIsCreateUsedSparePartsOpen(true)}
-            />
+            {permissions.includes("customers-used-spare-parts-view") && (
+              <UsedSpareParts
+                jobId={jobId}
+                calculations={jobCalculation}
+                onClickAddNew={() => setIsCreateUsedSparePartsOpen(true)}
+              />
+            )}
           </div>
         </div>
       </div>

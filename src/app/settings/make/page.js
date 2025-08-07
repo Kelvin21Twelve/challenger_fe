@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
+import { useState, useEffect, useContext } from "react";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import CreateEditMakeModal from "@/modals/settings/CreateEditMake";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
@@ -15,6 +17,8 @@ import { useCommonDelete, useSyncDbQuery } from "@/queries";
 const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
+
   const { mutate } = useCommonDelete("CarMake");
   const { data, isLoading } = useSyncDbQuery("CarMake");
 
@@ -30,6 +34,10 @@ export default function Page() {
     if (!isPopupVisible) setModalData(null);
   }, [isPopupVisible]);
 
+  useEffect(() => {
+    if (!permissions.includes("make-view")) redirect("/settings/model");
+  }, [permissions]);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -40,10 +48,11 @@ export default function Page() {
             setQueryValue={setQueryValue}
             isSearchLoading={isSearchLoading}
           />
-
-          <Button type="primary" onClick={() => setIsPopupVisible(true)}>
-            Create New
-          </Button>
+          {permissions.includes("make-add") && (
+            <Button type="primary" onClick={() => setIsPopupVisible(true)}>
+              Create New
+            </Button>
+          )}
         </div>
       </div>
 
@@ -59,45 +68,49 @@ export default function Page() {
             dataIndex: "make",
             sorter: (a, b) => String(a.make).localeCompare(b.make),
           },
-          {
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => {
-              return (
-                <Button
-                  type="primary"
-                  onClick={() => {
-                    setModalData(item);
-                    setIsPopupVisible(true);
-                  }}
-                >
-                  <PencilIcon />
-                  <div>Edit</div>
-                </Button>
-              );
-            },
-          },
-          {
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                danger
-                onClick={() =>
-                  showConfirmBox().then(({ isConfirmed }) =>
-                    isConfirmed ? mutate(item.id) : null,
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("make-edit")
+            ? {
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => {
+                  return (
+                    <Button
+                      type="primary"
+                      onClick={() => {
+                        setModalData(item);
+                        setIsPopupVisible(true);
+                      }}
+                    >
+                      <PencilIcon />
+                      <div>Edit</div>
+                    </Button>
+                  );
+                },
+              }
+            : null,
+          permissions.includes("make-delete")
+            ? {
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    danger
+                    onClick={() =>
+                      showConfirmBox().then(({ isConfirmed }) =>
+                        isConfirmed ? mutate(item.id) : null,
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

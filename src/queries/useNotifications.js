@@ -1,10 +1,16 @@
 import axios from "axios";
+import { useContext } from "react";
 import { useQuery } from "@tanstack/react-query";
+
+import { UserContext } from "@/contexts/UserContext";
 
 import { notifications1Endpoint, notifications2Endpoint } from "./endpoints";
 
 export function useNotifications() {
+  const { permissions } = useContext(UserContext);
+
   return useQuery({
+    enabled: permissions.includes("visa-notification-view"),
     queryKey: ["notifications"],
     queryFn: async () => {
       if (typeof window === "undefined") return [];

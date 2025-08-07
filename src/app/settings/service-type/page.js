@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
+import { useState, useEffect, useContext } from "react";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
@@ -9,6 +10,7 @@ import { useSyncDbQuery, useCommonDelete } from "@/queries";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import CreateEditServiceType from "@/modals/settings/CreateEditServiceType";
 
@@ -19,6 +21,7 @@ export default function Page() {
   const [labourData, setLabourData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
 
+  const { permissions } = useContext(UserContext);
   const { data, isLoading } = useSyncDbQuery("LabourServiceType");
   const { mutate, data: response } = useCommonDelete("LabourServiceType");
 
@@ -35,6 +38,11 @@ export default function Page() {
     if (response?.success) setDeleteId(null);
   }, [response?.success]);
 
+  useEffect(() => {
+    if (!permissions.includes("service-menu-visible"))
+      redirect("/settings/supplier");
+  }, [permissions]);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -46,9 +54,11 @@ export default function Page() {
             isSearchLoading={isSearchLoading}
           />
 
-          <Button type="primary" onClick={() => setIsPopupVisible(true)}>
-            Create New
-          </Button>
+          {permissions.includes("service-menu-add") && (
+            <Button type="primary" onClick={() => setIsPopupVisible(true)}>
+              Create New
+            </Button>
+          )}
         </div>
       </div>
 
@@ -64,45 +74,50 @@ export default function Page() {
             dataIndex: "type",
             sorter: (a, b) => String(a.type).localeCompare(b.type),
           },
-          {
-            width: 200,
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setLabourData(item);
-                  setIsPopupVisible(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            width: 200,
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                danger
-                onClick={() =>
-                  showConfirmBox().then(
-                    ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("service-menu-edit")
+            ? {
+                width: 200,
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setLabourData(item);
+                      setIsPopupVisible(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("service-menu-delete")
+            ? {
+                width: 200,
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    danger
+                    onClick={() =>
+                      showConfirmBox().then(
+                        ({ isConfirmed }) =>
+                          isConfirmed && setDeleteId(item.id),
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

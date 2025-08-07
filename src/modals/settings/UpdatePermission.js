@@ -38,7 +38,22 @@ export default function UpdatePermissionModal({ open, data, onClose }) {
     const form = new FormData();
     form.set("role_id", data?.id || "");
 
-    selections.forEach((item) => form.append(`permission[${item}]`, item));
+    const restrictedPermissions = [
+      "car-menu-visible",
+      "job-menu-visible",
+      "setting-menu-visible",
+      "customer-menu-visible",
+      "inventory-menu-visible",
+      "expense-add",
+      "expense-view",
+      "expense-edit",
+      "expense-delete",
+    ];
+    selections.forEach((item) =>
+      !restrictedPermissions.includes(item)
+        ? form.append(`permission[${item}]`, item)
+        : null,
+    );
 
     mutate(form);
   };

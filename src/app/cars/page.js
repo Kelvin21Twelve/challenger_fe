@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
 import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState, useContext } from "react";
 
 import CreateCarModal from "@/modals/cars/CreateCar";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useGetCarDetails, useCommonDelete } from "@/queries";
@@ -16,6 +18,7 @@ const { Title } = Typography;
 
 export default function Page() {
   const queryClient = useQueryClient();
+  const { permissions } = useContext(UserContext);
   const { data, isLoading, refetch } = useGetCarDetails();
   const { mutate, data: deleteResponse } = useCommonDelete("Vehicle");
   const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
@@ -50,6 +53,10 @@ export default function Page() {
     }
   }, [deleteId, queryClient, deleteResponse]);
 
+  useEffect(() => {
+    if (!permissions.includes("car-view")) redirect("/permission-issue");
+  }, [permissions]);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -61,9 +68,11 @@ export default function Page() {
             isSearchLoading={isSearchLoading}
           />
 
-          <Button type="primary" onClick={() => setIsCreateCarOpen(true)}>
-            Create Car
-          </Button>
+          {permissions.includes("car-add") && (
+            <Button type="primary" onClick={() => setIsCreateCarOpen(true)}>
+              Create Car
+            </Button>
+          )}
         </div>
       </div>
 
@@ -113,45 +122,50 @@ export default function Page() {
             dataIndex: "car_color",
             sorter: (a, b) => String(a.car_color).localeCompare(b.car_color),
           },
-          {
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                size="small"
-                onClick={() => {
-                  setDataId(item.id);
-                  setIsCreateCarOpen(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                danger
-                size="small"
-                type="primary"
-                onClick={() =>
-                  showConfirmBox().then(
-                    ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("car-edit")
+            ? {
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    size="small"
+                    onClick={() => {
+                      setDataId(item.id);
+                      setIsCreateCarOpen(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("car-delete")
+            ? {
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    danger
+                    size="small"
+                    type="primary"
+                    onClick={() =>
+                      showConfirmBox().then(
+                        ({ isConfirmed }) =>
+                          isConfirmed && setDeleteId(item.id),
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

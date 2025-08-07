@@ -2,12 +2,14 @@ import { clsx } from "clsx";
 import { Select, Button } from "antd";
 import { Fragment, useEffect, useContext, useMemo } from "react";
 
+import { UserContext } from "@/contexts/UserContext";
 import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 
 import { SearchIcon } from "@/assets/icons";
 import { PlusIcon, RefreshIcon, SwapIcon } from "@/assets/icons/actions";
 
 function Actions() {
+  const { permissions } = useContext(UserContext);
   const [state, dispatch] = useContext(ModelContext);
   const { jobCardListStatus } = state || {};
 
@@ -90,21 +92,26 @@ function Actions() {
       </div>
 
       <div className="flex gap-2 justify-between flex-wrap pt-3">
-        <Button
-          type="primary"
-          size="small"
-          className="[&_svg]:w-5"
-          onClick={() => {
-            dispatch({ type: ACTIONS.jobCardAddCustomer, payload: true });
-            setTimeout(
-              () =>
-                dispatch({ type: ACTIONS.jobCardAddCustomer, payload: false }),
-              0,
-            );
-          }}
-        >
-          <PlusIcon />
-        </Button>
+        {permissions.includes("job-card-add") && (
+          <Button
+            type="primary"
+            size="small"
+            className="[&_svg]:w-5"
+            onClick={() => {
+              dispatch({ type: ACTIONS.jobCardAddCustomer, payload: true });
+              setTimeout(
+                () =>
+                  dispatch({
+                    type: ACTIONS.jobCardAddCustomer,
+                    payload: false,
+                  }),
+                0,
+              );
+            }}
+          >
+            <PlusIcon />
+          </Button>
+        )}
 
         <Button
           size="small"

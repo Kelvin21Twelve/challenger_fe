@@ -6,6 +6,7 @@ import { usePathname, redirect } from "next/navigation";
 
 import { LogoutIcon, ChangePasswordIcon } from "@/assets/icons";
 
+import { UserContext } from "@/contexts/UserContext";
 import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 
 import MenuItem from "./MenuItem";
@@ -19,6 +20,7 @@ import menuItems from "./items";
 export function Sidebar() {
   const pageId = usePathname();
   const [, dispatch] = useContext(ModelContext);
+  const { permissions } = useContext(UserContext);
 
   const pageWiseMenu = menuItems.find((item) => pageId.includes(item.pageId));
   const { items = [] } = pageWiseMenu || {};
@@ -44,14 +46,17 @@ export function Sidebar() {
     <div className="w-[229px] border-r border-[#dfe0e1] bg-[#f8f9fa] text-[#414141]">
       <div className="pt-2">
         <div key={pageId}>
-          {items.map((item) => (
-            <MenuItem
-              {...item}
-              key={item.label + pageId + item.isLabel}
-              isActive={pageId === item.href}
-              onClick={() => dispatch({ type: item.action })}
-            />
-          ))}
+          {items.map(
+            (item) =>
+              (!item.slug || permissions.includes(item.slug)) && (
+                <MenuItem
+                  {...item}
+                  isActive={pageId === item.href}
+                  key={item.label + pageId + item.isLabel}
+                  onClick={() => dispatch({ type: item.action })}
+                />
+              ),
+          )}
         </div>
 
         {pageId === "/jobs" && <JobActions />}

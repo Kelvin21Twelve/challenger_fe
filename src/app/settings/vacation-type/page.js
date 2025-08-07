@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
+import { useState, useContext, useEffect } from "react";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
@@ -11,10 +12,12 @@ import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
   const { mutate } = useCommonDelete("VacationType");
   const { data, isLoading } = useSyncDbQuery("VacType");
 
@@ -25,6 +28,11 @@ export default function Page() {
 
   const [vacationData, setVacationData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+
+  useEffect(() => {
+    if (!permissions.includes("vacation-type-view"))
+      redirect("/settings/labour");
+  }, [permissions]);
 
   return (
     <div>
@@ -37,9 +45,11 @@ export default function Page() {
             isSearchLoading={isSearchLoading}
           />
 
-          <Button type="primary" onClick={() => setIsPopupVisible(true)}>
-            Create New
-          </Button>
+          {permissions.includes("vacation-type-add") && (
+            <Button type="primary" onClick={() => setIsPopupVisible(true)}>
+              Create New
+            </Button>
+          )}
         </div>
       </div>
 
@@ -68,45 +78,49 @@ export default function Page() {
             sorter: (a, b) => String(a.is_payable).localeCompare(b.is_payable),
             render: (is_payable) => (is_payable ? "Yes" : "No"),
           },
-          {
-            width: 200,
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setIsPopupVisible(true);
-                  setVacationData(item);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            width: 200,
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                danger
-                onClick={() =>
-                  showConfirmBox().then(({ isConfirmed }) =>
-                    isConfirmed ? mutate(item.id) : null,
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("vacation-type-edit")
+            ? {
+                width: 200,
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setIsPopupVisible(true);
+                      setVacationData(item);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("vacation-type-delete")
+            ? {
+                width: 200,
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    danger
+                    onClick={() =>
+                      showConfirmBox().then(({ isConfirmed }) =>
+                        isConfirmed ? mutate(item.id) : null,
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

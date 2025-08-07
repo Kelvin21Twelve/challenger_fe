@@ -1,12 +1,14 @@
 "use client";
 
 import dayjs from "dayjs";
-import { useEffect, useState } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
+import { useEffect, useState, useContext } from "react";
 
 import { useTableSearch, showConfirmBox } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
+import { UserContext } from "@/contexts/UserContext";
 import { SearchBar } from "@/components/SearchBar";
 
 import CreateEditMemoModal from "@/modals/memo/CreateEditMemo";
@@ -16,6 +18,7 @@ import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
   const { data, isLoading } = useSyncDbQuery("Memo");
   const { mutate, data: response } = useCommonDelete("Memo");
   const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
@@ -35,6 +38,10 @@ export default function Page() {
     if (response?.success) setDeleteId(null);
   }, [response]);
 
+  useEffect(() => {
+    if (!permissions.includes("memo-view")) redirect("/permission-issue");
+  }, [permissions]);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -46,9 +53,11 @@ export default function Page() {
             setQueryValue={setQueryValue}
           />
 
-          <Button onClick={() => setIsModelOpen(true)} type="primary">
-            Create Memo
-          </Button>
+          {permissions.includes("memo-add") && (
+            <Button onClick={() => setIsModelOpen(true)} type="primary">
+              Create Memo
+            </Button>
+          )}
         </div>
       </div>
 
@@ -76,48 +85,53 @@ export default function Page() {
             dataIndex: "username",
             sorter: (a, b) => String(a.username).localeCompare(b.username),
           },
-          {
-            width: 200,
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setMemoData({
-                    ...item,
-                    date: dayjs(item.date),
-                  });
-                  setIsModelOpen(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            width: 200,
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                danger
-                type="primary"
-                onClick={() =>
-                  showConfirmBox().then(
-                    ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("memo-edit")
+            ? {
+                width: 200,
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setMemoData({
+                        ...item,
+                        date: dayjs(item.date),
+                      });
+                      setIsModelOpen(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("memo-delete")
+            ? {
+                width: 200,
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    danger
+                    type="primary"
+                    onClick={() =>
+                      showConfirmBox().then(
+                        ({ isConfirmed }) =>
+                          isConfirmed && setDeleteId(item.id),
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

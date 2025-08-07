@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
+import { useState, useEffect, useContext } from "react";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
@@ -15,6 +17,8 @@ import CreateEditModal from "@/modals/settings/CreateEditModal";
 const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
+
   const { mutate } = useCommonDelete("CarModel");
   const { data: carMake } = useSyncDbQuery("CarMake");
   const { data, isLoading } = useSyncDbQuery("CarModel");
@@ -25,6 +29,10 @@ export default function Page() {
   useEffect(() => {
     if (!isPopupVisible) setModalData(null);
   }, [isPopupVisible]);
+
+  useEffect(() => {
+    if (!permissions.includes("model-view")) redirect("/settings/engine-type");
+  }, [permissions]);
 
   const updatedData = data?.data?.map((item) => ({
     ...item,
@@ -47,15 +55,17 @@ export default function Page() {
             isSearchLoading={isSearchLoading}
           />
 
-          <Button
-            type="primary"
-            onClick={() => {
-              setModalData(null);
-              setIsPopupVisible(true);
-            }}
-          >
-            Create New
-          </Button>
+          {permissions.includes("model-add") && (
+            <Button
+              type="primary"
+              onClick={() => {
+                setModalData(null);
+                setIsPopupVisible(true);
+              }}
+            >
+              Create New
+            </Button>
+          )}
         </div>
       </div>
 
@@ -91,43 +101,47 @@ export default function Page() {
             sorter: (a, b) =>
               String(a.to_model_year).localeCompare(b.to_model_year),
           },
-          {
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setModalData(item);
-                  setIsPopupVisible(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                danger
-                onClick={() =>
-                  showConfirmBox().then(({ isConfirmed }) =>
-                    isConfirmed ? mutate(item.id) : null,
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("model-edit")
+            ? {
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setModalData(item);
+                      setIsPopupVisible(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("model-delete")
+            ? {
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    danger
+                    onClick={() =>
+                      showConfirmBox().then(({ isConfirmed }) =>
+                        isConfirmed ? mutate(item.id) : null,
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
+import { useState, useEffect, useContext } from "react";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useGetUsedSpareParts, useCommonDelete } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
@@ -34,9 +36,16 @@ export default function Page() {
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
 
+  const { permissions } = useContext(UserContext);
+
   useEffect(() => {
     if (response?.success) refetch();
   }, [response, refetch]);
+
+  useEffect(() => {
+    if (!permissions.includes("used-spare-parts-view"))
+      redirect("/inventory/new-spare-parts");
+  }, [permissions]);
 
   return (
     <div>
@@ -49,9 +58,11 @@ export default function Page() {
             isSearchLoading={isSearchLoading}
           />
 
-          <Button type="primary" onClick={() => setIsModelOpen(true)}>
-            Create
-          </Button>
+          {permissions.includes("used-spare-parts-add") && (
+            <Button type="primary" onClick={() => setIsModelOpen(true)}>
+              Create
+            </Button>
+          )}
         </div>
       </div>
 
@@ -97,43 +108,47 @@ export default function Page() {
             dataIndex: "min_limit",
             sorter: (a, b) => String(a.min_limit).localeCompare(b.min_limit),
           },
-          {
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setModelData(item);
-                  setIsModelOpen(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                danger
-                onClick={() =>
-                  showConfirmBox().then(
-                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("used-spare-parts-edit")
+            ? {
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setModelData(item);
+                      setIsModelOpen(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("used-spare-parts-delete")
+            ? {
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    danger
+                    onClick={() =>
+                      showConfirmBox().then(
+                        ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData || []}
         pagination={{
           pageSize: 10,

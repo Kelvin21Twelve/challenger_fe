@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { redirect } from "next/navigation";
+import { useState, useContext, useEffect } from "react";
 import { Button, Typography, Table, Form, DatePicker } from "antd";
 
 import { SearchIcon } from "@/assets/icons";
@@ -10,13 +11,15 @@ import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import CreateHolidaysModal from "@/modals/hrms/CreateHolidays";
 
-const { Title } = Typography;
 const { Item } = Form;
+const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
   const { mutate } = useCommonDelete("Holyday");
   const { data, isLoading } = useSyncDbQuery("Holyday");
   const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
@@ -27,16 +30,22 @@ export default function Page() {
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
 
+  useEffect(() => {
+    if (!permissions.includes("holidays-view")) redirect("/hrms/announcement");
+  }, [permissions]);
+
   return (
     <div>
       <div className="flex justify-between items-center">
         <Title level={2}>Manage Holiday</Title>
 
-        <div className="flex items-center gap-3">
-          <Button type="primary" onClick={() => setIsModelOpen(true)}>
-            Create
-          </Button>
-        </div>
+        {permissions.includes("holidays-add") && (
+          <div className="flex items-center gap-3">
+            <Button type="primary" onClick={() => setIsModelOpen(true)}>
+              Create
+            </Button>
+          </div>
+        )}
       </div>
 
       <div>
@@ -95,43 +104,47 @@ export default function Page() {
             sorter: (a, b) =>
               String(a.description).localeCompare(b.description),
           },
-          {
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setModelData(item);
-                  setIsModelOpen(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                danger
-                onClick={() =>
-                  showConfirmBox().then(
-                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("holidays-edit")
+            ? {
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setModelData(item);
+                      setIsModelOpen(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("holidays-delete")
+            ? {
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    danger
+                    onClick={() =>
+                      showConfirmBox().then(
+                        ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

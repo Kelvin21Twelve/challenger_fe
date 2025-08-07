@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
+import { useEffect, useState, useContext } from "react";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
@@ -9,12 +10,15 @@ import { useSyncDbQuery, useCommonDelete } from "@/queries";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import CreateEditLabour from "@/modals/settings/CreateEditLabour";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
+
   const [deleteId, setDeleteId] = useState(null);
   const [labourData, setLabourData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -35,6 +39,11 @@ export default function Page() {
     if (response?.success) setDeleteId(null);
   }, [response]);
 
+  useEffect(() => {
+    if (!permissions.includes("labour-view"))
+      redirect("/settings/service-type");
+  }, [permissions]);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -46,9 +55,11 @@ export default function Page() {
             isSearchLoading={isSearchLoading}
           />
 
-          <Button type="primary" onClick={() => setIsPopupVisible(true)}>
-            Create New
-          </Button>
+          {permissions.includes("labour-add") && (
+            <Button type="primary" onClick={() => setIsPopupVisible(true)}>
+              Create New
+            </Button>
+          )}
         </div>
       </div>
 
@@ -84,45 +95,50 @@ export default function Page() {
             sorter: (a, b) =>
               String(a.print_adoption).localeCompare(b.print_adoption),
           },
-          {
-            width: 200,
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setLabourData(item);
-                  setIsPopupVisible(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            width: 200,
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                danger
-                onClick={() =>
-                  showConfirmBox().then(
-                    ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("labour-edit")
+            ? {
+                width: 200,
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setLabourData(item);
+                      setIsPopupVisible(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("labour-view")
+            ? {
+                width: 200,
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    danger
+                    onClick={() =>
+                      showConfirmBox().then(
+                        ({ isConfirmed }) =>
+                          isConfirmed && setDeleteId(item.id),
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

@@ -1,11 +1,13 @@
 "use client";
 
 import { Typography, Empty } from "antd";
+import { redirect } from "next/navigation";
 import { useState, useContext, useEffect } from "react";
 
 import { getColorByStatus } from "@/utils";
 import { useGetJobsList } from "@/queries";
 
+import { UserContext } from "@/contexts/UserContext";
 import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 
 import SearchCabModal from "@/modals/jobs/SearchCab";
@@ -19,6 +21,7 @@ export default function Page() {
   const [customerIds, setCustomerIds] = useState(null);
 
   const [state, dispatch] = useContext(ModelContext);
+  const { permissions } = useContext(UserContext);
   const {
     isRefetchJobCardList,
     jobCardAddCustomer,
@@ -67,6 +70,10 @@ export default function Page() {
   useEffect(() => {
     if (jobCardAddCustomer) setAddJobCard(true);
   }, [jobCardAddCustomer]);
+
+  useEffect(() => {
+    if (!permissions.includes("job-card-view")) redirect("/jobs/complete-jobs");
+  }, [permissions]);
 
   return (
     <div>

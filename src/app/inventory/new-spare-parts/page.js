@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
+import { useState, useEffect, useContext } from "react";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
@@ -9,6 +10,7 @@ import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import SparePartsUploadModal from "@/modals/inventory/SparePartsUploadModal";
 import CreateNewSparePartsModal from "@/modals/inventory/CreateNewSpareParts";
@@ -34,9 +36,16 @@ export default function Page() {
     ],
   );
 
+  const { permissions } = useContext(UserContext);
+
   const [uploadData, setUploadData] = useState(false);
   const [isModelOpen, setIsModelOpen] = useState(false);
   const [sparePartsData, setSparePartsData] = useState(null);
+
+  useEffect(() => {
+    if (!permissions.includes("new-spare-parts-view"))
+      redirect("/inventory/spare-parts-return");
+  }, [permissions]);
 
   return (
     <div>
@@ -49,9 +58,11 @@ export default function Page() {
             isSearchLoading={isSearchLoading}
           />
 
-          <Button type="primary" onClick={() => setIsModelOpen(true)}>
-            Create
-          </Button>
+          {permissions.includes("new-spare-parts-add") && (
+            <Button type="primary" onClick={() => setIsModelOpen(true)}>
+              Create
+            </Button>
+          )}
 
           <Button type="primary" onClick={() => setUploadData(true)}>
             Import
@@ -111,43 +122,47 @@ export default function Page() {
             dataIndex: "min_limit",
             sorter: (a, b) => String(a.min_limit).localeCompare(b.min_limit),
           },
-          {
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setSparePartsData(item);
-                  setIsModelOpen(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                danger
-                type="primary"
-                onClick={() => {
-                  showConfirmBox().then(
-                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
-                  );
-                }}
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("new-spare-parts-edit")
+            ? {
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setSparePartsData(item);
+                      setIsModelOpen(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("new-spare-parts-delete")
+            ? {
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    danger
+                    type="primary"
+                    onClick={() => {
+                      showConfirmBox().then(
+                        ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                      );
+                    }}
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData || []}
         pagination={{
           pageSize: 10,

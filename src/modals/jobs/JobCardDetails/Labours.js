@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Table, Button, Input, Select, Form } from "antd";
 
@@ -18,6 +18,8 @@ import {
   useGetJobCardLabourList,
 } from "@/queries";
 
+import { UserContext } from "@/contexts/UserContext";
+
 import { updateCommonJobCardCalculation } from "./common";
 
 import FiledSet from "@/components/FiledSet";
@@ -28,6 +30,8 @@ const { Item, useForm, useWatch } = Form;
 
 function LabourForm({ onClickAddNew, carType, jobId }) {
   const queryClient = useQueryClient();
+
+  const { permissions } = useContext(UserContext);
 
   const [form] = useForm();
   const selectedId = useWatch("labour", form);
@@ -109,15 +113,18 @@ function LabourForm({ onClickAddNew, carType, jobId }) {
           </Item>
         </div>
         <div className="inline-flex gap-2">
-          <Button
-            type="primary"
-            htmlType="submit"
-            iconPosition="end"
-            loading={isLoading}
-            disabled={isLoading}
-          >
-            Add
-          </Button>
+          {permissions.includes("customers-labour-add") && (
+            <Button
+              type="primary"
+              htmlType="submit"
+              iconPosition="end"
+              loading={isLoading}
+              disabled={isLoading}
+            >
+              Add
+            </Button>
+          )}
+
           <Button type="primary" onClick={onClickAddNew}>
             <PlusIcon />
           </Button>

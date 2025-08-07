@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
+import { useEffect, useState, useContext } from "react";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
@@ -9,11 +10,15 @@ import { useCommonDelete, useSyncDbQuery } from "@/queries";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
+
 import CreateEditJobTitle from "@/modals/settings/CreateEditJobTitle";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
+
   const [deleteId, setDeleteId] = useState(null);
   const [jobTitleData, setJobTitleData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -33,6 +38,10 @@ export default function Page() {
     if (response?.success) setDeleteId(null);
   }, [response]);
 
+  useEffect(() => {
+    if (!permissions.includes("job-title-view")) redirect("/settings/brand");
+  }, [permissions]);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -44,9 +53,11 @@ export default function Page() {
             isSearchLoading={isSearchLoading}
           />
 
-          <Button type="primary" onClick={() => setIsPopupVisible(true)}>
-            Create New
-          </Button>
+          {permissions.includes("job-title-add") && (
+            <Button type="primary" onClick={() => setIsPopupVisible(true)}>
+              Create New
+            </Button>
+          )}
         </div>
       </div>
 
@@ -64,45 +75,50 @@ export default function Page() {
             dataIndex: "job_title",
             sorter: (a, b) => String(a.job_title).localeCompare(b.job_title),
           },
-          {
-            width: 200,
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setJobTitleData(item);
-                  setIsPopupVisible(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            width: 200,
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                danger
-                type="primary"
-                onClick={() =>
-                  showConfirmBox().then(
-                    ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("job-title-edit")
+            ? {
+                width: 200,
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setJobTitleData(item);
+                      setIsPopupVisible(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("job-title-delete")
+            ? {
+                width: 200,
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    danger
+                    type="primary"
+                    onClick={() =>
+                      showConfirmBox().then(
+                        ({ isConfirmed }) =>
+                          isConfirmed && setDeleteId(item.id),
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

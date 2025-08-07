@@ -1,8 +1,10 @@
 import Swal from "sweetalert2";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { Checkbox, Input, Form, Select, Spin } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faLock, faUnlockAlt } from "@fortawesome/free-solid-svg-icons";
+
+import { UserContext } from "@/contexts/UserContext";
 
 import FiledSet from "@/components/FiledSet";
 
@@ -12,6 +14,8 @@ const { Item, useForm } = Form;
 
 export default function ActionContainer({ jobId, data }) {
   const [form] = useForm();
+  const { permissions } = useContext(UserContext);
+  const hasEditPermission = permissions.includes("job-card-edit");
 
   const { mutate: lockMutate, data: responseCardLockUnlock } =
     useJobCardLockUnlock();
@@ -58,6 +62,7 @@ export default function ActionContainer({ jobId, data }) {
         const data = form.getFieldsValue();
         setInitialFormValues(data);
         setHasChanges(false);
+
         mutate({
           ...data,
           approved: data.approved ? "yes" : "",
@@ -70,7 +75,7 @@ export default function ActionContainer({ jobId, data }) {
     return () => {
       clearTimeout(timeout);
     };
-  }, [form, hasChanges, mutate]);
+  }, [form, hasChanges, mutate, permissions]);
 
   useEffect(() => {
     if (data) setLocked(!!data?.lock_card);
@@ -93,6 +98,7 @@ export default function ActionContainer({ jobId, data }) {
       <Form
         form={form}
         layout="vertical"
+        disabled={!hasEditPermission}
         initialValues={initialFormValues}
         onValuesChange={onFormValuesChange}
       >
@@ -101,7 +107,12 @@ export default function ActionContainer({ jobId, data }) {
             <button
               type="button"
               onClick={toggleLocked}
-              className="hover:animate-pulse cursor-pointer"
+              disabled={!hasEditPermission}
+              className={
+                hasEditPermission
+                  ? "hover:animate-pulse cursor-pointer"
+                  : "cursor-not-allowed"
+              }
             >
               {locked == 0 ? (
                 <FontAwesomeIcon

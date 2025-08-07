@@ -1,10 +1,12 @@
 "use client";
 
 import { Button, Typography } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 
 import { showConfirmBox } from "@/utils";
 import { useDeleteRole, useSyncDbQuery } from "@/queries";
+
+import { UserContext } from "@/contexts/UserContext";
 
 import { TrashIcon, EditIcon } from "@/assets/icons/actions";
 
@@ -37,6 +39,8 @@ export default function Page() {
   const { data, refetch } = useSyncDbQuery("Role");
   const { mutate, data: response } = useDeleteRole();
 
+  const { permissions } = useContext(UserContext);
+
   const [deleteId, setDeleteId] = useState(null);
   const [roleData, setRoleData] = useState(null);
   const [isCreateRoleOpen, setIsCreateRoleOpen] = useState(false);
@@ -53,13 +57,21 @@ export default function Page() {
     }
   }, [refetch, response]);
 
+  useEffect(() => {
+    if (!permissions.includes("department-view"))
+      redirect("/settings/expense-type");
+  }, [permissions]);
+
   return (
     <div>
       <div className="flex justify-between items-center">
         <Title level={2}>Manage Permission</Title>
-        <Button type="primary" onClick={() => setIsCreateRoleOpen(true)}>
-          Create
-        </Button>
+
+        {permissions.includes("role-add") && (
+          <Button type="primary" onClick={() => setIsCreateRoleOpen(true)}>
+            Create
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 flex-wrap">

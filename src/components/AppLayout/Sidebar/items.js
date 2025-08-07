@@ -30,6 +30,7 @@ const menuItems = [
         href: "/dashboard",
         label: "Dashboard",
         icon: <HomeIcon />,
+        slug: "dash-view",
       },
       {
         href: "/dashboard/complete-jobs",
@@ -48,8 +49,9 @@ const menuItems = [
     items: [
       {
         href: "/jobs",
-        label: "Manage Jobs",
         icon: <HomeIcon />,
+        label: "Manage Jobs",
+        slug: "job-card-view",
       },
       {
         href: "/jobs/complete-jobs",
@@ -64,6 +66,7 @@ const menuItems = [
       {
         href: "/memo",
         label: "Manage Memo",
+        slug: "memo-view",
         icon: <UserIcon />,
       },
     ],
@@ -73,16 +76,25 @@ const menuItems = [
     items: [
       {
         href: "/cars",
-        label: "Manage Cars",
+        slug: "car-view",
         icon: <CarsIcon />,
+        label: "Manage Cars",
       },
     ],
   },
   {
     pageId: "inventory",
     items: [
-      { label: "Used Spare Parts", href: "/inventory/used-spare-parts" },
-      { label: "New Spare Parts", href: "/inventory/new-spare-parts" },
+      {
+        label: "Used Spare Parts",
+        slug: "used-spare-parts-view",
+        href: "/inventory/used-spare-parts",
+      },
+      {
+        label: "New Spare Parts",
+        href: "/inventory/new-spare-parts",
+        slug: "new-spare-parts-view",
+      },
       { label: "Spare Parts", isLabel: true },
       { label: "Spare Parts Return", href: "/inventory/spare-parts-return" },
       { label: "Spare Parts Purchase", isLabel: true },
@@ -152,8 +164,12 @@ const menuItems = [
         hasBorder: true,
         hasPadding: true,
       },
-      { label: "Announcement", href: "/hrms/announcement" },
-      { label: "Holidays", href: "/hrms/holidays" },
+      {
+        label: "Announcement",
+        href: "/hrms/announcement",
+        slug: "announcement-view",
+      },
+      { label: "Holidays", href: "/hrms/holidays", slug: "holidays-view" },
     ].map((item) => ({
       ...item,
       icon: !item.isLabel ? <RightArrowIcon /> : null,
@@ -165,6 +181,7 @@ const menuItems = [
       {
         href: "/customers",
         label: "Manage Customers",
+        slug: "customer-view",
         icon: <UserIcon />,
       },
     ],
@@ -188,44 +205,61 @@ const menuItems = [
         hasBorder: true,
         hasPadding: true,
       },
-      { label: "Manage Make", href: "/settings/make" },
-      { label: "Manage Model", href: "/settings/model" },
-      { label: "Manage Engine Type", href: "/settings/engine-type" },
+      {
+        label: "Manage Make",
+        href: "/settings/make",
+        slug: "make-view",
+      },
+      { label: "Manage Model", href: "/settings/model", slug: "model-view" },
+      {
+        label: "Manage Engine Type",
+        href: "/settings/engine-type",
+        slug: "engine-menu-visible",
+      },
       {
         label: "Manage Color",
         href: "/settings/color",
+        slug: "color-view",
       },
       {
         label: "Manage Nationality",
         href: "/settings/nationality",
+        slug: "nationality-view",
       },
       {
         label: "Manage Visa Type",
         href: "/settings/visa-type",
+        slug: "visa-type-view",
       },
       {
         label: "Manage Vacation Type",
         href: "/settings/vacation-type",
+        slug: "vacation-type-view",
       },
       {
         label: "Manage Labours",
         href: "/settings/labour",
+        slug: "labour-view",
       },
       {
         label: "Manage Service Type",
         href: "/settings/service-type",
+        slug: "service-menu-visible",
       },
       {
         label: "Manage Supplier",
         href: "/settings/supplier",
+        slug: "supplier-view",
       },
       {
         label: "Manage Agencies",
         href: "/settings/agencies",
+        slug: "agency-view",
       },
       {
         label: "Manage Job Title",
         href: "/settings/job-title",
+        slug: "job-title-view",
       },
       {
         label: "Manage Brand",
@@ -248,10 +282,12 @@ const menuItems = [
       },
       {
         label: "System User",
+        slug: "system-user-view",
         href: "/settings/system-users",
       },
       {
         label: "Department",
+        slug: "department-view",
         href: "/settings/department",
       },
       {

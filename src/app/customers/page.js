@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
+import { useState, useContext, useEffect } from "react";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
@@ -9,12 +10,15 @@ import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import CreateCustomerModal from "@/modals/customers/CreateCustomer";
 
 const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
+
   const { mutate } = useCommonDelete("Customer");
   const { data, isLoading } = useSyncDbQuery("Customer");
 
@@ -27,6 +31,10 @@ export default function Page() {
   const [isCreateCustomerModalOpen, setIsCreateCustomerModalOpen] =
     useState(false);
 
+  useEffect(() => {
+    if (!permissions.includes("customer-view")) redirect("/permission-issue");
+  }, [permissions]);
+
   return (
     <div>
       <div className="flex justify-between items-center">
@@ -38,12 +46,14 @@ export default function Page() {
             isSearchLoading={isSearchLoading}
           />
 
-          <Button
-            type="primary"
-            onClick={() => setIsCreateCustomerModalOpen(true)}
-          >
-            Create Customer
-          </Button>
+          {permissions.includes("customer-add") && (
+            <Button
+              type="primary"
+              onClick={() => setIsCreateCustomerModalOpen(true)}
+            >
+              Create Customer
+            </Button>
+          )}
         </div>
       </div>
 
@@ -79,47 +89,51 @@ export default function Page() {
             render: (is_company) => (is_company ? "Yes" : "No"),
             sorter: (a, b) => String(a.is_company).localeCompare(b.is_company),
           },
-          {
-            width: 150,
-            key: "action",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                size="small"
-                type="primary"
-                onClick={() => {
-                  setCustomerDataId(item.id);
-                  setIsCreateCustomerModalOpen(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            width: 150,
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                danger
-                size="small"
-                type="primary"
-                onClick={() =>
-                  showConfirmBox().then(
-                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("customer-edit")
+            ? {
+                width: 150,
+                key: "action",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    size="small"
+                    type="primary"
+                    onClick={() => {
+                      setCustomerDataId(item.id);
+                      setIsCreateCustomerModalOpen(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("customer-delete")
+            ? {
+                width: 150,
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    danger
+                    size="small"
+                    type="primary"
+                    onClick={() =>
+                      showConfirmBox().then(
+                        ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

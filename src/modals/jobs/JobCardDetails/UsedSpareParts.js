@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Table, Button, Input, Select, Form } from "antd";
 
 import { PlusIcon, TrashIcon, PencilIcon } from "@/assets/icons/actions";
 
 import FiledSet from "@/components/FiledSet";
+import { UserContext } from "@/contexts/UserContext";
 
 import {
   useSyncDbQuery,
@@ -22,6 +23,8 @@ const { Item, useForm } = Form;
 function SparePartsForm({ jobId, onClickAddNew }) {
   const [form] = useForm();
   const queryClient = useQueryClient();
+
+  const { permissions } = useContext(UserContext);
 
   const { mutate: submit, data: response } = useJobCardUsedPartsInsert();
 
@@ -68,9 +71,12 @@ function SparePartsForm({ jobId, onClickAddNew }) {
           </Item>
         </div>
         <div className="inline-flex gap-2">
-          <Button type="primary" htmlType="submit">
-            Add
-          </Button>
+          {permissions.includes("customers-used-spare-parts-add") && (
+            <Button type="primary" htmlType="submit">
+              Add
+            </Button>
+          )}
+
           <Button type="primary" htmlType="button" onClick={onClickAddNew}>
             <PlusIcon />
           </Button>

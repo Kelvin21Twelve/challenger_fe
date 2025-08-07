@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { Button, Typography, Table } from "antd";
 
 import CreateEditAccountModal from "@/modals/accounts/CreateEditAccount";
@@ -8,6 +8,7 @@ import CreateEditAccountModal from "@/modals/accounts/CreateEditAccount";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
@@ -15,6 +16,7 @@ import { useSyncDbQuery, useCommonDelete } from "@/queries";
 const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
   const { mutate } = useCommonDelete("Account");
   const { data, isLoading } = useSyncDbQuery("Account");
 
@@ -44,9 +46,11 @@ export default function Page() {
             isSearchLoading={isSearchLoading}
           />
 
-          <Button onClick={() => setIsModelOpen(true)} type="primary">
-            Create
-          </Button>
+          {permissions.includes("account-add") && (
+            <Button onClick={() => setIsModelOpen(true)} type="primary">
+              Create
+            </Button>
+          )}
         </div>
       </div>
 
@@ -97,45 +101,49 @@ export default function Page() {
             dataIndex: "balance",
             sorter: (a, b) => Number(a.balance) - Number(b.balance),
           },
-          {
-            width: 100,
-            key: "edit",
-            title: "Edit",
-            dataIndex: "edit",
-            render: (_, item) => (
-              <Button
-                type="primary"
-                onClick={() => {
-                  setModelData(item);
-                  setIsModelOpen(true);
-                }}
-              >
-                <PencilIcon />
-                <div>Edit</div>
-              </Button>
-            ),
-          },
-          {
-            width: 100,
-            key: "delete",
-            title: "Delete",
-            dataIndex: "delete",
-            render: (_, item) => (
-              <Button
-                danger
-                type="primary"
-                onClick={() =>
-                  showConfirmBox().then(
-                    ({ isConfirmed }) => isConfirmed && mutate(item.id),
-                  )
-                }
-              >
-                <TrashIcon />
-                <div>Delete</div>
-              </Button>
-            ),
-          },
-        ]}
+          permissions.includes("account-edit")
+            ? {
+                width: 100,
+                key: "edit",
+                title: "Edit",
+                dataIndex: "edit",
+                render: (_, item) => (
+                  <Button
+                    type="primary"
+                    onClick={() => {
+                      setModelData(item);
+                      setIsModelOpen(true);
+                    }}
+                  >
+                    <PencilIcon />
+                    <div>Edit</div>
+                  </Button>
+                ),
+              }
+            : null,
+          permissions.includes("account-delete")
+            ? {
+                width: 100,
+                key: "delete",
+                title: "Delete",
+                dataIndex: "delete",
+                render: (_, item) => (
+                  <Button
+                    danger
+                    type="primary"
+                    onClick={() =>
+                      showConfirmBox().then(
+                        ({ isConfirmed }) => isConfirmed && mutate(item.id),
+                      )
+                    }
+                  >
+                    <TrashIcon />
+                    <div>Delete</div>
+                  </Button>
+                ),
+              }
+            : null,
+        ].filter((item) => !!item)}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

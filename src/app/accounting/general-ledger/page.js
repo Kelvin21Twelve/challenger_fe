@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import { Button, Typography, Table, Form, DatePicker } from "antd";
+import { useCallback, useEffect, useState, useContext } from "react";
+
+import { UserContext } from "@/contexts/UserContext";
 
 import { SearchIcon } from "@/assets/icons";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
@@ -18,6 +20,8 @@ const { Item } = Form;
 const { Title } = Typography;
 
 export default function Page() {
+  const { permissions } = useContext(UserContext);
+
   const [formData, setFormData] = useState(null);
   const [modelData, setModelData] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -43,11 +47,13 @@ export default function Page() {
       <div className="flex justify-between items-center">
         <Title level={2}>Manage General Ledger</Title>
 
-        <div className="flex items-center gap-3">
-          <Button onClick={() => setIsModalOpen(true)} type="primary">
-            Create
-          </Button>
-        </div>
+        {permissions.includes("account-add") && (
+          <div className="flex items-center gap-3">
+            <Button onClick={() => setIsModalOpen(true)} type="primary">
+              Create
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="pt-3">
