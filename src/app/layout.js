@@ -18,10 +18,10 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
   const locale = await getLocale();
-  const messages = getMessages();
+  const messages = await getMessages();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <body>
         <NextIntlClientProvider messages={messages} locale={locale}>
           <GlobalWrapper>

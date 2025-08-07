@@ -1,0 +1,18 @@
+{
+  "title": "Challenger Garage App",
+  "header": {
+    "Challenger": "Challenger",
+    "Dashboard": "Dashboard",
+    "Jobs": "Jobs",
+    "Spare Parts": "Spare Parts",
+    "Memo": "Memo",
+    "Cars": "Cars",
+    "Inventory": "Inventory",
+    "Accounting": "Accounting",
+    "HRMS": "HRMS",
+    "Customers": "Customers",
+    "Reports": "Reports",
+    "Settings": "Settings",
+    "Search": "Search"
+  }
+}
