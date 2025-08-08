@@ -32,7 +32,7 @@ export default function Page() {
   const [jobId, setJobId] = useState(null);
 
   useEffect(() => {
-    setRecords(data?.data || []);
+    setRecords(data || []);
   }, [data, setRecords]);
 
   return (

@@ -96,15 +96,58 @@ export default function CreateCustomer({
           <div className="grid grid-cols-2 gap-x-8 gap-y-0">
             <div className="flex flex-col">
               <Item name="id" hidden />
-              <Item name="cust_name" label="Customer Name" required>
+              <Item
+                name="cust_name"
+                label="Customer Name"
+                required
+                rules={[
+                  { required: true, message: "This field is required" },
+                  {
+                    message: "Customer name is already exists",
+                    validator: (_, value) => {
+                      const fieldValue = String(value).trim().toLowerCase();
+                      const isExist = customers?.data?.some(
+                        (item) =>
+                          String(item?.cust_name)
+                            .toLowerCase()
+                            .localeCompare?.(fieldValue) === 0,
+                      );
+
+                      let flag = true;
+                      if (isEdit && data?.cust_name) {
+                        const condition =
+                          String(data?.cust_name)
+                            .toLowerCase()
+                            .localeCompare(fieldValue) === 0;
+
+                        if (condition) flag = false;
+                      }
+
+                      return isExist && flag
+                        ? Promise.reject(new Error())
+                        : Promise.resolve();
+                    },
+                  },
+                ]}
+              >
                 <Input placeholder="Customer Name" disabled={isReadOnly} />
               </Item>
 
-              <Item name="civil_id" label="Civil ID" required>
+              <Item
+                name="civil_id"
+                label="Civil ID"
+                required
+                rules={[{ required: true, message: "This field is required" }]}
+              >
                 <Input placeholder="Civil ID" disabled={isReadOnly} />
               </Item>
 
-              <Item name="nationality" label="Nationality" required>
+              <Item
+                name="nationality"
+                label="Nationality"
+                required
+                rules={[{ required: true, message: "This field is required" }]}
+              >
                 <Select
                   showSearch
                   disabled={isReadOnly}
@@ -120,36 +163,71 @@ export default function CreateCustomer({
                 />
               </Item>
 
-              <Item name="phone" label="Mobile 1" required>
+              <Item
+                name="phone"
+                label="Mobile 1"
+                required
+                rules={[{ required: true, message: "This field is required" }]}
+              >
                 <Input placeholder="Mobile 1" disabled={isReadOnly} />
               </Item>
 
-              <Item name="mobile" label="Mobile 2" required>
+              <Item
+                name="mobile"
+                label="Mobile 2"
+                required
+                rules={[{ required: true, message: "This field is required" }]}
+              >
                 <Input placeholder="Mobile 2" disabled={isReadOnly} />
               </Item>
 
-              <Item name="mobile_three" label="Mobile 3" required>
+              <Item
+                name="mobile_three"
+                label="Mobile 3"
+                required
+                rules={[{ required: true, message: "This field is required" }]}
+              >
                 <Input placeholder="Mobile 3" disabled={isReadOnly} />
               </Item>
             </div>
 
             <div className="flex flex-col">
-              <Item name="is_company" label="Is Company" required>
+              <Item
+                required
+                name="is_company"
+                label="Is Company"
+                rules={[{ required: true, message: "This field is required" }]}
+              >
                 <Radio.Group disabled={isReadOnly}>
                   <Radio value={"1"}>Yes</Radio>
                   <Radio value={"0"}>No</Radio>
                 </Radio.Group>
               </Item>
 
-              <Item name="fax" label="Fax" required>
+              <Item
+                name="fax"
+                label="Fax"
+                required
+                rules={[{ required: true, message: "This field is required" }]}
+              >
                 <Input placeholder="Fax" disabled={isReadOnly} />
               </Item>
 
-              <Item name="notes" label="Notes" required>
+              <Item
+                name="notes"
+                label="Notes"
+                required
+                rules={[{ required: true, message: "This field is required" }]}
+              >
                 <Input.TextArea placeholder="Notes" disabled={isReadOnly} />
               </Item>
 
-              <Item name="address" label="Address" required>
+              <Item
+                name="address"
+                label="Address"
+                required
+                rules={[{ required: true, message: "This field is required" }]}
+              >
                 <Input.TextArea placeholder="Address" disabled={isReadOnly} />
               </Item>
             </div>

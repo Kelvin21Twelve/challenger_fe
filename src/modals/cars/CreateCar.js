@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
+const { TextArea } = Input;
 const { Item, useForm, useWatch } = Form;
 
 export default function CreateCar({
@@ -181,7 +182,9 @@ export default function CreateCar({
                   name="car_view"
                   className="grow"
                   label="Vehicle Make"
-                  rules={[{ required: true, message: "Please enter make" }]}
+                  rules={[
+                    { required: true, message: "This field is required" },
+                  ]}
                 >
                   <Select
                     showSearch
@@ -213,7 +216,9 @@ export default function CreateCar({
                   name="car_type"
                   className="grow"
                   label="Vehicle Model"
-                  rules={[{ required: true, message: "Please enter model" }]}
+                  rules={[
+                    { required: true, message: "This field is required" },
+                  ]}
                 >
                   <Select
                     showSearch
@@ -244,7 +249,7 @@ export default function CreateCar({
               <Item
                 name="model"
                 label="Vehicle Year"
-                rules={[{ required: true, message: "Please enter year" }]}
+                rules={[{ required: true, message: "This field is required" }]}
               >
                 <Select
                   showSearch
@@ -266,7 +271,7 @@ export default function CreateCar({
                   name="car_engine"
                   label="Vehicle Engine Type"
                   rules={[
-                    { required: true, message: "Please enter engine type" },
+                    { required: true, message: "This field is required" },
                   ]}
                 >
                   <Select
@@ -300,7 +305,9 @@ export default function CreateCar({
                   name="car_make"
                   className="grow"
                   label="Vehicle Agency"
-                  rules={[{ required: true, message: "Please enter agency" }]}
+                  rules={[
+                    { required: true, message: "This field is required" },
+                  ]}
                 >
                   <Select
                     showSearch
@@ -335,7 +342,9 @@ export default function CreateCar({
                   name="car_color"
                   className="grow"
                   label="Vehicle Color"
-                  rules={[{ required: true, message: "Please enter make" }]}
+                  rules={[
+                    { required: true, message: "This field is required" },
+                  ]}
                 >
                   <Select
                     showSearch
@@ -365,15 +374,15 @@ export default function CreateCar({
               <Item
                 name="plate_no"
                 label="Plate No"
-                rules={[{ required: true, message: "Please enter make" }]}
+                rules={[{ required: true, message: "This field is required" }]}
               >
-                <Input disabled={isReadOnly} placeholder="Plate No" />
+                <Input disabled={isReadOnly || isEdit} placeholder="Plate No" />
               </Item>
 
               <Item
                 name="customer"
                 label="Customer"
-                rules={[{ required: true, message: "Please enter make" }]}
+                rules={[{ required: true, message: "This field is required" }]}
               >
                 <Select
                   showSearch
@@ -394,7 +403,7 @@ export default function CreateCar({
               <Item
                 name="chasis_no"
                 label="Chasis No"
-                rules={[{ required: true, message: "Please enter make" }]}
+                rules={[{ required: true, message: "This field is required" }]}
               >
                 <Input disabled={isReadOnly} placeholder="Chasis No" />
               </Item>
@@ -402,7 +411,7 @@ export default function CreateCar({
               <Item
                 name="driver_name"
                 label="Driver Name"
-                rules={[{ required: true, message: "Please enter make" }]}
+                rules={[{ required: true, message: "This field is required" }]}
               >
                 <Input disabled={isReadOnly} placeholder="Driver Name" />
               </Item>
@@ -414,11 +423,7 @@ export default function CreateCar({
               </Item>
 
               <Item name="note" label="Note">
-                <Input.TextArea
-                  rows={4}
-                  disabled={isReadOnly}
-                  placeholder="Note"
-                />
+                <TextArea rows={4} disabled={isReadOnly} placeholder="Note" />
               </Item>
             </div>
           </div>

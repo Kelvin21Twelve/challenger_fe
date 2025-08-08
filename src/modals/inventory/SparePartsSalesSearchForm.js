@@ -1,8 +1,12 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useEffect } from "react";
 import { Button, Input, Modal, Form, Table, DatePicker } from "antd";
 
+import { SearchBar } from "@/components/SearchBar";
+
+import { useTableSearch } from "@/utils";
 import { useSearchSparePartsSold } from "@/queries";
 
 const { Item, useForm } = Form;
@@ -14,6 +18,9 @@ export default function SparePartsSalesSearchFormModal({
 }) {
   const [form] = useForm();
   const { mutate, reset, data } = useSearchSparePartsSold();
+
+  const { filteredData, isSearchLoading, setQueryValue, setRecords } =
+    useTableSearch(["job_id", "item", "created_at", "type", "price"]);
 
   const handleFinish = (values) => {
     const { InvNo, date1, date2 } = values || {};
@@ -30,6 +37,10 @@ export default function SparePartsSalesSearchFormModal({
     reset();
     onClose();
   };
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <Modal
@@ -78,11 +89,11 @@ export default function SparePartsSalesSearchFormModal({
         </div>
       </Form>
 
-      <div className="flex justify-end mt-8">
-        <div className="inline-flex justify-end gap-2 items-center">
-          <div className="font-semibold">Search:</div>
-          <Input />
-        </div>
+      <div className="mt-8">
+        <SearchBar
+          setQueryValue={setQueryValue}
+          isSearchLoading={isSearchLoading}
+        />
       </div>
 
       <div className="max-w-full overflow-x-auto">
@@ -143,7 +154,7 @@ export default function SparePartsSalesSearchFormModal({
               ),
             },
           ]}
-          dataSource={data?.data || []}
+          dataSource={filteredData}
           pagination={{
             pageSize: 5,
             hideOnSinglePage: true,

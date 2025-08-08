@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button, Modal, Table, Input, Spin } from "antd";
+import { Button, Modal, Table } from "antd";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import { useTableSearch } from "@/utils";
 import { useOrderHistory, usePrintInvoiceDetails } from "@/queries";
@@ -33,18 +35,13 @@ function PurchaseDetailsTable({ data, invoiceNo, isLoading }) {
       <div className="flex items-start gap-3 pb-4 justify-between">
         <div className="text-2xl font-medium">Purchase Details</div>
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <div className="font-medium">Search: </div>
-            <Input
-              placeholder="Search"
-              suffix={
-                <div className="w-6 flex items-center justify-end">
-                  {isSearchLoading && <Spin size="small" />}
-                </div>
-              }
-              onChange={(e) => setQueryValue(e.target.value)}
+          <div>
+            <SearchBar
+              isSearchLoading={isSearchLoading}
+              setQueryValue={setQueryValue}
             />
           </div>
+
           <div>
             <Button
               size="small"
@@ -124,20 +121,10 @@ function ReturnDetailsTable({ data, isLoading }) {
     <div>
       <div className="flex items-start gap-3 pb-4 justify-between">
         <div className="text-2xl font-medium">Return Details</div>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <div className="font-medium">Search: </div>
-            <Input
-              placeholder="Search"
-              suffix={
-                <div className="w-6 flex items-center justify-end">
-                  {isSearchLoading && <Spin size="small" />}
-                </div>
-              }
-              onChange={(e) => setQueryValue(e.target.value)}
-            />
-          </div>
-        </div>
+        <SearchBar
+          setQueryValue={setQueryValue}
+          isSearchLoading={isSearchLoading}
+        />
       </div>
 
       <Table

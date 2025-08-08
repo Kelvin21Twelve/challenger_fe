@@ -229,6 +229,7 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
       <SparePartsSalesSearchFormModal
         onClose={() => setIsSparePartsSalesSearchFormOpen(false)}
         open={isSparePartsSalesSearchFormOpen}

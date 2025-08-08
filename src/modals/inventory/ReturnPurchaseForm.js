@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button, Input, Modal, Form, Select, DatePicker, Table } from "antd";
 
+import { useTableSearch } from "@/utils";
 import { useSearchSparePartsPurchased, useSyncDbQuery } from "@/queries";
+
+import { SearchBar } from "@/components/SearchBar";
 
 import SparePartsPurchaseDetailsModal from "./SparePartsPurchaseDetails";
 
@@ -89,6 +92,15 @@ export default function ReturnPurchaseFormModal({
   const [form] = useForm();
   const [viewData, setViewData] = useState(null);
 
+  const { filteredData, isSearchLoading, setQueryValue, setRecords } =
+    useTableSearch([
+      "supplier_name",
+      "created_at",
+      "item_code",
+      "total_amt",
+      "inv_no",
+    ]);
+
   const { mutate, reset, data, isSuccess, isError, isPending } =
     useSearchSparePartsPurchased();
   const isLoading = isPending && !isSuccess && !isError;
@@ -98,6 +110,10 @@ export default function ReturnPurchaseFormModal({
     reset();
     onClose();
   };
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <Modal
@@ -110,18 +126,16 @@ export default function ReturnPurchaseFormModal({
 
       <hr />
 
-      <div className="flex justify-end">
-        <div className="inline-flex gap-2 items-center">
-          <div className="font-semibold">Search: </div>
-          <Input />
-        </div>
-      </div>
+      <SearchBar
+        setQueryValue={setQueryValue}
+        isSearchLoading={isSearchLoading}
+      />
 
       <div className="max-w-full overflow-x-auto">
         <Table
           rowId="id"
           className="mt-3 border-[#dfe0e1]"
-          dataSource={data?.data || []}
+          dataSource={filteredData}
           loading={isLoading}
           pagination={{
             pageSize: 10,

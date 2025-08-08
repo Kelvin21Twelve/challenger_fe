@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Typography, Table } from "antd";
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext, useEffect, useMemo } from "react";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
@@ -25,12 +25,16 @@ export default function Page() {
   const [modelData, setModelData] = useState();
   const [isModelOpen, setIsModelOpen] = useState(false);
 
-  const tableData = data?.data?.map?.((item) => ({
-    ...item,
-    expense_type_name: expenseType?.data?.find(
-      (type) => String(type.id) == item.expense_type,
-    )?.type,
-  }));
+  const tableData = useMemo(
+    () =>
+      data?.data?.map?.((item) => ({
+        ...item,
+        expense_type_name: expenseType?.data?.find(
+          (type) => String(type.id) == item.expense_type,
+        )?.type,
+      })),
+    [data?.data, expenseType?.data],
+  );
 
   const { setRecords, filteredData, isSearchLoading, setQueryValue } =
     useTableSearch([

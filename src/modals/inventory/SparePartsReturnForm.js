@@ -1,8 +1,12 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useEffect } from "react";
 import { Button, Input, Modal, Form, Table, DatePicker } from "antd";
 
+import { SearchBar } from "@/components/SearchBar";
+
+import { useTableSearch } from "@/utils";
 import { useSparePartsReturn } from "@/queries";
 
 const { Item, useForm } = Form;
@@ -72,11 +76,18 @@ export default function SparePartsReturnFormModal({ open, onClose }) {
     useSparePartsReturn();
   const isLoading = isPending && !isSuccess && !isError;
 
+  const { filteredData, isSearchLoading, setQueryValue, setRecords } =
+    useTableSearch(["inv_no", "item_code", "item", "quantity", "created_at"]);
+
   const handleClose = () => {
     form.resetFields();
     reset();
     onClose();
   };
+
+  useEffect(() => {
+    if (data) setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <Modal
@@ -92,11 +103,11 @@ export default function SparePartsReturnFormModal({ open, onClose }) {
         handleClose={handleClose}
       />
 
-      <div className="flex justify-end mt-8">
-        <div className="inline-flex justify-end gap-2 items-center">
-          <div className="font-semibold">Search:</div>
-          <Input />
-        </div>
+      <div className="mt-6">
+        <SearchBar
+          setQueryValue={setQueryValue}
+          isSearchLoading={isSearchLoading}
+        />
       </div>
 
       <div className="max-w-full overflow-x-auto">
@@ -138,7 +149,7 @@ export default function SparePartsReturnFormModal({ open, onClose }) {
                 String(a.created_at).localeCompare(b.created_at),
             },
           ]}
-          dataSource={data?.data || []}
+          dataSource={filteredData}
           pagination={{
             pageSize: 10,
             hideOnSinglePage: true,

@@ -25,9 +25,8 @@ function SearchForm({ searchCabMutate }) {
   const customers = data?.data || [];
 
   useEffect(() => {
-    if (customerSearchValue) {
+    if (customerSearchValue)
       searchCabMutate({ customer_search: customerSearchValue });
-    }
   }, [customerSearchValue, searchCabMutate]);
 
   const handleFinish = (values) => {

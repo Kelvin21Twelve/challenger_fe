@@ -37,7 +37,7 @@ export default function Page() {
   const { permissions } = useContext(UserContext);
 
   useEffect(() => {
-    setRecords(data?.data || []);
+    setRecords(data || []);
   }, [data, setRecords]);
 
   useEffect(() => {

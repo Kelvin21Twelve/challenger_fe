@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
-import { faClose } from "@fortawesome/free-solid-svg-icons";
 import { Modal, Form, Table, Input, Select, Button } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faClose } from "@fortawesome/free-solid-svg-icons";
+import { useEffect } from "react";
 
-import { getPaymentMethod } from "@/utils";
+import { SearchBar } from "@/components/SearchBar";
+
+import { getPaymentMethod, useTableSearch } from "@/utils";
 import {
   usePaymentInsert,
   useJobCardPaymentsPrint,
@@ -29,6 +31,9 @@ export default function CreateJobCard({
 }) {
   const [form] = useForm();
   const payBy = useWatch("pay_by", form);
+
+  const { filteredData, isSearchLoading, setQueryValue, setRecords } =
+    useTableSearch(["amount", "pay_by", "remaining"]);
 
   const { mutate, data: response } = usePaymentInsert();
   const { data, isLoading, refetch } = useGetJobCardPaymentList(jobNo);
@@ -72,6 +77,10 @@ export default function CreateJobCard({
     if (response?.success) refetch();
   }, [response, refetch]);
 
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
+
   return (
     <Modal
       open={open}
@@ -84,11 +93,11 @@ export default function CreateJobCard({
         <div>
           <FiledSet label="All Payment List">
             <div>
-              <div className="flex justify-end items-center pb-2 gap-2">
-                <div className="font-semibold">Search: </div>
-                <div>
-                  <Input />
-                </div>
+              <div className="pb-2">
+                <SearchBar
+                  setQueryValue={setQueryValue}
+                  isSearchLoading={isSearchLoading}
+                />
               </div>
               <Table
                 rowId="id"
@@ -122,7 +131,7 @@ export default function CreateJobCard({
                 pagination={false}
                 scroll={{ y: 388 }}
                 loading={isLoading}
-                dataSource={data?.data || []}
+                dataSource={filteredData}
                 className="border-[#dfe0e1]"
               />
             </div>

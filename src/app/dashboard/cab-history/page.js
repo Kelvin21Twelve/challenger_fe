@@ -33,7 +33,7 @@ export default function Page() {
     ]);
 
   useEffect(() => {
-    setRecords(data?.data || []);
+    setRecords(data || []);
   }, [data, setRecords]);
 
   return (
