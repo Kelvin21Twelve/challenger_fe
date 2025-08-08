@@ -101,13 +101,13 @@ export default function Page() {
                   <Button
                     size="small"
                     type="primary"
+                    icon={<PencilIcon />}
                     onClick={() => {
                       setCustomerDataId(item.id);
                       setIsCreateCustomerModalOpen(true);
                     }}
                   >
-                    <PencilIcon />
-                    <div>Edit</div>
+                    Edit
                   </Button>
                 ),
               }
@@ -123,14 +123,14 @@ export default function Page() {
                     danger
                     size="small"
                     type="primary"
+                    icon={<TrashIcon />}
                     onClick={() =>
                       showConfirmBox().then(
                         ({ isConfirmed }) => isConfirmed && mutate(item.id),
                       )
                     }
                   >
-                    <TrashIcon />
-                    <div>Delete</div>
+                    Delete
                   </Button>
                 ),
               }

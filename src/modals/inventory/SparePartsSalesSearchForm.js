@@ -144,12 +144,13 @@ export default function SparePartsSalesSearchFormModal({
               render: (_, item) => (
                 <Button
                   type="primary"
+                  size="small"
                   onClick={() => {
                     onAddItem(item);
                     handleClose();
                   }}
                 >
-                  <div>Add</div>
+                  Add
                 </Button>
               ),
             },

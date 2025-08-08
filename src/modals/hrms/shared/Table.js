@@ -44,17 +44,16 @@ export function ModalTable({
               <ViewIcon />
             </Button>
             <Button
+              danger
               size="small"
               type="primary"
-              className="!bg-[#dc3545] [&_svg]:w-[20px]"
+              icon={<FontAwesomeIcon icon={faTrash} />}
               onClick={() =>
                 showConfirmBox().then(
                   ({ isConfirmed }) => isConfirmed && handleDelete(item.id),
                 )
               }
-            >
-              <FontAwesomeIcon icon={faTrash} />
-            </Button>
+            />
           </div>
         ),
       },

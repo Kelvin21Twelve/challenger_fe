@@ -260,13 +260,11 @@ export default function Page() {
                 dataIndex: "action",
                 render: (_, item) => (
                   <Button
-                    type="primary"
                     size="small"
+                    type="primary"
+                    icon={<ViewIcon />}
                     onClick={() => setInvoiceNo(item?.inv_no || "")}
-                  >
-                    <ViewIcon />
-                    <span>View</span>
-                  </Button>
+                  />
                 ),
               },
             ]}
@@ -339,14 +337,13 @@ export default function Page() {
                 danger
                 size="small"
                 type="primary"
+                icon={<TrashIcon />}
                 onClick={() =>
                   setRecords((prev) =>
                     prev.filter((record) => record.uuid != item.uuid),
                   )
                 }
-              >
-                <TrashIcon />
-              </Button>
+              />
             ),
           },
         ]}

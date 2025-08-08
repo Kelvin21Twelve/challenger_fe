@@ -32,6 +32,10 @@ body {
   height: 35px !important;
 }
 
+.ant-btn-sm {
+  min-width: 32px;
+}
+
 .ant-table .ant-table-tbody .ant-table-row:nth-child(odd) {
   background: #f2f2f2;
 }

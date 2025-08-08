@@ -131,15 +131,15 @@ export default function Page() {
                 dataIndex: "edit",
                 render: (_, item) => (
                   <Button
-                    type="primary"
                     size="small"
+                    type="primary"
+                    icon={<PencilIcon />}
                     onClick={() => {
                       setDataId(item.id);
                       setIsCreateCarOpen(true);
                     }}
                   >
-                    <PencilIcon />
-                    <div>Edit</div>
+                    Edit
                   </Button>
                 ),
               }
@@ -154,6 +154,7 @@ export default function Page() {
                     danger
                     size="small"
                     type="primary"
+                    icon={<TrashIcon />}
                     onClick={() =>
                       showConfirmBox().then(
                         ({ isConfirmed }) =>
@@ -161,8 +162,7 @@ export default function Page() {
                       )
                     }
                   >
-                    <TrashIcon />
-                    <div>Delete</div>
+                    Delete
                   </Button>
                 ),
               }

@@ -155,23 +155,22 @@ export default function UsedSpareParts({ onClickAddNew, jobId }) {
                   <Button
                     size="small"
                     type="primary"
+                    icon={<PencilIcon />}
                     onClick={() => setModalData(item)}
-                  >
-                    <PencilIcon />
-                  </Button>
+                  />
+
                   <Button
                     danger
                     size="small"
                     type="primary"
+                    icon={<TrashIcon />}
                     onClick={() =>
                       showConfirmBox().then(
                         ({ isConfirmed }) =>
                           isConfirmed && setDeleteId(item.id),
                       )
                     }
-                  >
-                    <TrashIcon />
-                  </Button>
+                  />
                 </div>
               ),
             },

@@ -23,10 +23,15 @@ export default function GlobalWrapper({ children }) {
               fontWeightStrong: 700,
             },
             Button: {
-              fontSize: 16,
+              contentFontSize: 16,
+              contentFontSizeSM: 14,
             },
             Modal: {
               fontSizeHeading5: 20,
+            },
+            DatePicker: {
+              colorTextDisabled: "#495057",
+              colorBgContainerDisabled: "rgb(233,236,239)",
             },
             Input: {
               colorTextDisabled: "#495057",

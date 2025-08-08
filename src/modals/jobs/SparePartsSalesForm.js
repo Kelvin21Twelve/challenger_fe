@@ -253,15 +253,14 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
         <Button
           size="small"
           type="primary"
-          className="!bg-[#28a745]"
+          icon={
+            <div className="pt-0.5">
+              <PlusIcon />
+            </div>
+          }
           onClick={() => setAddItemFormOpen(true)}
         >
-          <div className="flex gap-1.5 items-center">
-            <span className="[&_svg]:w-5 [&_svg]:h-5">
-              <PlusIcon />
-            </span>
-            <span className="text-sm">Add New Item</span>
-          </div>
+          Add New Item
         </Button>
       </div>
 
@@ -308,9 +307,10 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             dataIndex: "engine_type",
             render: (_, record) => (
               <Button
+                danger
                 size="small"
                 type="primary"
-                className="!bg-[#dc3545] !w-10"
+                icon={<TrashIcon />}
                 onClick={() =>
                   showConfirmBox().then(
                     ({ isConfirmed }) =>
@@ -320,9 +320,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
                       ),
                   )
                 }
-              >
-                <TrashIcon />
-              </Button>
+              />
             ),
           },
         ]}

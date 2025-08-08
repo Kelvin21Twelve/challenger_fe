@@ -337,10 +337,9 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
                 <Button
                   size="small"
                   type="primary"
+                  icon={<SearchIcon />}
                   onClick={() => setJobCardDetails(item)}
-                >
-                  <SearchIcon />
-                </Button>
+                />
               ),
             },
             {

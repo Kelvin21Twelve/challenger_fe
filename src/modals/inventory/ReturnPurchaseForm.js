@@ -185,7 +185,11 @@ export default function ReturnPurchaseFormModal({
               sorter: (a, b) => String(a.inv_no).localeCompare(b.inv_no),
 
               render: (_, item) => (
-                <Button onClick={() => setViewData(item)} type="primary">
+                <Button
+                  onClick={() => setViewData(item)}
+                  type="primary"
+                  size="small"
+                >
                   View
                 </Button>
               ),
@@ -207,6 +211,7 @@ export default function ReturnPurchaseFormModal({
 
                 return condition ? (
                   <Button
+                    size="small"
                     type="primary"
                     onClick={() => {
                       onAddPurchase(item);

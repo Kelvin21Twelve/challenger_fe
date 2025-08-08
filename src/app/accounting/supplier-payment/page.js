@@ -95,13 +95,14 @@ export default function Page() {
             render: (_, item) =>
               item?.status === "pending" && (
                 <Button
+                  size="small"
                   type="primary"
                   onClick={() => {
                     setModelData(item);
                     setIsOpenForm(true);
                   }}
                 >
-                  <div>Pay</div>
+                  Pay
                 </Button>
               ),
           },

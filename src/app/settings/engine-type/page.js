@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, useMemo } from "react";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import CreateEditEngineType from "@/modals/settings/CreateEditEngineType";
@@ -26,11 +26,16 @@ export default function Page() {
   const [modalData, setModalData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
 
-  const updatedData = data?.data?.map((item) => ({
-    ...item,
-    make_name: makeData?.data?.find((make) => make.id == item.make)?.make,
-    model_name: modelData?.data?.find((model) => model.id == item.model)?.model,
-  }));
+  const updatedData = useMemo(
+    () =>
+      data?.data?.map((item) => ({
+        ...item,
+        make_name: makeData?.data?.find((make) => make.id == item.make)?.make,
+        model_name: modelData?.data?.find((model) => model.id == item.model)
+          ?.model,
+      })),
+    [data?.data, makeData?.data, modelData?.data],
+  );
 
   const { setRecords, filteredData, isSearchLoading, setQueryValue } =
     useTableSearch(["make_name", "model_name", "engine_type", "liter"]);
@@ -106,14 +111,15 @@ export default function Page() {
                 dataIndex: "edit",
                 render: (_, item) => (
                   <Button
+                    size="small"
                     type="primary"
+                    icon={<PencilIcon />}
                     onClick={() => {
                       setModalData(item);
                       setIsPopupVisible(true);
                     }}
                   >
-                    <PencilIcon />
-                    <div>Edit</div>
+                    Edit
                   </Button>
                 ),
               }
@@ -126,16 +132,17 @@ export default function Page() {
                 dataIndex: "delete",
                 render: (_, item) => (
                   <Button
-                    type="primary"
                     danger
+                    size="small"
+                    type="primary"
+                    icon={<TrashIcon />}
                     onClick={() =>
                       showConfirmBox().then(({ isConfirmed }) =>
                         isConfirmed ? mutate(item.id) : null,
                       )
                     }
                   >
-                    <TrashIcon />
-                    <div>Delete</div>
+                    Delete
                   </Button>
                 ),
               }

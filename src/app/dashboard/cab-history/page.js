@@ -145,9 +145,13 @@ export default function Page() {
             title: "View",
             dataIndex: "edit",
             render: (_, item) => (
-              <Button type="primary" onClick={() => setJobId(item.id)}>
-                <ViewIcon />
-                <div>View</div>
+              <Button
+                size="small"
+                type="primary"
+                icon={<ViewIcon />}
+                onClick={() => setJobId(item.id)}
+              >
+                View
               </Button>
             ),
           },

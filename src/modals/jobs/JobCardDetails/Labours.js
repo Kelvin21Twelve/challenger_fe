@@ -243,25 +243,23 @@ export default function JobCardLabours({
               render: (_, item) => (
                 <div className="flex gap-1">
                   <Button
-                    type="primary"
                     size="small"
+                    type="primary"
+                    icon={<PencilIcon />}
                     onClick={() => setEditData(item)}
-                  >
-                    <PencilIcon />
-                  </Button>
+                  />
                   <Button
                     danger
                     size="small"
                     type="primary"
+                    icon={<TrashIcon />}
                     onClick={() =>
                       showConfirmBox().then(
                         ({ isConfirmed }) =>
                           isConfirmed && setDeleteId(item.id),
                       )
                     }
-                  >
-                    <TrashIcon />
-                  </Button>
+                  />
                 </div>
               ),
             },

@@ -79,14 +79,15 @@ export default function Page() {
                 dataIndex: "edit",
                 render: (_, item) => (
                   <Button
+                    size="small"
                     type="primary"
+                    icon={<PencilIcon />}
                     onClick={() => {
                       setInvoiceTypeData(item);
                       setIsPopupVisible(true);
                     }}
                   >
-                    <PencilIcon />
-                    <div>Edit</div>
+                    Edit
                   </Button>
                 ),
               }
@@ -99,8 +100,10 @@ export default function Page() {
                 dataIndex: "delete",
                 render: (_, item) => (
                   <Button
-                    type="primary"
                     danger
+                    size="small"
+                    type="primary"
+                    icon={<TrashIcon />}
                     onClick={() =>
                       showConfirmBox().then(
                         ({ isConfirmed }) =>
@@ -108,8 +111,7 @@ export default function Page() {
                       )
                     }
                   >
-                    <TrashIcon />
-                    <div>Delete</div>
+                    Delete
                   </Button>
                 ),
               }

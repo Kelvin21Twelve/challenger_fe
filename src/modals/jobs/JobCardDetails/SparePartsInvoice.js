@@ -100,14 +100,13 @@ export default function SparePartsInvoice({ jobId }) {
                   danger
                   size="small"
                   type="primary"
+                  icon={<TrashIcon />}
                   onClick={() =>
                     showConfirmBox().then(
                       ({ isConfirmed }) => isConfirmed && setDeleteId(item.id),
                     )
                   }
-                >
-                  <TrashIcon />
-                </Button>
+                />
               ),
             },
           ]}

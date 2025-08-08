@@ -122,7 +122,7 @@ export function EmployeeForm({ form, isFormLock, onSubmit }) {
             name="password"
             rules={[{ required: true, message: "This field is required" }]}
           >
-            <Input placeholder="Password" />
+            <Input placeholder="Password" type="password" />
           </Item>
 
           <Item
