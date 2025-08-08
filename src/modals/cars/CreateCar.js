@@ -20,6 +20,7 @@ export default function CreateCar({
   open,
   dataId,
   onClose,
+  parentData,
   refetchCars,
   setResponse,
   isReadOnly = false,
@@ -172,6 +173,10 @@ export default function CreateCar({
       handleClose();
     }
   }, [handleClose, insertUpdateResponse, refetchCars, setResponse]);
+
+  useEffect(() => {
+    if (parentData) form.setFieldsValue(parentData);
+  }, [form, parentData]);
 
   return (
     <Modal
@@ -423,7 +428,7 @@ export default function CreateCar({
                     })) || []
                   }
                   disabled={isReadOnly}
-                  placeholder="Vehicle Make"
+                  placeholder="Customer"
                   filterOption={(input = "", { label = "" } = {}) =>
                     label.toLowerCase().includes(input.toLowerCase())
                   }

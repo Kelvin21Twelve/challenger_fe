@@ -1,12 +1,15 @@
 "use client";
 
 import Swal from "sweetalert2";
-import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form, Select } from "antd";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { SearchIcon } from "@/assets/icons";
+
+import CreateCarModal from "@/modals/cars/CreateCar";
+import CreateCustomerModal from "@/modals/customers/CreateCustomer";
 
 import {
   useGetCab,
@@ -20,6 +23,8 @@ const { Item, useForm, useWatch } = Form;
 function SearchForm({ searchCabMutate }) {
   const [form] = useForm();
   const customerSearchValue = useWatch("customer_search", form);
+
+  const [customerOpen, setCustomerOpen] = useState(false);
 
   const { data, isLoading: customerLoading } = useSyncDbQuery("Customer");
   const customers = data?.data || [];
@@ -42,52 +47,116 @@ function SearchForm({ searchCabMutate }) {
   };
 
   return (
-    <Form form={form} layout="vertical" onFinish={handleFinish}>
-      <div className="flex items-start gap-x-8">
-        <div className="flex items-start gap-2.5">
-          <div className="grow">
-            <Item name="customer_search" label="Customer" className="w-72">
-              <Select
-                showSearch
-                size="large"
-                placeholder="Customer"
-                loading={customerLoading}
-                options={customers.map(({ cust_name, id }) => ({
-                  label: cust_name,
-                  value: id,
-                }))}
-                filterOption={(input = "", { label = "" } = {}) =>
-                  label.toLowerCase().includes(input.toLowerCase())
-                }
-              />
-            </Item>
+    <div>
+      <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <div className="flex items-start gap-x-8">
+          <div className="flex items-start gap-2.5">
+            <div className="grow">
+              <Item name="customer_search" label="Customer" className="w-72">
+                <Select
+                  showSearch
+                  size="large"
+                  placeholder="Customer"
+                  loading={customerLoading}
+                  options={customers.map(({ cust_name, id }) => ({
+                    label: cust_name,
+                    value: id,
+                  }))}
+                  filterOption={(input = "", { label = "" } = {}) =>
+                    label.toLowerCase().includes(input.toLowerCase())
+                  }
+                />
+              </Item>
+            </div>
+
+            <Button
+              size="small"
+              type="primary"
+              className="mt-8 w-9"
+              disabled={customerLoading}
+              onClick={() => setCustomerOpen(true)}
+            >
+              <FontAwesomeIcon icon={faPlus} />
+            </Button>
           </div>
 
-          <Button type="primary" size="small" className="mt-8 w-9">
-            <FontAwesomeIcon icon={faPlus} />
-          </Button>
+          <Item name="phone_search" label="Phone">
+            <Input placeholder="Phone" size="large" />
+          </Item>
+
+          <Item name="plate_no_search" label="Plate No">
+            <Input placeholder="Plate No" size="large" />
+          </Item>
+
+          <div className="pt-8">
+            <Button type="primary" size="small" htmlType="submit">
+              <SearchIcon />
+            </Button>
+          </div>
         </div>
+      </Form>
 
-        <Item name="phone_search" label="Phone">
-          <Input placeholder="Phone" size="large" />
-        </Item>
-
-        <Item name="plate_no_search" label="Plate No">
-          <Input placeholder="Plate No" size="large" />
-        </Item>
-
-        <div className="pt-8">
-          <Button type="primary" size="small" htmlType="submit">
-            <SearchIcon />
-          </Button>
-        </div>
-      </div>
-    </Form>
+      <CreateCustomerModal
+        open={customerOpen}
+        onClose={() => setCustomerOpen(false)}
+        setResponse={(data) =>
+          setTimeout(() => {
+            form.setFieldValue("customer_search", data?.id);
+            form.submit();
+          }, 500)
+        }
+      />
+    </div>
   );
 }
 
-function CreateForm({ form, handleFinish, data }) {
+function CreateForm({ form, handleFinish, data, onOpenVehicle }) {
   const vehicleId = useWatch("vehicle", form);
+  const { id: customerId } = data?.customer || {};
+
+  const { data: carMake } = useSyncDbQuery("CarMake");
+  const { data: carAgency } = useSyncDbQuery("Agency");
+  const { data: vehicles, isLoading: vehicleLoading } =
+    useSyncDbQuery("Vehicle");
+  const { data: carColor } = useSyncDbQuery("CarColor");
+  const { data: carModel } = useSyncDbQuery("CarModel");
+  const { data: carEngine } = useSyncDbQuery("CarEngine");
+
+  const customerVehicles = useMemo(
+    () => vehicles?.data?.filter((item) => item.customer == customerId),
+    [customerId, vehicles?.data],
+  );
+
+  const customerVehicleWithNames = useMemo(
+    () =>
+      customerVehicles?.map((item) => ({
+        ...item,
+        car_agency_name: carAgency?.data?.find(
+          (agency) => agency.id == item.car_make,
+        )?.agency,
+        car_engine_type_name: carEngine?.data?.find(
+          (engine) => engine.id == item.car_engine,
+        )?.engine_type,
+        car_make_name: carMake?.data?.find((make) => make.id == item.car_view)
+          ?.make,
+        car_model_name: carModel?.data?.find(
+          (model) => model.id == item.car_type,
+        )?.model,
+        car_color_name: carColor?.data?.find(
+          (color) => color.id == item.car_color,
+        )?.color,
+      })) || [],
+    [carAgency, carColor, carEngine, carMake, carModel, customerVehicles],
+  );
+
+  const vehicleOptions = useMemo(
+    () =>
+      customerVehicleWithNames?.map((item) => ({
+        label: `${item.car_make_name} - ${item.car_model_name} - ${item.car_engine_type_name}`,
+        value: item.id,
+      })) || [],
+    [customerVehicleWithNames],
+  );
 
   const { data: availableCabList, isLoading: cabsLoading } = useGetCab("");
 
@@ -113,19 +182,31 @@ function CreateForm({ form, handleFinish, data }) {
 
   useEffect(() => {
     if (vehicleId) {
-      const { vehicle } = data || {};
-      const item = vehicle?.find((item) => item.id == vehicleId);
-      const { agency, color, type, model, plate_no, view, engine } = item || {};
+      const item = customerVehicleWithNames?.find(
+        (item) => item.id == vehicleId,
+      );
 
-      form.setFieldValue("view", view?.make);
-      form.setFieldValue("model_year", model);
-      form.setFieldValue("model", type?.model);
-      form.setFieldValue("plate_no", plate_no);
-      form.setFieldValue("color", color?.color);
-      form.setFieldValue("agency", agency?.agency);
-      form.setFieldValue("engine", engine?.engine_type);
+      if (item) {
+        const {
+          model,
+          plate_no,
+          car_make_name,
+          car_model_name,
+          car_color_name,
+          car_agency_name,
+          car_engine_type_name,
+        } = item || {};
+
+        form.setFieldValue("model_year", model);
+        form.setFieldValue("plate_no", plate_no);
+        form.setFieldValue("view", car_make_name);
+        form.setFieldValue("model", car_model_name);
+        form.setFieldValue("color", car_color_name);
+        form.setFieldValue("agency", car_agency_name);
+        form.setFieldValue("engine", car_engine_type_name);
+      }
     }
-  }, [data, form, vehicleId]);
+  }, [customerVehicleWithNames, data, form, vehicleId]);
 
   useEffect(() => {
     if (Array.isArray(availableCabList) && availableCabList.length > 0) {
@@ -137,9 +218,9 @@ function CreateForm({ form, handleFinish, data }) {
   return (
     <Form form={form} layout="vertical" onFinish={handleFinish}>
       <div className="grid grid-cols-2 gap-y-0 gap-x-8">
-        <Item name="customer_id" hidden />
         <Item name="view" hidden />
         <Item name="engine" hidden />
+        <Item name="customer_id" hidden />
 
         <Item
           name="cab_no"
@@ -190,20 +271,21 @@ function CreateForm({ form, handleFinish, data }) {
             rules={[{ required: true, message: "This field is required" }]}
           >
             <Select
-              placeholder="Vehicle"
               size="large"
-              options={
-                data?.vehicle?.map(({ id, view, type, engine }) => ({
-                  label: `${view.make} - ${type.model} - ${engine.engine_type}`,
-                  value: id,
-                })) || []
-              }
+              placeholder="Vehicle"
+              loading={vehicleLoading}
+              options={vehicleOptions}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
             />
           </Item>
-          <Button type="primary" className="mt-8" disabled={!data?.customer}>
+          <Button
+            type="primary"
+            className="mt-8"
+            onClick={onOpenVehicle}
+            disabled={vehicleLoading || !customerId}
+          >
             <FontAwesomeIcon icon={faPlus} />
           </Button>
         </div>
@@ -229,6 +311,7 @@ function CreateForm({ form, handleFinish, data }) {
 }
 
 export default function CreateJobCard({ open, onClose, onRefetch }) {
+  const [createCarModal, setCreateCarModal] = useState(false);
   const [form] = useForm();
 
   const { data: searchResponse, mutate: searchCabMutate } =
@@ -274,6 +357,8 @@ export default function CreateJobCard({ open, onClose, onRefetch }) {
     }
   }, [handleClose, onRefetch, response]);
 
+  const customerData = !!searchResponse?.success ? searchResponse : null;
+
   return (
     <Modal
       title="Create Job Card"
@@ -296,11 +381,23 @@ export default function CreateJobCard({ open, onClose, onRefetch }) {
       ]}
     >
       <SearchForm searchCabMutate={searchCabMutate} />
+
       <hr />
+
       <CreateForm
         form={form}
+        data={customerData}
         handleFinish={handleFinish}
-        data={!!searchResponse?.success ? searchResponse : null}
+        onOpenVehicle={() => setCreateCarModal(true)}
+      />
+
+      <CreateCarModal
+        open={createCarModal}
+        onClose={() => setCreateCarModal(false)}
+        parentData={{ customer: String(customerData?.customer?.id || "") }}
+        setResponse={(data) =>
+          setTimeout(() => form.setFieldValue("vehicle", data?.id), 500)
+        }
       />
     </Modal>
   );

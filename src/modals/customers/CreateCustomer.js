@@ -12,7 +12,7 @@ export default function CreateCustomer({
   open,
   dataId,
   onClose,
-  successCallback,
+  setResponse,
   isReadOnly = false,
 }) {
   const [form] = useForm();
@@ -62,11 +62,12 @@ export default function CreateCustomer({
   }, [form, response]);
 
   useEffect(() => {
-    if (response?.success) {
+    const { success, data } = response || {};
+    if (success) {
+      setResponse?.(data);
       handleClose();
-      successCallback?.(response?.data);
     }
-  }, [handleClose, response, successCallback]);
+  }, [handleClose, response, setResponse]);
 
   return (
     <Modal
