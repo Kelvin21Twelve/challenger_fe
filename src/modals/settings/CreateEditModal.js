@@ -8,7 +8,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
-export default function CreateEditModal({ open, onClose, data }) {
+export default function CreateEditModal({ open, onClose, data, setResponse }) {
   const [form] = useForm();
 
   const { data: modelData } = useSyncDbQuery("CarModel");
@@ -21,7 +21,7 @@ export default function CreateEditModal({ open, onClose, data }) {
     reset,
   } = useCommonInsertUpdate("model", "CarModel");
 
-  const isEdit = !!data;
+  const isEdit = !!data?.id;
   const isSuccess = !!response?.success;
   const isLoading = isPending && !isSuccess && !isError;
 
@@ -38,8 +38,11 @@ export default function CreateEditModal({ open, onClose, data }) {
   }, [data, form]);
 
   useEffect(() => {
-    if (isSuccess) handleClose();
-  }, [handleClose, isSuccess]);
+    if (isSuccess) {
+      setResponse?.(response?.data);
+      handleClose();
+    }
+  }, [handleClose, isSuccess, response, setResponse]);
 
   useEffect(() => {
     handle422Errors(form, response);

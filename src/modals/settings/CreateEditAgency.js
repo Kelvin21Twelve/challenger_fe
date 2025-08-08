@@ -8,7 +8,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
-export default function CreateEditAgency({ open, onClose, data }) {
+export default function CreateEditAgency({ open, onClose, data, setResponse }) {
   const [form] = useForm();
 
   const { data: agency } = useSyncDbQuery("Agency");
@@ -33,8 +33,11 @@ export default function CreateEditAgency({ open, onClose, data }) {
   }, [data, form]);
 
   useEffect(() => {
-    if (isSuccess) handleClose();
-  }, [handleClose, isSuccess]);
+    if (isSuccess) {
+      setResponse?.(response?.data);
+      handleClose();
+    }
+  }, [handleClose, isSuccess, response?.data, setResponse]);
 
   useEffect(() => {
     handle422Errors(form, response);

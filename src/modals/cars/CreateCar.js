@@ -7,6 +7,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
+import CreateEditMake from "@/modals/settings/CreateEditMake";
+import CreateEditModel from "@/modals/settings/CreateEditModal";
+import CreateEditColor from "@/modals/settings/CreateEditColor";
+import CreateEditAgency from "@/modals/settings/CreateEditAgency";
+import CreateEditEngineType from "@/modals/settings/CreateEditEngineType";
+
 const { TextArea } = Input;
 const { Item, useForm, useWatch } = Form;
 
@@ -15,6 +21,7 @@ export default function CreateCar({
   dataId,
   onClose,
   refetchCars,
+  setResponse,
   isReadOnly = false,
 }) {
   const [form] = useForm();
@@ -56,6 +63,11 @@ export default function CreateCar({
   const isLoading = isPending && !isSuccess && !isError;
 
   const [years, setYears] = useState([]);
+  const [makeDialogOpen, setMakeDialogOpen] = useState(false);
+  const [colorDialogOpen, setColorDialogOpen] = useState(false);
+  const [modelDialogOpen, setModelDialogOpen] = useState(false);
+  const [agencyDialogOpen, setAgencyDialogOpen] = useState(false);
+  const [engineTypeDialogOpen, setEngineTypeDialogOpen] = useState(false);
 
   const handleFinish = (values) => {
     const payload = {
@@ -71,20 +83,29 @@ export default function CreateCar({
     onClose();
   }, [form, onClose]);
 
+  const handleSetResponse = useCallback(
+    (item, formKey, itemKey) =>
+      setTimeout(
+        () => form.setFieldValue(formKey, String(item[itemKey] || "")),
+        500,
+      ),
+    [form],
+  );
+
   const getTitle = () => {
     if (isEdit) return isReadOnly ? "View Car" : "Edit Car";
     return "Create Car";
   };
 
   const filteredCarModels = useMemo(
-    () => carModels?.data?.filter((item) => item.make === selectedMake) || [],
+    () => carModels?.data?.filter((item) => item.make == selectedMake) || [],
     [carModels, selectedMake],
   );
 
   const filteredCarEngine = useMemo(
     () =>
       carEngines?.data?.filter(
-        (item) => item.model === selectedModel && item.make === selectedMake,
+        (item) => item.model == selectedModel && item.make == selectedMake,
       ) || [],
     [carEngines, selectedMake, selectedModel],
   );
@@ -143,11 +164,14 @@ export default function CreateCar({
   }, [filteredCarEngine, form, selectedModel, selectedMake]);
 
   useEffect(() => {
-    if (insertUpdateResponse?.success) {
+    const { success, data } = insertUpdateResponse || {};
+
+    if (success) {
+      setResponse?.(data);
       refetchCars?.();
       handleClose();
     }
-  }, [handleClose, insertUpdateResponse, refetchCars]);
+  }, [handleClose, insertUpdateResponse, refetchCars, setResponse]);
 
   return (
     <Modal
@@ -188,6 +212,7 @@ export default function CreateCar({
                 >
                   <Select
                     showSearch
+                    allowClear
                     options={
                       carMakes?.data?.map(({ id, make }) => ({
                         label: make,
@@ -204,8 +229,9 @@ export default function CreateCar({
                 <Button
                   size="small"
                   type="primary"
-                  className="mt-7 w-10"
+                  className="mt-7 w-9"
                   disabled={isReadOnly}
+                  onClick={() => setMakeDialogOpen(true)}
                 >
                   <FontAwesomeIcon icon={faPlus} />
                 </Button>
@@ -239,8 +265,9 @@ export default function CreateCar({
                 <Button
                   size="small"
                   type="primary"
-                  className="mt-7 w-10"
+                  className="mt-7 w-9"
                   disabled={isReadOnly}
+                  onClick={() => setModelDialogOpen(true)}
                 >
                   <FontAwesomeIcon icon={faPlus} />
                 </Button>
@@ -293,8 +320,9 @@ export default function CreateCar({
                 <Button
                   size="small"
                   type="primary"
-                  className="mt-7 w-10"
+                  className="mt-7 w-9"
                   disabled={isReadOnly}
+                  onClick={() => setEngineTypeDialogOpen(true)}
                 >
                   <FontAwesomeIcon icon={faPlus} />
                 </Button>
@@ -328,8 +356,9 @@ export default function CreateCar({
                 <Button
                   size="small"
                   type="primary"
-                  className="mt-7 w-10"
+                  className="mt-7 w-9"
                   disabled={isReadOnly}
+                  onClick={() => setAgencyDialogOpen(true)}
                 >
                   <FontAwesomeIcon icon={faPlus} />
                 </Button>
@@ -364,8 +393,9 @@ export default function CreateCar({
                 <Button
                   size="small"
                   type="primary"
-                  className="mt-7 w-10"
+                  className="mt-7 w-9"
                   disabled={isReadOnly}
+                  onClick={() => setColorDialogOpen(true)}
                 >
                   <FontAwesomeIcon icon={faPlus} />
                 </Button>
@@ -435,6 +465,41 @@ export default function CreateCar({
           </div>
         )}
       </div>
+
+      <CreateEditMake
+        open={makeDialogOpen}
+        onClose={() => setMakeDialogOpen(false)}
+        setResponse={(data) => handleSetResponse(data, "car_view", "id")}
+      />
+
+      <CreateEditModel
+        open={modelDialogOpen}
+        onClose={() => setModelDialogOpen(false)}
+        data={{ make: form.getFieldValue("car_view") }}
+        setResponse={(data) => handleSetResponse(data, "car_type", "id")}
+      />
+
+      <CreateEditEngineType
+        open={engineTypeDialogOpen}
+        data={{
+          make: form.getFieldValue("car_view"),
+          model: form.getFieldValue("car_type"),
+        }}
+        onClose={() => setEngineTypeDialogOpen(false)}
+        setResponse={(data) => handleSetResponse(data, "car_engine", "id")}
+      />
+
+      <CreateEditAgency
+        open={agencyDialogOpen}
+        onClose={() => setAgencyDialogOpen(false)}
+        setResponse={(data) => handleSetResponse(data, "car_make", "id")}
+      />
+
+      <CreateEditColor
+        open={colorDialogOpen}
+        onClose={() => setColorDialogOpen(false)}
+        setResponse={(data) => handleSetResponse(data, "car_color", "id")}
+      />
     </Modal>
   );
 }

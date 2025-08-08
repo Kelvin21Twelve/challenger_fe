@@ -8,7 +8,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
-export default function CreateEditColor({ open, onClose, data }) {
+export default function CreateEditColor({ open, onClose, data, setResponse }) {
   const [form] = useForm();
 
   const { data: colors } = useSyncDbQuery("CarColor");
@@ -20,7 +20,7 @@ export default function CreateEditColor({ open, onClose, data }) {
     data: response,
   } = useCommonInsertUpdate("color", "CarColor");
 
-  const isEdit = !!data;
+  const isEdit = !!data?.id;
   const isSuccess = !!response?.success;
   const isLoading = isPending && !isSuccess && !isError;
 
@@ -34,10 +34,10 @@ export default function CreateEditColor({ open, onClose, data }) {
 
   useEffect(() => {
     if (isSuccess) {
-      form.resetFields();
+      setResponse?.(response?.data);
       handleClose();
     }
-  }, [form, handleClose, isSuccess]);
+  }, [form, handleClose, isSuccess, response?.data, setResponse]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);

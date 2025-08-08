@@ -8,7 +8,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
-export default function CreateEditMake({ open, onClose, data }) {
+export default function CreateEditMake({ open, onClose, data, setResponse }) {
   const [form] = useForm();
 
   const { data: make } = useSyncDbQuery("CarMake");
@@ -34,8 +34,11 @@ export default function CreateEditMake({ open, onClose, data }) {
   }, [form, onClose, reset]);
 
   useEffect(() => {
-    if (isSuccess) handleClose();
-  }, [handleClose, isSuccess, response]);
+    if (isSuccess) {
+      setResponse?.(response?.data);
+      handleClose();
+    }
+  }, [handleClose, isSuccess, response, setResponse]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
@@ -45,7 +48,7 @@ export default function CreateEditMake({ open, onClose, data }) {
     handle422Errors(form, response);
   }, [form, response]);
 
-  const isEdit = !!data;
+  const isEdit = !!data?.id;
 
   return (
     <Modal

@@ -8,8 +8,13 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm, useWatch } = Form;
 
-export default function CreateEditEngineType({ open, onClose, data }) {
-  const isEdit = !!data;
+export default function CreateEditEngineType({
+  open,
+  data,
+  onClose,
+  setResponse,
+}) {
+  const isEdit = !!data?.id;
 
   const [form] = useForm();
   const makeValue = useWatch("make", form);
@@ -39,8 +44,11 @@ export default function CreateEditEngineType({ open, onClose, data }) {
   }, [form, onClose, reset]);
 
   useEffect(() => {
-    if (isSuccess) handleClose();
-  }, [form, handleClose, isSuccess]);
+    if (isSuccess) {
+      setResponse?.(response?.data);
+      handleClose();
+    }
+  }, [form, handleClose, isSuccess, response?.data, setResponse]);
 
   useEffect(() => {
     if (data) form.setFieldsValue(data);
