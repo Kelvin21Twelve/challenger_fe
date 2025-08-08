@@ -3,19 +3,24 @@
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
-import { useCommonInsertUpdate } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditJobTitle({ open, onClose, data }) {
   const [form] = useForm();
 
-  const isEdit = !!data;
-  const { isLoading, isSuccess, mutate, reset } = useCommonInsertUpdate(
-    "job_title",
-    "JobTitle",
-  );
+  const { data: jobTitle } = useSyncDbQuery("JobTitle");
+  const {
+    isLoading,
+    isSuccess,
+    mutate,
+    reset,
+    data: response,
+  } = useCommonInsertUpdate("job_title", "JobTitle");
 
+  const isEdit = !!data;
   const handleFinish = (values) => mutate(values);
 
   const handleClose = useCallback(() => {
@@ -31,6 +36,10 @@ export default function CreateEditJobTitle({ open, onClose, data }) {
   useEffect(() => {
     if (isSuccess) handleClose();
   }, [handleClose, isSuccess]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -57,7 +66,35 @@ export default function CreateEditJobTitle({ open, onClose, data }) {
         <Item
           name="job_title"
           label="Job Title"
-          rules={[{ required: true, message: "This field is required" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Job Title is already exist",
+              validator: (_, value) => {
+                const fieldValue = String(value).trim().toLowerCase();
+                const isExist = jobTitle?.data?.some(
+                  (item) =>
+                    String(item?.job_title)
+                      .toLowerCase()
+                      .localeCompare?.(fieldValue) === 0,
+                );
+
+                let flag = true;
+                if (isEdit && data?.job_title) {
+                  const condition =
+                    String(data?.job_title)
+                      .toLowerCase()
+                      .localeCompare(fieldValue) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error())
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input size="large" placeholder="Job Title" />
         </Item>

@@ -3,7 +3,8 @@
 import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
-import { useCommonInsertUpdate } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { TextArea } = Input;
 const { Item, useForm } = Form;
@@ -11,10 +12,14 @@ const { Item, useForm } = Form;
 export default function CreateEditVacationType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { reset, mutate, isLoading, isSuccess } = useCommonInsertUpdate(
-    "vac_type",
-    "VacationType",
-  );
+  const { data: visaType } = useSyncDbQuery("VacType");
+  const {
+    reset,
+    mutate,
+    isLoading,
+    isSuccess,
+    data: response,
+  } = useCommonInsertUpdate("vac_type", "VacType");
 
   const handleFinish = (value) => mutate(value);
 
@@ -31,6 +36,10 @@ export default function CreateEditVacationType({ open, onClose, data }) {
   useEffect(() => {
     if (data) form.setFieldsValue(data);
   }, [data, form]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   const isEdit = !!data;
 
@@ -60,7 +69,35 @@ export default function CreateEditVacationType({ open, onClose, data }) {
         <Item
           name="name"
           label="Name"
-          rules={[{ required: true, message: "This field is required" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Name already exists",
+              validator: (_, value) => {
+                const fieldValue = String(value).trim().toLowerCase();
+                const isExist = visaType?.data?.some(
+                  (item) =>
+                    String(item?.name)
+                      .toLowerCase()
+                      .localeCompare?.(fieldValue) === 0,
+                );
+
+                let flag = true;
+                const { name } = data || {};
+
+                if (isEdit && name) {
+                  const condition =
+                    String(name).toLowerCase().localeCompare(fieldValue) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error())
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input size="large" placeholder="Name" />
         </Item>

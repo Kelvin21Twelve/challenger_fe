@@ -4,7 +4,7 @@ import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Input } from "antd";
 
 import { handle422Errors } from "@/utils";
-import { useCommonInsertUpdate } from "@/queries";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 const { TextArea } = Input;
@@ -12,7 +12,7 @@ const { TextArea } = Input;
 export default function CreateEditSupplier({ open, onClose, data }) {
   const [form] = useForm();
 
-  const isEdit = !!data;
+  const { data: supplier } = useSyncDbQuery("Supplier");
   const {
     data: response,
     isLoading,
@@ -21,6 +21,7 @@ export default function CreateEditSupplier({ open, onClose, data }) {
     reset,
   } = useCommonInsertUpdate("supplier", "Supplier");
 
+  const isEdit = !!data;
   const handleFinish = (values) => mutate(values);
 
   const handleClose = useCallback(() => {
@@ -66,35 +67,63 @@ export default function CreateEditSupplier({ open, onClose, data }) {
         <Item
           name="name"
           label="Name"
-          rules={[{ required: true, message: "Please enter name" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Name is already exist",
+              validator: (_, value) => {
+                const fieldValue = String(value).trim().toLowerCase();
+                const isExist = supplier?.data?.some(
+                  (item) =>
+                    String(item?.name)
+                      .toLowerCase()
+                      .localeCompare?.(fieldValue) === 0,
+                );
+
+                let flag = true;
+                if (isEdit && data?.name) {
+                  const condition =
+                    String(data?.name)
+                      .toLowerCase()
+                      .localeCompare(fieldValue) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error())
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input size="large" placeholder="Name" />
         </Item>
         <Item
           name="phone"
           label="Phone"
-          rules={[{ required: true, message: "Please enter phone" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Phone" />
         </Item>
         <Item
           name="profit_perc"
           label="Profit Perc"
-          rules={[{ required: true, message: "Please enter profit perc" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Profit Perc" />
         </Item>
         <Item
           name="fax"
           label="Fax"
-          rules={[{ required: true, message: "Please enter fax" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Fax" />
         </Item>
         <Item
           name="account_no"
           label="Account No."
-          rules={[{ required: true, message: "Please enter account no" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Account No" />
         </Item>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
 import { handle422Errors } from "@/utils";
@@ -11,6 +11,7 @@ const { Item, useForm } = Form;
 export default function CreateEditModal({ open, onClose, data }) {
   const [form] = useForm();
 
+  const { data: modelData } = useSyncDbQuery("CarModel");
   const { data: makeData } = useSyncDbQuery("CarMake");
   const {
     data: response,
@@ -44,9 +45,18 @@ export default function CreateEditModal({ open, onClose, data }) {
     handle422Errors(form, response);
   }, [form, response]);
 
+  const makeOptions = useMemo(
+    () =>
+      makeData?.data?.map((item) => ({
+        label: item.make,
+        value: String(item.id),
+      })) || [],
+    [makeData?.data],
+  );
+
   return (
     <Modal
-      title={isEdit ? "Edit Modal" : "Create Modal"}
+      title={isEdit ? "Edit Model" : "Create Model"}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -75,12 +85,7 @@ export default function CreateEditModal({ open, onClose, data }) {
             showSearch
             size="large"
             placeholder="Make"
-            options={
-              makeData?.data?.map((item) => ({
-                label: item.make,
-                value: String(item.id),
-              })) || []
-            }
+            options={makeOptions}
             filterOption={(input = "", { label = "" } = {}) =>
               label.toLowerCase().includes(input.toLowerCase())
             }
@@ -108,7 +113,38 @@ export default function CreateEditModal({ open, onClose, data }) {
         <Item
           name="model"
           label="Model"
-          rules={[{ required: true, message: "This field is required" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Model already exists",
+              validator: (_, value) => {
+                const fieldValue = String(value).trim().toLowerCase();
+                const makeValue = form.getFieldValue("make");
+                const filteredModels =
+                  modelData?.data?.filter(({ make }) => make == makeValue) ||
+                  [];
+
+                const isExist = filteredModels.some(
+                  ({ model }) =>
+                    String(model).toLowerCase().localeCompare(fieldValue) === 0,
+                );
+
+                let flag = true;
+                if (isEdit && data?.model) {
+                  const condition =
+                    String(data?.model)
+                      .toLowerCase()
+                      .localeCompare(fieldValue) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error(""))
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input showSearch size="large" placeholder="Model" />
         </Item>

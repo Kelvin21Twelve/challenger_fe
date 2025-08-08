@@ -4,13 +4,14 @@ import { Button, Modal, Form, Input } from "antd";
 import { useCallback, useEffect } from "react";
 
 import { handle422Errors } from "@/utils";
-import { useCommonInsertUpdate } from "@/queries";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditVisaType({ open, onClose, data }) {
   const [form] = useForm();
 
+  const { data: visaType } = useSyncDbQuery("VisaType");
   const {
     reset,
     mutate,
@@ -68,7 +69,35 @@ export default function CreateEditVisaType({ open, onClose, data }) {
         <Item
           name="visa_type"
           label="Visa Type"
-          rules={[{ required: true, message: "Please enter Visa Type" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Visa Type is already exist",
+              validator: (_, value) => {
+                const fieldValue = String(value).trim().toLowerCase();
+                const isExist = visaType?.data?.some(
+                  (item) =>
+                    String(item?.visa_type)
+                      .toLowerCase()
+                      .localeCompare?.(fieldValue) === 0,
+                );
+
+                let flag = true;
+                if (isEdit && data?.visa_type) {
+                  const condition =
+                    String(data?.visa_type)
+                      .toLowerCase()
+                      .localeCompare(fieldValue) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error())
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input placeholder="Visa Type" />
         </Item>

@@ -18,7 +18,7 @@ const { Title } = Typography;
 
 export default function Page() {
   const { permissions } = useContext(UserContext);
-  const { mutate } = useCommonDelete("VacationType");
+  const { mutate } = useCommonDelete("VacType");
   const { data, isLoading } = useSyncDbQuery("VacType");
 
   const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(

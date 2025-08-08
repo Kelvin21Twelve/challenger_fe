@@ -3,19 +3,24 @@
 import { useEffect, useCallback } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
-import { useCommonInsertUpdate } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditInvoiceType({ open, onClose, data }) {
   const [form] = useForm();
 
-  const isEdit = !!data;
-  const { isLoading, isSuccess, mutate, reset } = useCommonInsertUpdate(
-    "invoicetype",
-    "InvoiceType",
-  );
+  const { data: invoice } = useSyncDbQuery("InvoiceType");
+  const {
+    isLoading,
+    isSuccess,
+    mutate,
+    reset,
+    data: response,
+  } = useCommonInsertUpdate("invoicetype", "InvoiceType");
 
+  const isEdit = !!data;
   const handleFinish = (values) => mutate(values);
 
   const handleClose = useCallback(() => {
@@ -31,6 +36,10 @@ export default function CreateEditInvoiceType({ open, onClose, data }) {
   useEffect(() => {
     if (isSuccess) handleClose();
   }, [handleClose, isSuccess]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -57,7 +66,35 @@ export default function CreateEditInvoiceType({ open, onClose, data }) {
         <Item
           name="type"
           label="Type"
-          rules={[{ required: true, message: "Please enter invoice type" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Invoice Type is already exist",
+              validator: (_, value) => {
+                const fieldValue = String(value).trim().toLowerCase();
+                const isExist = invoice?.data?.some(
+                  (item) =>
+                    String(item?.type)
+                      .toLowerCase()
+                      .localeCompare?.(fieldValue) === 0,
+                );
+
+                let flag = true;
+                if (isEdit && data?.type) {
+                  const condition =
+                    String(data?.type)
+                      .toLowerCase()
+                      .localeCompare(fieldValue) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error())
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input size="large" placeholder="Invoice Type" />
         </Item>

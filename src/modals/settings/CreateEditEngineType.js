@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useMemo } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
 import { handle422Errors } from "@/utils";
@@ -12,10 +12,12 @@ export default function CreateEditEngineType({ open, onClose, data }) {
   const isEdit = !!data;
 
   const [form] = useForm();
-  const selectedMakeId = useWatch("make", form);
+  const makeValue = useWatch("make", form);
+  const modelValue = useWatch("model", form);
 
   const { data: make } = useSyncDbQuery("CarMake");
   const { data: model } = useSyncDbQuery("CarModel");
+  const { data: engine } = useSyncDbQuery("CarEngine");
 
   const {
     reset,
@@ -48,8 +50,18 @@ export default function CreateEditEngineType({ open, onClose, data }) {
     handle422Errors(form, response);
   }, [form, response]);
 
-  const modelData =
-    model?.data?.filter((item) => item.make == selectedMakeId) || [];
+  const modelData = useMemo(
+    () => model?.data?.filter((item) => item.make == makeValue) || [],
+    [makeValue, model?.data],
+  );
+
+  useEffect(() => {
+    const condition = makeValue && modelValue && model?.data;
+    if (!condition) return;
+
+    if (!modelData.some((item) => item.id == modelValue))
+      form.setFieldValue("model");
+  }, [form, makeValue, model?.data, modelData, modelValue]);
 
   return (
     <Modal
@@ -76,7 +88,7 @@ export default function CreateEditEngineType({ open, onClose, data }) {
         <Item
           name="make"
           label="Make"
-          rules={[{ required: true, message: "Please enter make" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Select
             size="large"
@@ -96,7 +108,7 @@ export default function CreateEditEngineType({ open, onClose, data }) {
         <Item
           name="model"
           label="Model"
-          rules={[{ required: true, message: "Please enter model" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Select
             showSearch
@@ -117,7 +129,43 @@ export default function CreateEditEngineType({ open, onClose, data }) {
         <Item
           name="engine_type"
           label="Engine Type"
-          rules={[{ required: true, message: "Please enter engine type" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Engine type already exists",
+              validator: (_, value) => {
+                const makeValue = form.getFieldValue("make");
+                const modelValue = form.getFieldValue("model");
+                const filteredEngines =
+                  engine?.data?.filter(
+                    ({ make, model }) =>
+                      make == makeValue && model == modelValue,
+                  ) || [];
+
+                const isExist = filteredEngines.some(
+                  ({ engine_type }) =>
+                    String(engine_type)
+                      .toLowerCase()
+                      .localeCompare(String(value).toLowerCase()) === 0,
+                );
+
+                let flag = true;
+                const { engine_type } = data || {};
+                if (isEdit && engine_type) {
+                  const condition =
+                    String(engine_type)
+                      .toLowerCase()
+                      .localeCompare(value.toLowerCase()) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error(""))
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input size="large" placeholder="Engine Type" />
         </Item>

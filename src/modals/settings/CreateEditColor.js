@@ -4,13 +4,14 @@ import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
 import { handle422Errors } from "@/utils";
-import { useCommonInsertUpdate } from "@/queries";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditColor({ open, onClose, data }) {
   const [form] = useForm();
 
+  const { data: colors } = useSyncDbQuery("CarColor");
   const {
     reset,
     mutate,
@@ -71,7 +72,35 @@ export default function CreateEditColor({ open, onClose, data }) {
         <Item
           name="color"
           label="Color"
-          rules={[{ required: true, message: "Please enter color" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Color is already exist",
+              validator: (_, value) => {
+                const fieldValue = String(value).trim().toLowerCase();
+                const isExist = colors?.data?.some(
+                  (item) =>
+                    String(item?.color)
+                      .toLowerCase()
+                      .localeCompare?.(fieldValue) === 0,
+                );
+
+                let flag = true;
+                if (isEdit && data?.color) {
+                  const condition =
+                    String(data?.color)
+                      .toLowerCase()
+                      .localeCompare(fieldValue) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error())
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input size="large" placeholder="Color" />
         </Item>

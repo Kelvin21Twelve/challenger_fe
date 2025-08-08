@@ -74,19 +74,32 @@ export default function CreateEditMake({ open, onClose, data }) {
           rules={[
             {
               required: true,
-              message: "Please enter make",
+              message: "This field is required",
             },
             {
               message: "Make already exists",
               validator(_, value) {
-                const fieldValue = String(value).trim();
-                const hasData = !!make.data.find(
-                  (item) => item.make.localeCompare?.(fieldValue) === 0,
+                const fieldValue = String(value).trim().toLowerCase();
+                const isExist = make?.data?.some(
+                  (item) =>
+                    String(item.make)
+                      .toLowerCase()
+                      .localeCompare?.(fieldValue) === 0,
                 );
 
-                return !hasData
-                  ? Promise.resolve()
-                  : Promise.reject(new Error());
+                let flag = true;
+                if (isEdit && data?.make) {
+                  const condition =
+                    String(data?.make)
+                      .toLowerCase()
+                      .localeCompare(value.toLowerCase()) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error())
+                  : Promise.resolve();
               },
             },
           ]}

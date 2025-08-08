@@ -3,6 +3,7 @@
 import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Input } from "antd";
 
+import { handle422Errors } from "@/utils";
 import { useCreateEditRole } from "@/queries";
 
 const { TextArea } = Input;
@@ -17,7 +18,13 @@ export default function CreateEditDepartment({
   const [form] = useForm();
 
   const isEdit = !!data;
-  const { isSuccess, isLoading, mutate, reset } = useCreateEditRole();
+  const {
+    isSuccess,
+    isLoading,
+    mutate,
+    reset,
+    data: response,
+  } = useCreateEditRole();
 
   const handleFinish = (values) => mutate(values);
 
@@ -37,6 +44,10 @@ export default function CreateEditDepartment({
       handleClose();
     }
   }, [handleClose, isSuccess, onRefetch]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -62,14 +73,14 @@ export default function CreateEditDepartment({
         <Item
           name="name"
           label="Role Name"
-          rules={[{ required: true, message: "Please enter role name" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Role Name" />
         </Item>
         <Item
           name="description"
           label="Role Description"
-          rules={[{ required: true, message: "Please enter role description" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <TextArea rows={2} size="large" placeholder="Role Description" />
         </Item>

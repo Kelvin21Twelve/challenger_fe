@@ -28,6 +28,14 @@ export default function GlobalWrapper({ children }) {
             Modal: {
               fontSizeHeading5: 20,
             },
+            Input: {
+              colorTextDisabled: "#495057",
+              colorBgContainerDisabled: "rgb(233,236,239)",
+            },
+            Select: {
+              colorTextDisabled: "#495057",
+              colorBgContainerDisabled: "rgb(233,236,239)",
+            },
           },
         }}
       >

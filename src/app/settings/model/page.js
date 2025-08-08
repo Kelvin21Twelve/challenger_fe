@@ -34,10 +34,11 @@ export default function Page() {
     if (!permissions.includes("model-view")) redirect("/settings/engine-type");
   }, [permissions]);
 
-  const updatedData = data?.data?.map((item) => ({
-    ...item,
-    make_name: carMake?.data?.find((make) => make.id == item.make)?.make,
-  }));
+  const updatedData =
+    data?.data?.map((item) => ({
+      ...item,
+      make_name: carMake?.data?.find((make) => make.id == item.make)?.make,
+    })) || [];
 
   const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
     updatedData,

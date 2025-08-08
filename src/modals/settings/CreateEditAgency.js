@@ -3,17 +3,22 @@
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
-import { useCommonInsertUpdate } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditAgency({ open, onClose, data }) {
   const [form] = useForm();
 
-  const { isSuccess, mutate, reset, isLoading } = useCommonInsertUpdate(
-    "agency",
-    "Agency",
-  );
+  const { data: agency } = useSyncDbQuery("Agency");
+  const {
+    mutate,
+    reset,
+    isLoading,
+    isSuccess,
+    data: response,
+  } = useCommonInsertUpdate("agency", "Agency");
 
   const handleClose = useCallback(() => {
     form.resetFields();
@@ -30,6 +35,10 @@ export default function CreateEditAgency({ open, onClose, data }) {
   useEffect(() => {
     if (isSuccess) handleClose();
   }, [handleClose, isSuccess]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   const isEdit = !!data;
 
@@ -58,7 +67,35 @@ export default function CreateEditAgency({ open, onClose, data }) {
         <Item
           name="agency"
           label="Agency"
-          rules={[{ required: true, message: "Please enter agency" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Agency is already exist",
+              validator: (_, value) => {
+                const fieldValue = String(value).trim().toLowerCase();
+                const isExist = agency?.data?.some(
+                  (item) =>
+                    String(item?.agency)
+                      .toLowerCase()
+                      .localeCompare?.(fieldValue) === 0,
+                );
+
+                let flag = true;
+                if (isEdit && data?.agency) {
+                  const condition =
+                    String(data?.agency)
+                      .toLowerCase()
+                      .localeCompare(fieldValue) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error())
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input size="large" placeholder="Agency" />
         </Item>

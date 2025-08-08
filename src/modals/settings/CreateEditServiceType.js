@@ -3,13 +3,15 @@
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
-import { useCommonInsertUpdate } from "@/queries";
+import { handle422Errors } from "@/utils";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditServiceType({ open, onClose, data }) {
   const [form] = useForm();
 
+  const { data: serviceType } = useSyncDbQuery("LabourServiceType");
   const {
     mutate,
     isLoading,
@@ -33,6 +35,10 @@ export default function CreateEditServiceType({ open, onClose, data }) {
   useEffect(() => {
     if (isSuccess) handleClose();
   }, [handleClose, isSuccess]);
+
+  useEffect(() => {
+    handle422Errors(form, response);
+  }, [form, response]);
 
   return (
     <Modal
@@ -59,7 +65,35 @@ export default function CreateEditServiceType({ open, onClose, data }) {
         <Item
           name="type"
           label="Type"
-          rules={[{ required: true, message: "This field is required" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Service Type is already exist",
+              validator: (_, value) => {
+                const fieldValue = String(value).trim().toLowerCase();
+                const isExist = serviceType?.data?.some(
+                  (item) =>
+                    String(item?.type)
+                      .toLowerCase()
+                      .localeCompare?.(fieldValue) === 0,
+                );
+
+                let flag = true;
+                if (isEdit && data?.type) {
+                  const condition =
+                    String(data?.type)
+                      .toLowerCase()
+                      .localeCompare(fieldValue) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error())
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input size="large" placeholder="Service Type" />
         </Item>

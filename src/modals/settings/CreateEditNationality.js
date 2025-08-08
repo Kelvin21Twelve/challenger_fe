@@ -4,13 +4,14 @@ import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
 import { handle422Errors } from "@/utils";
-import { useCommonInsertUpdate } from "@/queries";
+import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
 export default function CreateEditNationality({ open, onClose, data }) {
   const [form] = useForm();
 
+  const { data: nationality } = useSyncDbQuery("Nationality");
   const {
     data: response,
     isPending,
@@ -68,7 +69,35 @@ export default function CreateEditNationality({ open, onClose, data }) {
         <Item
           name="nationality"
           label="Nationality"
-          rules={[{ required: true, message: "Please enter nationality" }]}
+          rules={[
+            { required: true, message: "This field is required" },
+            {
+              message: "Nationality is already exist",
+              validator: (_, value) => {
+                const fieldValue = String(value).trim().toLowerCase();
+                const isExist = nationality?.data?.some(
+                  (item) =>
+                    String(item?.nationality)
+                      .toLowerCase()
+                      .localeCompare?.(fieldValue) === 0,
+                );
+
+                let flag = true;
+                if (isEdit && data?.nationality) {
+                  const condition =
+                    String(data?.nationality)
+                      .toLowerCase()
+                      .localeCompare(fieldValue) === 0;
+
+                  if (condition) flag = false;
+                }
+
+                return isExist && flag
+                  ? Promise.reject(new Error())
+                  : Promise.resolve();
+              },
+            },
+          ]}
         >
           <Input size="large" placeholder="Nationality" />
         </Item>

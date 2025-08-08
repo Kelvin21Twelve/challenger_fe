@@ -13,6 +13,7 @@ const { Item, useForm } = Form;
 export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
   const [form] = useForm();
 
+  const { data: user } = useSyncDbQuery("User");
   const { data: roleData } = useSyncDbQuery("Role");
 
   const {
@@ -82,7 +83,35 @@ export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
           <Item
             name="name"
             label="Name"
-            rules={[{ required: true, message: "This field is required" }]}
+            rules={[
+              { required: true, message: "This field is required" },
+              {
+                message: "Name is already exist",
+                validator: (_, value) => {
+                  const fieldValue = String(value).trim().toLowerCase();
+                  const isExist = user?.data?.some(
+                    (item) =>
+                      String(item?.name)
+                        .toLowerCase()
+                        .localeCompare?.(fieldValue) === 0,
+                  );
+
+                  let flag = true;
+                  if (isEdit && data?.name) {
+                    const condition =
+                      String(data?.name)
+                        .toLowerCase()
+                        .localeCompare(fieldValue) === 0;
+
+                    if (condition) flag = false;
+                  }
+
+                  return isExist && flag
+                    ? Promise.reject(new Error())
+                    : Promise.resolve();
+                },
+              },
+            ]}
           >
             <Input size="large" placeholder="Name" />
           </Item>

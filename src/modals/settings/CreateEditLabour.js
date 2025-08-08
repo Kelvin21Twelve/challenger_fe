@@ -10,8 +10,10 @@ const { Item, useForm, useWatch } = Form;
 
 export default function CreateEditLabour({ open, onClose, data }) {
   const [form] = useForm();
-  const selectedMake = useWatch("car_view", form);
+  const makeValue = useWatch("car_view", form);
+  const modelValue = useWatch("car_type", form);
 
+  const { data: labours } = useSyncDbQuery("Labour");
   const { data: makeData } = useSyncDbQuery("CarMake");
   const { data: modelData } = useSyncDbQuery("CarModel");
   const { data: labourServiceTypeData } = useSyncDbQuery("LabourServiceType");
@@ -62,9 +64,17 @@ export default function CreateEditLabour({ open, onClose, data }) {
   }, [handleClose, isSuccess]);
 
   const filteredModels = useMemo(
-    () => modelData?.data?.filter((item) => item.make == selectedMake) || [],
-    [modelData, selectedMake],
+    () => modelData?.data?.filter((item) => item.make == makeValue) || [],
+    [modelData, makeValue],
   );
+
+  useEffect(() => {
+    const condition = makeValue && modelValue && modelData?.data;
+    if (!condition) return;
+
+    if (!filteredModels.some((item) => item.id == modelValue))
+      form.setFieldValue("car_type");
+  }, [form, makeValue, modelData?.data, modelData, filteredModels, modelValue]);
 
   return (
     <Modal
@@ -158,7 +168,43 @@ export default function CreateEditLabour({ open, onClose, data }) {
           <Item
             name="name"
             label="Labour Name"
-            rules={[{ required: true, message: "This field is required" }]}
+            rules={[
+              { required: true, message: "This field is required" },
+              {
+                message: "Labour already exists",
+                validator: (_, value) => {
+                  const { car_view, car_type } = form.getFieldsValue();
+
+                  const fieldValue = String(value).trim().toLowerCase();
+                  const isExist = labours?.data
+                    ?.filter(
+                      (item) =>
+                        item?.car_type == car_type &&
+                        item?.car_view == car_view,
+                    )
+                    ?.some(
+                      (item) =>
+                        String(item?.name)
+                          .toLowerCase()
+                          .localeCompare?.(fieldValue) === 0,
+                    );
+
+                  let flag = true;
+                  if (isEdit && data?.name) {
+                    const condition =
+                      String(data?.name)
+                        .toLowerCase()
+                        .localeCompare(fieldValue) === 0;
+
+                    if (condition) flag = false;
+                  }
+
+                  return isExist && flag
+                    ? Promise.reject(new Error())
+                    : Promise.resolve();
+                },
+              },
+            ]}
           >
             <Input size="large" placeholder="Labour Name" />
           </Item>
