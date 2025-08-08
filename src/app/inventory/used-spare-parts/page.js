@@ -20,9 +20,8 @@ export default function Page() {
   const { data, refetch, isLoading } = useGetUsedSpareParts();
   const { mutate, data: response } = useCommonDelete("UsedSpareParts");
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    [
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
       "item_name",
       "car_view",
       "car_type",
@@ -30,13 +29,16 @@ export default function Page() {
       "balance",
       "min_limit",
       "edit",
-    ],
-  );
+    ]);
 
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
 
   const { permissions } = useContext(UserContext);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   useEffect(() => {
     if (response?.success) refetch();

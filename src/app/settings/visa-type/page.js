@@ -21,13 +21,15 @@ export default function Page() {
   const { mutate } = useCommonDelete("VisaType");
   const { data, isLoading } = useSyncDbQuery("VisaType");
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["visa_type"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["visa_type"]);
 
   const [visaData, setVisaData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   useEffect(() => {
     if (!permissions.includes("visa-type-view"))

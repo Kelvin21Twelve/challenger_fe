@@ -42,9 +42,8 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
     useSearchMaster();
   const isLoading = isPending && !isSuccess && !isError;
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    [
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
       "job_no",
       "cust_name",
       "agency",
@@ -57,8 +56,7 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
       "entry_date",
       "balance",
       "status",
-    ],
-  );
+    ]);
 
   const handleFinish = ({ to_date, from_date, is_date_btw, ...rest }) => {
     const payload = {
@@ -100,6 +98,10 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
   const getOptionsWithAll = (options) => {
     return [{ label: "All", value: "" }, ...options];
   };
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   useEffect(() => {
     form.setFieldValue("is_date_btw", enableDate ? "1" : "0");

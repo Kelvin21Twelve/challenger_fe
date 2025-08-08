@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useContext } from "react";
+import { useState, useContext, useEffect } from "react";
 import { Button, Typography, Table } from "antd";
 
 import CreateEditAccountModal from "@/modals/accounts/CreateEditAccount";
@@ -20,17 +20,19 @@ export default function Page() {
   const { mutate } = useCommonDelete("Account");
   const { data, isLoading } = useSyncDbQuery("Account");
 
-  const { setQueryValue, filteredData, isSearchLoading } = useTableSearch(
-    data?.data || [],
-    [
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
       "account_name_en",
       "account_name_ar",
       "opening_balance",
       "super_account",
       "account_code",
       "balance",
-    ],
-  );
+    ]);
+
+  useEffect(() => {
+    if (data?.data) setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);

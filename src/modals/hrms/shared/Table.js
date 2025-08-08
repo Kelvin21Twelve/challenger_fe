@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { Table, Button } from "antd";
 import { ViewIcon } from "@/assets/icons/actions";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
@@ -19,10 +19,12 @@ export function ModalTable({
 }) {
   const { mutate: handleDelete } = useCommonDelete(deleteModal);
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    dataSource || [],
-    columns?.map((item) => item.dataIndex) || [],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(columns?.map((item) => item.dataIndex) || []);
+
+  useEffect(() => {
+    setRecords(dataSource || []);
+  }, [dataSource, setRecords]);
 
   const savedColumns = useMemo(
     () => [

@@ -1,7 +1,8 @@
 "use client";
 
-import { Table, Form, Button, Select, Typography, DatePicker } from "antd";
 import dayjs from "dayjs";
+import { useEffect } from "react";
+import { Table, Form, Button, Select, Typography, DatePicker } from "antd";
 
 import { SearchIcon } from "@/assets/icons";
 
@@ -18,10 +19,12 @@ export default function Page() {
     useSearchPastInvoice();
   const isLoading = isPending && !isSuccess && !isError;
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["job_no", "created_at", "id", "price"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["job_no", "created_at", "id", "price"]);
+
+  useEffect(() => {
+    if (data?.data) setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

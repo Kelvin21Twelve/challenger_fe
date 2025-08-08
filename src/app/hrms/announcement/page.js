@@ -22,13 +22,15 @@ export default function Page() {
   const { permissions } = useContext(UserContext);
   const { mutate } = useCommonDelete("Announcement");
   const { data, isLoading } = useSyncDbQuery("Announcement");
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["ann_date", "description"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["ann_date", "description"]);
 
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   useEffect(() => {
     if (!permissions.includes("announcement-view"))

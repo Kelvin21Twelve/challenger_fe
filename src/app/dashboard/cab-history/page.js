@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button, Typography, Table, Select } from "antd";
 
 import { ViewIcon } from "@/assets/icons/actions";
@@ -19,9 +19,8 @@ export default function Page() {
   const [jobId, setJobId] = useState(null);
 
   const { data, isLoading } = useCabHistory(cabNo);
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    [
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
       "id",
       "phone",
       "status",
@@ -31,8 +30,11 @@ export default function Page() {
       "created_at",
       "total_amount",
       "delivery_date",
-    ],
-  );
+    ]);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

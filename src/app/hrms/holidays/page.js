@@ -22,10 +22,8 @@ export default function Page() {
   const { permissions } = useContext(UserContext);
   const { mutate } = useCommonDelete("Holyday");
   const { data, isLoading } = useSyncDbQuery("Holyday");
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["start_date", "end_date", "resume_date", "description"],
-  );
+  const { filteredData, isSearchLoading, setQueryValue, setRecords } =
+    useTableSearch(["start_date", "end_date", "resume_date", "description"]);
 
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
@@ -33,6 +31,10 @@ export default function Page() {
   useEffect(() => {
     if (!permissions.includes("holidays-view")) redirect("/hrms/announcement");
   }, [permissions]);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data?.data, setRecords]);
 
   return (
     <div>

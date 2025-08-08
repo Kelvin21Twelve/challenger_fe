@@ -20,13 +20,15 @@ export default function Page() {
   const { permissions } = useContext(UserContext);
   const { mutate } = useCommonDelete("Nationality");
   const { data, isLoading } = useSyncDbQuery("Nationality");
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["nationality"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["nationality"]);
 
   const [isPopupVisible, setIsPopupVisible] = useState(false);
   const [nationalityData, setNationalityData] = useState(null);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   useEffect(() => {
     if (!permissions.includes("nationality-view"))

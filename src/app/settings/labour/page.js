@@ -26,10 +26,8 @@ export default function Page() {
   const { data, isLoading } = useSyncDbQuery("Labour");
   const { mutate, data: response } = useCommonDelete("Labour");
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["name", "price", "labour_service", "print_adoption"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["name", "price", "labour_service", "print_adoption"]);
 
   useEffect(() => {
     if (deleteId) mutate(deleteId);
@@ -43,6 +41,10 @@ export default function Page() {
     if (!permissions.includes("labour-view"))
       redirect("/settings/service-type");
   }, [permissions]);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

@@ -21,9 +21,8 @@ export default function Page() {
   const { permissions } = useContext(UserContext);
   const { data, isLoading, refetch } = useGetCarDetails();
   const { mutate, data: deleteResponse } = useCommonDelete("Vehicle");
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    [
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
       "model",
       "plate_no",
       "customer",
@@ -32,12 +31,15 @@ export default function Page() {
       "car_make",
       "car_color",
       "car_engine",
-    ],
-  );
+    ]);
 
   const [dataId, setDataId] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [isCreateCarOpen, setIsCreateCarOpen] = useState(false);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   useEffect(() => {
     if (deleteId) mutate(deleteId);

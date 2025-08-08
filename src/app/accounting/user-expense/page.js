@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useContext } from "react";
 import { Button, Typography, Table } from "antd";
+import { useState, useContext, useEffect } from "react";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
@@ -32,10 +32,18 @@ export default function Page() {
     )?.type,
   }));
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    tableData || [],
-    ["exp_date", "user_account", "expense_type_name", "vendor", "amount"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
+      "exp_date",
+      "user_account",
+      "expense_type_name",
+      "vendor",
+      "amount",
+    ]);
+
+  useEffect(() => {
+    setRecords(tableData || []);
+  }, [setRecords, tableData]);
 
   return (
     <div>

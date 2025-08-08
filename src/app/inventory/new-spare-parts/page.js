@@ -21,9 +21,8 @@ export default function Page() {
   const { mutate } = useCommonDelete("NewSpareParts");
   const { data, isLoading } = useSyncDbQuery("NewSpareParts");
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    [
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
       "item_code",
       "item_name",
       "item_unit",
@@ -33,14 +32,17 @@ export default function Page() {
       "balance",
       "avg_cost",
       "min_limit",
-    ],
-  );
+    ]);
 
   const { permissions } = useContext(UserContext);
 
   const [uploadData, setUploadData] = useState(false);
   const [isModelOpen, setIsModelOpen] = useState(false);
   const [sparePartsData, setSparePartsData] = useState(null);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   useEffect(() => {
     if (!permissions.includes("new-spare-parts-view"))

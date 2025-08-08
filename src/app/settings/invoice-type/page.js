@@ -25,10 +25,8 @@ export default function Page() {
   const { data, isLoading } = useSyncDbQuery("InvoiceType");
   const { mutate, data: response } = useCommonDelete("InvoiceType");
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["type"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["type"]);
 
   useEffect(() => {
     if (deleteId) mutate(deleteId);
@@ -37,6 +35,10 @@ export default function Page() {
   useEffect(() => {
     if (response?.success) setDeleteId(null);
   }, [response]);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

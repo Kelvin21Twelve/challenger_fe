@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button, Typography, Table } from "antd";
 
 import { useTableSearch } from "@/utils";
@@ -16,9 +16,8 @@ const { Title } = Typography;
 
 export default function Page() {
   const { data, isLoading } = useGetCompleteJobs();
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    [
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
       "id",
       "phone",
       "cab_no",
@@ -28,10 +27,13 @@ export default function Page() {
       "created_at",
       "total_amount",
       "delivery_date",
-    ],
-  );
+    ]);
 
   const [jobId, setJobId] = useState(null);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

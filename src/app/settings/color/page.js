@@ -21,10 +21,8 @@ export default function Page() {
 
   const { mutate } = useCommonDelete("CarColor");
   const { data, isLoading } = useSyncDbQuery("CarColor");
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["color"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["color"]);
 
   const [colorData, setColorData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -32,6 +30,10 @@ export default function Page() {
   useEffect(() => {
     if (!permissions.includes("color-view")) redirect("/settings/nationality");
   }, [permissions]);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

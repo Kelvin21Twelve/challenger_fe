@@ -22,10 +22,8 @@ export default function Page() {
   const { mutate } = useCommonDelete("CarMake");
   const { data, isLoading } = useSyncDbQuery("CarMake");
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["make"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["make"]);
 
   const [modalData, setModalData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
@@ -37,6 +35,10 @@ export default function Page() {
   useEffect(() => {
     if (!permissions.includes("make-view")) redirect("/settings/model");
   }, [permissions]);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

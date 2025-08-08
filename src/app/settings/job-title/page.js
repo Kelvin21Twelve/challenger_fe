@@ -25,10 +25,8 @@ export default function Page() {
 
   const { data, isLoading } = useSyncDbQuery("JobTitle");
   const { mutate, data: response } = useCommonDelete("JobTitle");
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["job_title"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["job_title"]);
 
   useEffect(() => {
     if (deleteId) mutate(deleteId);
@@ -41,6 +39,10 @@ export default function Page() {
   useEffect(() => {
     if (!permissions.includes("job-title-view")) redirect("/settings/brand");
   }, [permissions]);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

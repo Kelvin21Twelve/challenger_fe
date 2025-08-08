@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, useMemo } from "react";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
@@ -34,16 +34,21 @@ export default function Page() {
     if (!permissions.includes("model-view")) redirect("/settings/engine-type");
   }, [permissions]);
 
-  const updatedData =
-    data?.data?.map((item) => ({
-      ...item,
-      make_name: carMake?.data?.find((make) => make.id == item.make)?.make,
-    })) || [];
-
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    updatedData,
-    ["make_name", "model", "from_model_year", "to_model_year"],
+  const updatedData = useMemo(
+    () =>
+      data?.data?.map((item) => ({
+        ...item,
+        make_name: carMake?.data?.find((make) => make.id == item.make)?.make,
+      })) || [],
+    [carMake?.data, data?.data],
   );
+
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["make_name", "model", "from_model_year", "to_model_year"]);
+
+  useEffect(() => {
+    setRecords(updatedData);
+  }, [setRecords, updatedData]);
 
   return (
     <div>

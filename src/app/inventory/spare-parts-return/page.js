@@ -83,10 +83,16 @@ export default function Page() {
 
   const { mutate, data, reset } = useSparePartsToReturn();
   const { details, data: array } = data || {};
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    array || [],
-    ["job_id", "item_code", "item", "quantity", "price", "discount", "total"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
+      "job_id",
+      "item_code",
+      "item",
+      "quantity",
+      "price",
+      "discount",
+      "total",
+    ]);
 
   const { mutate: mutateReport, data: response } = useSparePartsToReturnTable();
   const { success } = response || {};
@@ -117,6 +123,10 @@ export default function Page() {
   useEffect(() => {
     if (success) reset();
   }, [reset, success]);
+
+  useEffect(() => {
+    setRecords(array || []);
+  }, [array, setRecords]);
 
   return (
     <div>

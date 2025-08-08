@@ -32,10 +32,8 @@ export default function Page() {
     model_name: modelData?.data?.find((model) => model.id == item.model)?.model,
   }));
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    updatedData || [],
-    ["make_name", "model_name", "engine_type", "liter"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["make_name", "model_name", "engine_type", "liter"]);
 
   useEffect(() => {
     if (!isPopupVisible) setModalData(null);
@@ -45,6 +43,10 @@ export default function Page() {
     if (!permissions.includes("engine-menu-visible"))
       redirect("/settings/color");
   }, [permissions]);
+
+  useEffect(() => {
+    setRecords(updatedData || []);
+  }, [setRecords, updatedData]);
 
   return (
     <div>

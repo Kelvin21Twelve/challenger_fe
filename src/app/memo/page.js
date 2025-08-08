@@ -21,10 +21,8 @@ export default function Page() {
   const { permissions } = useContext(UserContext);
   const { data, isLoading } = useSyncDbQuery("Memo");
   const { mutate, data: response } = useCommonDelete("Memo");
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["note", "date", "username"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["note", "date", "username"]);
 
   const [memoData, setMemoData] = useState(null);
   const [deleteId, setDeleteId] = useState(false);
@@ -41,6 +39,10 @@ export default function Page() {
   useEffect(() => {
     if (!permissions.includes("memo-view")) redirect("/permission-issue");
   }, [permissions]);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

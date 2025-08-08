@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Button, Modal, Table, Input, Spin } from "antd";
 
 import { useTableSearch } from "@/utils";
@@ -12,9 +13,8 @@ function PurchaseDetailsTable({ data, invoiceNo, isLoading }) {
 
   const { mutate } = usePrintInvoiceDetails(invoiceNo);
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    order || [],
-    [
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
       "inv_no",
       "inv_type",
       "supplier_name",
@@ -22,8 +22,11 @@ function PurchaseDetailsTable({ data, invoiceNo, isLoading }) {
       "item_name",
       "purchase_qty",
       "total_amt",
-    ],
-  );
+    ]);
+
+  useEffect(() => {
+    setRecords(order || []);
+  }, [data, order, setRecords]);
 
   return (
     <div>
@@ -110,10 +113,12 @@ function PurchaseDetailsTable({ data, invoiceNo, isLoading }) {
 function ReturnDetailsTable({ data, isLoading }) {
   const { return: returnData } = data || {};
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    returnData || [],
-    ["inv_no", "item_code", "item", "quantity", "date"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["inv_no", "item_code", "item", "quantity", "date"]);
+
+  useEffect(() => {
+    setRecords(returnData || []);
+  }, [returnData, setRecords]);
 
   return (
     <div>

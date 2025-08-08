@@ -24,10 +24,8 @@ export default function Page() {
   const { data, isLoading } = useSyncDbQuery("Supplier");
   const { mutate, data: response } = useCommonDelete("Supplier");
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["name", "phone", "fax", "profit_perc", "account_no"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["name", "phone", "fax", "profit_perc", "account_no"]);
 
   useEffect(() => {
     if (deleteId) mutate(deleteId);
@@ -40,6 +38,10 @@ export default function Page() {
   useEffect(() => {
     if (!permissions.includes("supplier-view")) redirect("/settings/agencies");
   }, [permissions]);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

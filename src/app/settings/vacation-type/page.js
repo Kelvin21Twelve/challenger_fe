@@ -21,13 +21,15 @@ export default function Page() {
   const { mutate } = useCommonDelete("VacType");
   const { data, isLoading } = useSyncDbQuery("VacType");
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["name", "vac_limit", "is_payable"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["name", "vac_limit", "is_payable"]);
 
   const [vacationData, setVacationData] = useState(null);
   const [isPopupVisible, setIsPopupVisible] = useState(false);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   useEffect(() => {
     if (!permissions.includes("vacation-type-view"))

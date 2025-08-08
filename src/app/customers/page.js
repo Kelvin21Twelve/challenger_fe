@@ -22,14 +22,16 @@ export default function Page() {
   const { mutate } = useCommonDelete("Customer");
   const { data, isLoading } = useSyncDbQuery("Customer");
 
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["cust_name", "civil_id", "phone"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["cust_name", "civil_id", "phone"]);
 
   const [customerDataId, setCustomerDataId] = useState(null);
   const [isCreateCustomerModalOpen, setIsCreateCustomerModalOpen] =
     useState(false);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   useEffect(() => {
     if (!permissions.includes("customer-view")) redirect("/permission-issue");

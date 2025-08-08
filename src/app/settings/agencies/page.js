@@ -24,10 +24,8 @@ export default function Page() {
   const { permissions } = useContext(UserContext);
   const { data, isLoading } = useSyncDbQuery("Agency");
   const { mutate, data: response } = useCommonDelete("Agency");
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data?.data || [],
-    ["agency"],
-  );
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["agency"]);
 
   useEffect(() => {
     if (deleteId) mutate(deleteId);
@@ -40,6 +38,10 @@ export default function Page() {
   useEffect(() => {
     if (!permissions.includes("agency-view")) redirect("/settings/job-title");
   }, [permissions]);
+
+  useEffect(() => {
+    setRecords(data?.data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

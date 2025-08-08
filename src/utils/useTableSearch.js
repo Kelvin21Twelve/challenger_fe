@@ -1,9 +1,10 @@
 import { useDebounce } from "./useDebounce";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 /**
  * @typedef {Object} SearchResult
+ * @property {function} setRecords function to set the records to be filtered
  * @property {function} setQueryValue function to set the search query
  * @property {boolean} isSearchLoading boolean to indicate if the search is loading
  * @property {array} filteredData filtered records based on the search query and columns if it is not empty otherwise it will be the passed records
@@ -13,7 +14,8 @@ import { useEffect, useState } from "react";
  * @param {*} columns are the columns name which are to be filtered
  * @returns {SearchResult}
  */
-export function useTableSearch(records, columns = []) {
+export function useTableSearch(columns = []) {
+  const [records, setRecords] = useState([]);
   const { setQueryValue, debouncedValue, queryValue } = useDebounce();
 
   const [filteredData, setFilteredData] = useState([]);
@@ -34,7 +36,7 @@ export function useTableSearch(records, columns = []) {
     setIsSearchLoading(false);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedValue]);
+  }, [debouncedValue, records]);
 
   useEffect(() => {
     if (queryValue) setIsSearchLoading(true);
@@ -44,9 +46,15 @@ export function useTableSearch(records, columns = []) {
     };
   }, [queryValue]);
 
-  return {
-    setQueryValue,
-    isSearchLoading,
-    filteredData: !!queryValue ? filteredData : records,
-  };
+  const returnValue = useMemo(
+    () => ({
+      setRecords,
+      setQueryValue,
+      isSearchLoading,
+      filteredData: queryValue ? filteredData : records,
+    }),
+    [filteredData, isSearchLoading, queryValue, records, setQueryValue],
+  );
+
+  return returnValue;
 }

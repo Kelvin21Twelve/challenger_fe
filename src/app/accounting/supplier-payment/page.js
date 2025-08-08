@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button, Typography, Table } from "antd";
 
 import SparePartsPaymentsModal from "@/modals/accounts/SparePartsPayment";
@@ -14,9 +14,8 @@ const { Title } = Typography;
 
 export default function Page() {
   const { data, isLoading, refetch } = useSupplierPayments();
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    data || [],
-    [
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch([
       "inv_no",
       "inv_type",
       "item_code",
@@ -24,11 +23,14 @@ export default function Page() {
       "purchase_qty",
       "remaining_amt",
       "supplier_name",
-    ],
-  );
+    ]);
 
   const [modelData, setModelData] = useState(null);
   const [isOpenForm, setIsOpenForm] = useState(false);
+
+  useEffect(() => {
+    setRecords(data || []);
+  }, [data, setRecords]);
 
   return (
     <div>

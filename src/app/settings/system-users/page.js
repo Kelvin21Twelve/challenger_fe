@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { Button, Typography, Table } from "antd";
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState, useContext, useMemo } from "react";
 
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
@@ -26,17 +26,22 @@ export default function Page() {
   const { mutate, data: response } = useCommonDelete("User");
   const { data, isLoading, refetch } = useSyncDbQuery("User");
 
-  const filterData =
-    data?.data?.map((item) => ({
-      ...item,
-      department: roleData?.data?.find((role) => role.id == item.department)
-        ?.name,
-    })) || [];
-
-  const { filteredData, isSearchLoading, setQueryValue } = useTableSearch(
-    filterData,
-    ["name", "email", "max_desc", "labour_desc", "department"],
+  const filterData = useMemo(
+    () =>
+      data?.data?.map((item) => ({
+        ...item,
+        department: roleData?.data?.find((role) => role.id == item.department)
+          ?.name,
+      })) || [],
+    [data?.data, roleData?.data],
   );
+
+  const { setRecords, filteredData, isSearchLoading, setQueryValue } =
+    useTableSearch(["name", "email", "max_desc", "labour_desc", "department"]);
+
+  useEffect(() => {
+    setRecords(filterData);
+  }, [filterData, setRecords]);
 
   useEffect(() => {
     if (deleteId) mutate(deleteId);
