@@ -106,17 +106,22 @@ export default function CreateCustomer({
                     message: "Customer name is already exists",
                     validator: (_, value) => {
                       const fieldValue = String(value).trim().toLowerCase();
-                      const isExist = customers?.data?.some(
+                      const isExist = data?.data?.some(
                         (item) =>
                           String(item?.cust_name)
                             .toLowerCase()
                             .localeCompare?.(fieldValue) === 0,
                       );
 
+                      const array = data?.data || [];
+                      const currentData = array.find(
+                        (item) => item.id == dataId,
+                      );
+
                       let flag = true;
-                      if (isEdit && data?.cust_name) {
+                      if (isEdit && currentData?.cust_name) {
                         const condition =
-                          String(data?.cust_name)
+                          String(currentData?.cust_name)
                             .toLowerCase()
                             .localeCompare(fieldValue) === 0;
 
