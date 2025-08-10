@@ -63,7 +63,7 @@ export default function Page() {
             </Item>
 
             <div className="pt-7">
-              <Button type="primary">
+              <Button type="primary" size="small">
                 <span className="[&_svg]:w-5">
                   <SearchIcon />
                 </span>

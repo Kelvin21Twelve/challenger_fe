@@ -9,7 +9,12 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 const { Item, useForm } = Form;
 const { TextArea } = Input;
 
-export default function CreateEditSupplier({ open, onClose, data }) {
+export default function CreateEditSupplier({
+  open,
+  data,
+  onClose,
+  setResponse,
+}) {
   const [form] = useForm();
 
   const { data: supplier } = useSyncDbQuery("Supplier");
@@ -35,8 +40,11 @@ export default function CreateEditSupplier({ open, onClose, data }) {
   }, [data, form]);
 
   useEffect(() => {
-    if (isSuccess) handleClose();
-  }, [handleClose, isSuccess]);
+    if (isSuccess) {
+      setResponse?.(response?.data);
+      handleClose();
+    }
+  }, [handleClose, isSuccess, response?.data, setResponse]);
 
   useEffect(() => {
     handle422Errors(form, response);

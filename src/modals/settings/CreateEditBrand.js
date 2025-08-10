@@ -8,7 +8,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
 const { Item, useForm } = Form;
 
-export default function CreateEditBrand({ open, onClose, data }) {
+export default function CreateEditBrand({ open, onClose, data, setResponse }) {
   const [form] = useForm();
 
   const { data: brand } = useSyncDbQuery("Brand");
@@ -34,8 +34,11 @@ export default function CreateEditBrand({ open, onClose, data }) {
   }, [data, form]);
 
   useEffect(() => {
-    if (isSuccess) handleClose();
-  }, [handleClose, isSuccess]);
+    if (isSuccess) {
+      setResponse?.(response?.data);
+      handleClose();
+    }
+  }, [handleClose, isSuccess, response, setResponse]);
 
   useEffect(() => {
     handle422Errors(form, response);

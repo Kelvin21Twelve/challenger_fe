@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button, Input, Modal, Form, Select } from "antd";
 
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
@@ -9,10 +9,15 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { handle422Errors } from "@/utils";
 import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
+import CreateEditBrandModal from "@/modals/settings/CreateEditBrand";
+import CreateEditSupplierModal from "@/modals/settings/CreateEditSupplier";
+
 const { Item, useForm } = Form;
 
 export default function CreateNewSparePartsModal({ open, onClose, data }) {
   const [form] = useForm();
+  const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
+  const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
 
   const { data: brandData } = useSyncDbQuery("Brand");
   const { data: supplierData } = useSyncDbQuery("Supplier");
@@ -161,7 +166,11 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
             />
           </Item>
 
-          <Button type="primary" className="mt-8">
+          <Button
+            type="primary"
+            className="mt-8"
+            onClick={() => setIsBrandModalOpen(true)}
+          >
             <FontAwesomeIcon icon={faPlus} />
           </Button>
         </div>
@@ -204,11 +213,37 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
               }
             />
           </Item>
-          <Button type="primary" className="mt-8">
+          <Button
+            type="primary"
+            className="mt-8"
+            onClick={() => setIsSupplierModalOpen(true)}
+          >
             <FontAwesomeIcon icon={faPlus} />
           </Button>
         </div>
       </Form>
+
+      <CreateEditBrandModal
+        open={isBrandModalOpen}
+        onClose={() => setIsBrandModalOpen(false)}
+        setResponse={useCallback(
+          ({ id }) =>
+            !!id &&
+            setTimeout(() => form.setFieldValue("brand", String(id)), 500),
+          [form],
+        )}
+      />
+
+      <CreateEditSupplierModal
+        open={isSupplierModalOpen}
+        onClose={() => setIsSupplierModalOpen(false)}
+        setResponse={useCallback(
+          ({ id }) =>
+            !!id &&
+            setTimeout(() => form.setFieldValue("supplier", String(id)), 500),
+          [form],
+        )}
+      />
     </Modal>
   );
 }

@@ -11,13 +11,14 @@ import {
 } from "antd";
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { faSave } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { ViewIcon, PlusIcon, TrashIcon } from "@/assets/icons/actions";
 
 import AddSparePartsItemModal from "@/modals/inventory/AddSparePartsItem";
+import CreateEditSupplierModal from "@/modals/settings/CreateEditSupplier";
 import PurchaseOrderDetailsModal from "@/modals/inventory/PurchaseOrderDetails";
 
 import {
@@ -31,6 +32,8 @@ const { TextArea } = Input;
 const { Title } = Typography;
 
 function PartsForm({ form, onFinish }) {
+  const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
+
   const { data: suppliers } = useSyncDbQuery("Supplier");
   const { data: invoiceTypes } = useSyncDbQuery("InvoiceType");
 
@@ -99,7 +102,7 @@ function PartsForm({ form, onFinish }) {
             size="small"
             type="primary"
             className="mt-8"
-            htmlType="submit"
+            onClick={() => setIsSupplierModalOpen(true)}
           >
             <PlusIcon />
           </Button>
@@ -117,6 +120,17 @@ function PartsForm({ form, onFinish }) {
           <TextArea placeholder="Notes" size="large" />
         </Item>
       </Form>
+
+      <CreateEditSupplierModal
+        onClose={() => setIsSupplierModalOpen(false)}
+        open={isSupplierModalOpen}
+        setResponse={useCallback(
+          ({ name }) =>
+            !!name &&
+            setTimeout(() => form.setFieldValue("supplier_name", name), 500),
+          [form],
+        )}
+      />
     </div>
   );
 }
