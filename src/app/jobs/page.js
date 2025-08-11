@@ -161,6 +161,7 @@ export default function Page() {
         <JobCardDetailsModal
           open
           data={selectedData}
+          onRefetch={() => refetch()}
           onClose={() => setSelectedData(null)}
         />
       )}

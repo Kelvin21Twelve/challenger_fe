@@ -73,10 +73,10 @@ function Information({ calculations }) {
 }
 
 export default function ModalHeader({
-  onClickCar,
   onClickPayments,
   onClickCustomer,
   calculations,
+  onClickCar,
 }) {
   return (
     <div className="grid grid-cols-3 items-start">

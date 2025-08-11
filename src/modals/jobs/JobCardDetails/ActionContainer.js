@@ -12,10 +12,11 @@ import { useJobCardUpdate, useJobCardLockUnlock } from "@/queries";
 
 const { Item, useForm } = Form;
 
-export default function ActionContainer({ jobId, data }) {
+export default function ActionContainer({ jobId, data, onChange }) {
+  const { lock_card } = data || {};
+
   const [form] = useForm();
   const { permissions } = useContext(UserContext);
-  const hasEditPermission = permissions.includes("job-card-edit");
 
   const { mutate: lockMutate, data: responseCardLockUnlock } =
     useJobCardLockUnlock();
@@ -30,7 +31,7 @@ export default function ActionContainer({ jobId, data }) {
   } = useJobCardUpdate(jobId);
   const isLoading = isPending && !isSuccess && !isError;
 
-  const [locked, setLocked] = useState(false);
+  const [locked, setLocked] = useState(lock_card == 1);
   const [hasChanges, setHasChanges] = useState(false);
   const [initialFormValues, setInitialFormValues] = useState({
     ...data,
@@ -78,10 +79,6 @@ export default function ActionContainer({ jobId, data }) {
   }, [form, hasChanges, mutate, permissions]);
 
   useEffect(() => {
-    if (data) setLocked(!!data?.lock_card);
-  }, [data]);
-
-  useEffect(() => {
     const { success, lock_card } = responseCardLockUnlock || {};
     if (success) {
       Swal.fire({
@@ -90,8 +87,16 @@ export default function ActionContainer({ jobId, data }) {
             ? "This job card is blocked"
             : "This job card is unblocked",
       });
+      onChange?.();
+      setLocked(lock_card == 1);
     }
-  }, [responseCardLockUnlock]);
+  }, [onChange, responseCardLockUnlock]);
+
+  useEffect(() => {
+    if (hasChanges) onChange?.();
+  }, [hasChanges, onChange]);
+
+  const hasEditPermission = permissions.includes("job-card-edit") && !locked;
 
   return (
     <FiledSet>
@@ -107,14 +112,14 @@ export default function ActionContainer({ jobId, data }) {
             <button
               type="button"
               onClick={toggleLocked}
-              disabled={!hasEditPermission}
+              disabled={!permissions.includes("job-card-edit")}
               className={
-                hasEditPermission
+                permissions.includes("job-card-edit")
                   ? "hover:animate-pulse cursor-pointer"
                   : "cursor-not-allowed"
               }
             >
-              {locked == 0 ? (
+              {!locked ? (
                 <FontAwesomeIcon
                   icon={faUnlockAlt}
                   className="!text-[#ff283c]"

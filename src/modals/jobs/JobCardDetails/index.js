@@ -1,34 +1,37 @@
 "use client";
 
 import { Modal } from "antd";
-import { useState, useContext } from "react";
-
-import Labours from "./Labours";
-import ModalHeader from "./ModalHeader";
-import UsedSpareParts from "./UsedSpareParts";
-import ActionContainer from "./ActionContainer";
-import SparePartsInvoice from "./SparePartsInvoice";
-import JobCardInfoContainer from "./JobCardInfoContainer";
+import { useState, useContext, useCallback } from "react";
 
 import CreateCarModal from "@/modals/cars/CreateCar";
 import CreateEditLabour from "@/modals/settings/CreateEditLabour";
 import CreateCustomerModal from "@/modals/customers/CreateCustomer";
 import CreateUsedSparePartsModal from "@/modals/inventory/CreateUsedSpareParts";
 
-import JobCardPaymentsModal from "./JobCardPayments";
-
 import { UserContext } from "@/contexts/UserContext";
-
 import { useGetJobCardCreatedDetails, useSyncDbQuery } from "@/queries";
 
-export default function JobCardDetails({ data = {}, open, onClose }) {
+import Labours from "./Labours";
+import ModalHeader from "./ModalHeader";
+import UsedSpareParts from "./UsedSpareParts";
+import ActionContainer from "./ActionContainer";
+import SparePartsInvoice from "./SparePartsInvoice";
+import JobCardPaymentsModal from "./JobCardPayments";
+import JobCardInfoContainer from "./JobCardInfoContainer";
+
+export default function JobCardDetails({
+  open,
+  onClose,
+  onRefetch,
+  data = {},
+}) {
   const { permissions } = useContext(UserContext);
 
   const { data: calculations } = useSyncDbQuery("JobCardsCalculation");
   const { data: jobCreatedDetails } = useGetJobCardCreatedDetails(data.job_no);
 
+  const [hasChange, setHasChange] = useState(false);
   const [paidAmount, setPaidAmount] = useState(0);
-
   const [isCreatePaymentModalOpen, setIsCreatePaymentModalOpen] =
     useState(false);
   const [isCreateCarModalOpen, setIsCreateCarModalOpen] = useState(false);
@@ -49,6 +52,11 @@ export default function JobCardDetails({ data = {}, open, onClose }) {
     (item) => item.job_id == jobId,
   );
 
+  const handleClose = useCallback(() => {
+    if (hasChange) onRefetch();
+    onClose();
+  }, [hasChange, onClose, onRefetch]);
+
   return (
     <Modal
       title={
@@ -62,8 +70,8 @@ export default function JobCardDetails({ data = {}, open, onClose }) {
           onClickCustomer={() => setIsCreateCustomerModalOpen(true)}
         />
       }
+      onCancel={handleClose}
       width={{ xl: "98%" }}
-      onCancel={onClose}
       footer={null}
       open={open}
     >
@@ -84,8 +92,14 @@ export default function JobCardDetails({ data = {}, open, onClose }) {
               />
             )}
           </div>
+
           <div className="flex flex-col gap-8">
-            <ActionContainer jobId={jobId} data={combinedInfo} />
+            <ActionContainer
+              jobId={jobId}
+              data={combinedInfo}
+              onChange={useCallback(() => setHasChange(true), [])}
+            />
+
             {permissions.includes("customers-used-spare-parts-view") && (
               <UsedSpareParts
                 jobId={jobId}

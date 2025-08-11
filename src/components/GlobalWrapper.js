@@ -41,6 +41,10 @@ export default function GlobalWrapper({ children }) {
               colorTextDisabled: "#495057",
               colorBgContainerDisabled: "rgb(233,236,239)",
             },
+            Checkbox: {
+              colorTextDisabled: "#495057",
+              colorBgContainerDisabled: "rgb(233,236,239)",
+            },
           },
         }}
       >
