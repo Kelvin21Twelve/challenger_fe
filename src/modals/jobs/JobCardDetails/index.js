@@ -27,7 +27,9 @@ export default function JobCardDetails({
 }) {
   const { permissions } = useContext(UserContext);
 
-  const { data: calculations } = useSyncDbQuery("JobCardsCalculation");
+  const { data: calculations, refetch: refetchCalculations } = useSyncDbQuery(
+    "JobCardsCalculation",
+  );
   const { data: jobCreatedDetails } = useGetJobCardCreatedDetails(data.job_no);
 
   const [hasChange, setHasChange] = useState(false);
@@ -141,6 +143,7 @@ export default function JobCardDetails({
         open={isCreatePaymentModalOpen}
         onSetPaidAmount={setPaidAmount}
         jobNo={combinedInfo?.job_no || ""}
+        refetchCalculations={refetchCalculations}
         onClose={() => setIsCreatePaymentModalOpen(false)}
       />
     </Modal>

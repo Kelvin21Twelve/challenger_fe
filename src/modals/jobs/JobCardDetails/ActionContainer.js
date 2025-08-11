@@ -10,6 +10,7 @@ import FiledSet from "@/components/FiledSet";
 
 import { useJobCardUpdate, useJobCardLockUnlock } from "@/queries";
 
+const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function ActionContainer({ jobId, data, onChange }) {
@@ -96,6 +97,10 @@ export default function ActionContainer({ jobId, data, onChange }) {
     if (hasChanges) onChange?.();
   }, [hasChanges, onChange]);
 
+  useEffect(() => {
+    if (response) onChange?.();
+  }, [response, onChange]);
+
   const hasEditPermission = permissions.includes("job-card-edit") && !locked;
 
   return (
@@ -167,7 +172,7 @@ export default function ActionContainer({ jobId, data, onChange }) {
 
             <div>
               <Item name="notes" label="Notes" className="!mb-0">
-                <Input.TextArea rows={4} />
+                <TextArea rows={4} />
               </Item>
             </div>
 
@@ -177,7 +182,7 @@ export default function ActionContainer({ jobId, data, onChange }) {
                 name="requested_parts"
                 label="Requested Parts"
               >
-                <Input.TextArea rows={4} />
+                <TextArea rows={4} />
               </Item>
             </div>
 

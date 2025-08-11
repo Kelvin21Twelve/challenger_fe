@@ -4,6 +4,7 @@ import { Modal, Form, Table, Input, Select, Button } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClose } from "@fortawesome/free-solid-svg-icons";
 import { useEffect } from "react";
+import Swal from "sweetalert2";
 
 import { SearchBar } from "@/components/SearchBar";
 
@@ -28,6 +29,7 @@ export default function CreateJobCard({
   onClose,
   calculations,
   onSetPaidAmount,
+  refetchCalculations,
 }) {
   const [form] = useForm();
   const payBy = useWatch("pay_by", form);
@@ -74,8 +76,16 @@ export default function CreateJobCard({
   }, [calculations, form, open]);
 
   useEffect(() => {
-    if (response?.success) refetch();
-  }, [response, refetch]);
+    if (response?.success) {
+      refetch();
+      refetchCalculations();
+    }
+  }, [response, refetch, refetchCalculations]);
+
+  useEffect(() => {
+    const { error, data } = response || {};
+    if (error) Swal.fire({ text: data });
+  }, [form, response]);
 
   useEffect(() => {
     setRecords(data?.data || []);
