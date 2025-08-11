@@ -15,7 +15,7 @@ export default function UserAndVersionInfo() {
       </div>
       <div>{email || "-"}</div>
       <MenuItemSeparator />
-      <div>Version 4.7: April-2025</div>
+      <div>Version {process.env.NEXT_PUBLIC_VERSION}: August-2025</div>
     </div>
   );
 }
