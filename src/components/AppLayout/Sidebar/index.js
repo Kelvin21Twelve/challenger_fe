@@ -1,7 +1,7 @@
 "use client";
 
 import Swal from "sweetalert2";
-import { useContext } from "react";
+import { useContext, useCallback } from "react";
 import { usePathname, redirect } from "next/navigation";
 
 import { LogoutIcon, ChangePasswordIcon } from "@/assets/icons";
@@ -25,7 +25,7 @@ export function Sidebar() {
   const pageWiseMenu = menuItems.find((item) => pageId.includes(item.pageId));
   const { items = [] } = pageWiseMenu || {};
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     const { isConfirmed } = await Swal.fire({
       icon: "warning",
       showCancelButton: true,
@@ -40,7 +40,7 @@ export function Sidebar() {
       localStorage.clear();
       redirect("/login");
     }
-  };
+  }, []);
 
   return (
     <div className="w-[229px] border-r border-[#dfe0e1] bg-[#f8f9fa] text-[#414141]">
