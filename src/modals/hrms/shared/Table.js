@@ -63,10 +63,12 @@ export function ModalTable({
 
   return (
     <div>
-      <SearchBar
-        setQueryValue={setQueryValue}
-        isSearchLoading={isSearchLoading}
-      />
+      <div className="pb-3">
+        <SearchBar
+          setQueryValue={setQueryValue}
+          isSearchLoading={isSearchLoading}
+        />
+      </div>
 
       <Table
         className="border-[#dfe0e1] min-h-60"

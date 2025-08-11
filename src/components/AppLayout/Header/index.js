@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "antd";
+import Link from "next/link";
 import Image from "next/image";
 import { useContext, useMemo } from "react";
 import { useTranslations } from "next-intl";
@@ -139,7 +140,9 @@ export function Header() {
           height={100}
           style={{ width: 60 }}
         />
-        <span className="text-[21px] font-semibold">{t("Challenger")}</span>
+        <Link href="/dashboard">
+          <span className="text-[21px] font-semibold">{t("Challenger")}</span>
+        </Link>
       </div>
 
       <div className="grow">

@@ -9,9 +9,9 @@ export default function UserAndVersionInfo() {
 
   return (
     <div className="font-medium text-center text-sm pb-5">
-      <div>
+      <div className="flex justify-center gap-1">
         <span>User:</span>
-        <span className="capitalize ml-1">{name || "-"}</span>
+        <span className="capitalize">{name || "-"}</span>
       </div>
       <div>{email || "-"}</div>
       <MenuItemSeparator />

@@ -10,11 +10,11 @@ import {
 
 export function Actions({ hasEmployee, isFormLock, onAction }) {
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-0.5 rounded overflow-hidden">
       <Button
         type="primary"
         onClick={() => onAction("add")}
-        className="!rounded-tr-none !rounded-br-none"
+        className="!rounded-none"
       >
         <FontAwesomeIcon icon={faPlus} className="!h-4.5" />
       </Button>
@@ -23,7 +23,7 @@ export function Actions({ hasEmployee, isFormLock, onAction }) {
         <Button
           type="primary"
           onClick={() => onAction("edit")}
-          className="!rounded-none !bg-[#28a745]"
+          className="!bg-[#28a745] !rounded-none"
         >
           <FontAwesomeIcon icon={faEdit} className="!h-4" />
         </Button>
@@ -33,7 +33,7 @@ export function Actions({ hasEmployee, isFormLock, onAction }) {
         <Button
           type="primary"
           onClick={() => onAction("save")}
-          className="!rounded-none !bg-[#ffc107]"
+          className="!bg-[#ffc107] !rounded-none"
         >
           <FontAwesomeIcon icon={faSave} className="!h-4.5" />
         </Button>
@@ -43,7 +43,7 @@ export function Actions({ hasEmployee, isFormLock, onAction }) {
         <Button
           type="primary"
           onClick={() => onAction("delete")}
-          className="!rounded-none !bg-[#dc3545]"
+          className="!bg-[#dc3545] !rounded-none"
         >
           <FontAwesomeIcon icon={faTrash} />
         </Button>
@@ -52,7 +52,7 @@ export function Actions({ hasEmployee, isFormLock, onAction }) {
       <Button
         type="primary"
         onClick={() => onAction("cancel")}
-        className="!rounded-tl-none !rounded-bl-none !bg-[#6c757d]"
+        className="!bg-[#6c757d] !rounded-none"
       >
         <FontAwesomeIcon icon={faX} />
       </Button>
