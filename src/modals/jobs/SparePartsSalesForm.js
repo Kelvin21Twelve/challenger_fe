@@ -26,6 +26,7 @@ import {
 
 import AddSparePartsSalesItemModal from "./AddSparePartsSalesItem";
 
+const { TextArea } = Input;
 const { Item, useForm, useWatch } = Form;
 
 export default function SparePartsSalesFormModal({ open, onClose }) {
@@ -152,7 +153,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             <Item
               name="date"
               label="Date"
-              rules={[{ required: true, message: "Please select date" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <DatePicker className="w-full" />
             </Item>
@@ -160,7 +161,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             <Item
               name="cab_no"
               label="Cab No"
-              rules={[{ required: true, message: "Please enter cab no" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Select
                 showSearch
@@ -180,7 +181,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             <Item
               name="view"
               label="Car View"
-              rules={[{ required: true, message: "Please enter car view" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Car View" disabled />
             </Item>
@@ -189,7 +190,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             <Item
               name="type"
               label="Car Type"
-              rules={[{ required: true, message: "Please enter car type" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Car Type" disabled />
             </Item>
@@ -197,7 +198,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             <Item
               name="customer"
               label="Customer"
-              rules={[{ required: true, message: "Please enter customer" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Customer" disabled />
             </Item>
@@ -205,7 +206,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             <Item
               name="color"
               label="Car Color"
-              rules={[{ required: true, message: "Please enter car color" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Car Color" disabled />
             </Item>
@@ -214,7 +215,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             <Item
               name="model"
               label="Car Model"
-              rules={[{ required: true, message: "Please enter car model" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Car Model" disabled />
             </Item>
@@ -222,7 +223,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             <Item
               name="plate_no"
               label="Plate No"
-              rules={[{ required: true, message: "Please enter plate no" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Plate No" disabled />
             </Item>
@@ -230,18 +231,18 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
             <Item
               name="type"
               label="Type"
-              rules={[{ required: true, message: "Please enter type" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input placeholder="Type" disabled />
             </Item>
           </Col>
           <Col span={6}>
             <Item name="notes" label="Note">
-              <Input.TextArea placeholder="Note" />
+              <TextArea placeholder="Note" />
             </Item>
 
             <Item name="requested_parts" label="Requested Parts">
-              <Input.TextArea placeholder="Requested Parts" disabled />
+              <TextArea placeholder="Requested Parts" disabled />
             </Item>
           </Col>
         </Row>

@@ -90,13 +90,13 @@ export default function AddSparePartsSalesItem({ open, onClose, onAddNew }) {
         <Item
           name="id"
           label="Item Code"
-          rules={[{ required: true, message: "Please enter item code" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Select
             showSearch
             allowClear
             options={itemsOptions}
-            placeholder="Vehicle Make"
+            placeholder="Item Code"
             filterOption={(input = "", { label = "" } = {}) =>
               label.toLowerCase().includes(input.toLowerCase())
             }
@@ -106,7 +106,7 @@ export default function AddSparePartsSalesItem({ open, onClose, onAddNew }) {
         <Item
           name="item_name"
           label="Item Name"
-          rules={[{ required: true, message: "Please enter item name" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input placeholder="Item Name" disabled />
         </Item>
@@ -114,33 +114,33 @@ export default function AddSparePartsSalesItem({ open, onClose, onAddNew }) {
         <Item
           name="quantity"
           label="Quantity"
-          rules={[{ required: true, message: "Please enter quantity" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input placeholder="Quantity" type="number" />
+          <Input placeholder="Quantity" type="number" step={0.01} />
         </Item>
 
         <Item
           name="sale_price"
           label="Price"
-          rules={[{ required: true, message: "Please enter price" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input placeholder="Price" disabled />
+          <Input placeholder="Price" type="number" step={0.01} disabled />
         </Item>
 
         <Item
           name="discount"
           label="Discount"
-          rules={[{ required: true, message: "Please enter discount" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input placeholder="Discount" type="number" />
+          <Input placeholder="Discount" type="number" step={0.01} />
         </Item>
 
         <Item
           name="total"
           label="Total"
-          rules={[{ required: true, message: "Please enter total" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input placeholder="Total" disabled />
+          <Input placeholder="Total" disabled type="number" step={0.01} />
         </Item>
       </Form>
     </Modal>

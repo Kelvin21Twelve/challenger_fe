@@ -9,9 +9,19 @@ export function useUpdateJobCardLabour(id) {
   return useMutation({
     mutationKey: ["add-job-card-labour", id],
     mutationFn: async (payload) => {
+      const form = new FormData();
+      Object.keys(payload).forEach((key) => {
+        form.set(key, payload[key]);
+      });
+
       const response = await axios.post(
         jobCardAddLabourEndpoint.replace(":id", id),
-        payload,
+        form,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        },
       );
 
       return response?.data;

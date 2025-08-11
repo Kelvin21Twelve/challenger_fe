@@ -112,57 +112,65 @@ export default function CreateCar({
   );
 
   useEffect(() => {
-    if (dataId) {
-      const item = vehicles?.data?.find((item) => item.id == dataId);
-      if (item) form.setFieldsValue(item);
-    }
-  }, [carModels?.data, dataId, form, vehicles]);
+    if (isCommonLoading) return;
+    if (!dataId) return;
+
+    const item = vehicles?.data?.find((item) => item.id == dataId);
+    if (item) form.setFieldsValue(item);
+  }, [carModels?.data, dataId, form, isCommonLoading, vehicles]);
 
   useEffect(() => {
-    if (selectedModel) {
-      const item =
-        filteredCarModels?.find((item) => item.id == selectedModel) || [];
+    if (isCommonLoading) return;
+    if (!selectedModel) return;
 
-      const years = [];
-      if (item) {
-        const { from_model_year, to_model_year } = item || {};
-        const from_year = Number(from_model_year);
-        const to_year = Number(to_model_year);
+    const item =
+      filteredCarModels?.find((item) => item.id == selectedModel) || [];
 
-        if (from_year && to_year) {
-          const minValue = Math.min(from_year, to_year);
-          const maxValue = Math.max(from_year, to_year);
-          for (let i = minValue; i <= maxValue; i++) years.push(i);
-        } else {
-          if (to_year) years.push(to_year);
-          if (from_year) years.push(from_year);
-        }
-      }
+    if (!item) return;
 
-      const finalYearsArray = Array.from(new Set(years));
-      setYears(finalYearsArray);
+    const years = [];
 
-      const hasSelectedYearInDropdown = !!finalYearsArray.find(
-        (item) => item == selectedYear,
-      );
+    const { from_model_year, to_model_year } = item || {};
+    const from_year = Number(from_model_year);
+    const to_year = Number(to_model_year);
 
-      if (!hasSelectedYearInDropdown) form.setFieldValue("model");
+    if (from_year && to_year) {
+      const minValue = Math.min(from_year, to_year);
+      const maxValue = Math.max(from_year, to_year);
+      for (let i = minValue; i <= maxValue; i++) years.push(i);
+    } else {
+      if (to_year) years.push(to_year);
+      if (from_year) years.push(from_year);
     }
-  }, [filteredCarModels, form, selectedModel, selectedYear]);
 
-  useEffect(() => {
-    if (selectedMake) {
-      const item = filteredCarModels.find((item) => item.id == selectedModel);
-      if (!item) form.setFieldValue("car_type");
-    }
-  }, [filteredCarModels, form, selectedMake, selectedModel]);
+    const finalYearsArray = Array.from(new Set(years));
+    setYears(finalYearsArray);
 
-  useEffect(() => {
-    const item = filteredCarEngine.find(
-      (item) => item.make == selectedModel && item.model == selectedModel,
+    const hasSelectedYearInDropdown = !!finalYearsArray.find(
+      (item) => item == selectedYear,
     );
+
+    if (!hasSelectedYearInDropdown) form.setFieldValue("model");
+  }, [filteredCarModels, form, isCommonLoading, selectedModel, selectedYear]);
+
+  useEffect(() => {
+    if (isCommonLoading) return;
+    if (!selectedModel) return;
+
+    const item = filteredCarModels.find((item) => item.id == selectedModel);
+    if (!item) form.setFieldValue("car_type");
+  }, [filteredCarModels, form, isCommonLoading, selectedMake, selectedModel]);
+
+  useEffect(() => {
+    if (isCommonLoading) return;
+    if (!selectedMake || !selectedModel) return;
+
+    const item = filteredCarEngine.find(
+      (item) => item.make == selectedMake && item.model == selectedModel,
+    );
+
     if (!item) form.setFieldValue("car_engine");
-  }, [filteredCarEngine, form, selectedModel, selectedMake]);
+  }, [filteredCarEngine, form, selectedModel, selectedMake, isCommonLoading]);
 
   useEffect(() => {
     const { success, data } = insertUpdateResponse || {};

@@ -30,7 +30,7 @@ export default function SparePartsInvoice({ jobId }) {
       queryClient.setQueryData(
         ["get-spare-parts-invoices", jobId],
         (oldData) => ({
-          data: oldData?.data?.filter?.((item) => item.id !== deleteId),
+          data: oldData?.data?.filter?.((item) => item.id != deleteId),
         }),
       );
 

@@ -97,7 +97,7 @@ function LabourForm({ onClickAddNew, carType, jobId }) {
           <Item
             name="price"
             rules={[
-              { required: true, message: "Field is required" },
+              { required: true, message: "This field is required" },
               {
                 validator: (_, value) => {
                   const isValid = value > 0;

@@ -118,7 +118,7 @@ export default function ViewEmailModal({ data, open, onClose }) {
               label="Mail Id"
               name="email"
               rules={[
-                { required: true, message: "Please enter mail id" },
+                { required: true, message: "This field is required" },
                 {
                   type: "email",
                   message: "Please enter a valid email",

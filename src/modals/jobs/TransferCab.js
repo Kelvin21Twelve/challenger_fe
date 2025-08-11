@@ -84,7 +84,7 @@ export default function TransferCab({ open, onClose }) {
         <Item
           name="from_cab"
           label="From Cab"
-          rules={[{ required: true, message: "Please enter from cab" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Select
             showSearch
@@ -106,7 +106,7 @@ export default function TransferCab({ open, onClose }) {
         <Item
           name="to_cab"
           label="To Cab"
-          rules={[{ required: true, message: "Please enter to cab" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Select
             showSearch

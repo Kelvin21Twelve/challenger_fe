@@ -21,7 +21,7 @@ export default function UpdateLabourModal({ data, open, onClose }) {
 
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => mutate();
+  const handleFinish = (values) => mutate(values);
 
   const handleClose = useCallback(() => {
     form.resetFields();

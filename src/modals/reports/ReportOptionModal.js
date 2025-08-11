@@ -181,7 +181,7 @@ export default function ReportOptionModal({
             <Item
               name="send_to"
               label="Mail ID"
-              rules={[{ required: true, message: "Please enter agency" }]}
+              rules={[{ required: true, message: "This field is required" }]}
             >
               <Input
                 size="large"

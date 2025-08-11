@@ -36,6 +36,7 @@ export default function ActionContainer({ jobId, data, onChange }) {
   const [hasChanges, setHasChanges] = useState(false);
   const [initialFormValues, setInitialFormValues] = useState({
     ...data,
+    notes: data?.notes || "",
     approved: data.approved === "yes",
     returned: data.returned === "yes",
     warranty: data.warranty === "yes",

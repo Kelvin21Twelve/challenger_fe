@@ -25,6 +25,8 @@ export default function GlobalWrapper({ children }) {
             Button: {
               contentFontSize: 16,
               contentFontSizeSM: 14,
+              colorTextDisabled: "#495057",
+              colorBgContainerDisabled: "rgb(233,236,239)",
             },
             Modal: {
               fontSizeHeading5: 20,
