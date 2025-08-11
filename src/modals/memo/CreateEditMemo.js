@@ -65,7 +65,7 @@ export default function CreateEditMemo({ open, data, onClose }) {
         <Item
           name="note"
           label="Note"
-          rules={[{ required: true, message: "Please enter note" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input.TextArea size="large" placeholder="Note" />
         </Item>
@@ -73,7 +73,7 @@ export default function CreateEditMemo({ open, data, onClose }) {
         <Item
           name="date"
           label="Date"
-          rules={[{ required: true, message: "Please enter Date" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <DatePicker size="large" placeholder="Date" className="w-full" />
         </Item>

@@ -6,6 +6,7 @@ import { Button, Select, Modal, Form, Input, DatePicker } from "antd";
 
 import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
+const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function CreateEditExpenseModal({ open, onClose, data }) {
@@ -123,12 +124,8 @@ export default function CreateEditExpenseModal({ open, onClose, data }) {
           />
         </Item>
 
-        <Item
-          name="note"
-          label="Notes"
-          rules={[{ required: true, message: "This field is required" }]}
-        >
-          <Input.TextArea placeholder="Notes" />
+        <Item name="note" label="Notes">
+          <TextArea placeholder="Notes" />
         </Item>
       </Form>
     </Modal>

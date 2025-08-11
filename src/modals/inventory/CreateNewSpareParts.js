@@ -86,7 +86,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         <Item
           name="item_code"
           label="Item Code"
-          rules={[{ required: true, message: "Please enter item code" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Item code" />
         </Item>
@@ -94,7 +94,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         <Item
           name="sale_price"
           label="Sales Price"
-          rules={[{ required: true, message: "Please enter sales price" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Sales Price" />
         </Item>
@@ -102,7 +102,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         <Item
           name="item_name"
           label="Item Name"
-          rules={[{ required: true, message: "Please enter item name" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Item name" />
         </Item>
@@ -110,7 +110,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         <Item
           name="balance"
           label="Balance"
-          rules={[{ required: true, message: "Please enter balance" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Balance" />
         </Item>
@@ -118,7 +118,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         <Item
           name="item_unit"
           label="Item Unit"
-          rules={[{ required: true, message: "Please enter item unit" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Select
             showSearch
@@ -138,7 +138,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         <Item
           name="avg_cost"
           label="Average Cost"
-          rules={[{ required: true, message: "Please enter average cost" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Average Cost" />
         </Item>
@@ -148,7 +148,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
             name="brand"
             label="Brand"
             className="grow"
-            rules={[{ required: true, message: "Please enter brand" }]}
+            rules={[{ required: true, message: "This field is required" }]}
           >
             <Select
               showSearch
@@ -178,7 +178,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         <Item
           name="min_limit"
           label="Min Limit"
-          rules={[{ required: true, message: "Please enter min limit" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Min Limit" />
         </Item>
@@ -186,7 +186,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         <Item
           name="agent_price"
           label="Supplier Price"
-          rules={[{ required: true, message: "Please enter supplier price" }]}
+          rules={[{ required: true, message: "This field is required" }]}
         >
           <Input size="large" placeholder="Supplier Price" />
         </Item>
@@ -196,7 +196,7 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
             name="supplier"
             label="Supplier"
             className="grow"
-            rules={[{ required: true, message: "Please enter supplier" }]}
+            rules={[{ required: true, message: "This field is required" }]}
           >
             <Select
               showSearch

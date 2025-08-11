@@ -88,11 +88,7 @@ export default function CreateCar({ open, onClose, data }) {
               <Input placeholder="Account Name Arabic" />
             </Item>
 
-            <Item
-              name="account_code"
-              label="Account Code"
-              rules={[{ required: true, message: "This field is required" }]}
-            >
+            <Item name="account_code" label="Account Code">
               <Input placeholder="Account Code" />
             </Item>
 

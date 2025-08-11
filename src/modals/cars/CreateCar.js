@@ -435,19 +435,11 @@ export default function CreateCar({
                 />
               </Item>
 
-              <Item
-                name="chasis_no"
-                label="Chasis No"
-                rules={[{ required: true, message: "This field is required" }]}
-              >
+              <Item name="chasis_no" label="Chasis No">
                 <Input disabled={isReadOnly} placeholder="Chasis No" />
               </Item>
 
-              <Item
-                name="driver_name"
-                label="Driver Name"
-                rules={[{ required: true, message: "This field is required" }]}
-              >
+              <Item name="driver_name" label="Driver Name">
                 <Input disabled={isReadOnly} placeholder="Driver Name" />
               </Item>
             </div>
@@ -458,7 +450,7 @@ export default function CreateCar({
               </Item>
 
               <Item name="note" label="Note">
-                <TextArea rows={4} disabled={isReadOnly} placeholder="Note" />
+                <TextArea rows={3} disabled={isReadOnly} placeholder="Note" />
               </Item>
             </div>
           </div>
