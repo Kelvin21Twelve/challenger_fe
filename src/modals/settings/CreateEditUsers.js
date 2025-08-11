@@ -121,7 +121,13 @@ export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
             label="Labour Disc"
             rules={[{ required: true, message: "This field is required" }]}
           >
-            <TextArea rows={2} size="large" placeholder="Labour Disc" />
+            <Input
+              rows={2}
+              step={0.01}
+              size="large"
+              type="number"
+              placeholder="Labour Disc"
+            />
           </Item>
 
           <Item
@@ -179,7 +185,12 @@ export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
             label="Max Disc"
             rules={[{ required: true, message: "This field is required" }]}
           >
-            <Input size="large" placeholder="Max Disc" />
+            <Input
+              step={0.01}
+              size="large"
+              type="number"
+              placeholder="Max Disc"
+            />
           </Item>
         </div>
       </Form>

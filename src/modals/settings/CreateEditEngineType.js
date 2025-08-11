@@ -178,7 +178,13 @@ export default function CreateEditEngineType({
           <Input size="large" placeholder="Engine Type" />
         </Item>
         <Item name="liter" label="Liter">
-          <Input showSearch size="large" placeholder="Please enter liter" />
+          <Input
+            showSearch
+            step={0.01}
+            size="large"
+            type="number"
+            placeholder="Liter"
+          />
         </Item>
       </Form>
     </Modal>

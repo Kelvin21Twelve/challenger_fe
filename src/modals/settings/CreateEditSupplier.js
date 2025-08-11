@@ -116,10 +116,15 @@ export default function CreateEditSupplier({
         </Item>
         <Item
           name="profit_perc"
-          label="Profit Perc"
+          label="Profit Percentage"
           rules={[{ required: true, message: "This field is required" }]}
         >
-          <Input size="large" placeholder="Profit Perc" />
+          <Input
+            step={0.01}
+            size="large"
+            type="number"
+            placeholder="Profit Percentage"
+          />
         </Item>
         <Item
           name="fax"

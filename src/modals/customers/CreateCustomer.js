@@ -6,6 +6,7 @@ import { Button, Select, Modal, Form, Input, Radio, Spin } from "antd";
 import { handle422Errors } from "@/utils";
 import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 
+const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function CreateCustomer({
@@ -178,21 +179,11 @@ export default function CreateCustomer({
                 <Input placeholder="Mobile 1" disabled={isReadOnly} />
               </Item>
 
-              <Item
-                name="mobile"
-                label="Mobile 2"
-                required
-                rules={[{ required: true, message: "This field is required" }]}
-              >
+              <Item name="mobile" label="Mobile 2">
                 <Input placeholder="Mobile 2" disabled={isReadOnly} />
               </Item>
 
-              <Item
-                name="mobile_three"
-                label="Mobile 3"
-                required
-                rules={[{ required: true, message: "This field is required" }]}
-              >
+              <Item name="mobile_three" label="Mobile 3">
                 <Input placeholder="Mobile 3" disabled={isReadOnly} />
               </Item>
             </div>
@@ -205,36 +196,21 @@ export default function CreateCustomer({
                 rules={[{ required: true, message: "This field is required" }]}
               >
                 <Radio.Group disabled={isReadOnly}>
-                  <Radio value={"1"}>Yes</Radio>
-                  <Radio value={"0"}>No</Radio>
+                  <Radio value="1">Yes</Radio>
+                  <Radio value="0">No</Radio>
                 </Radio.Group>
               </Item>
 
-              <Item
-                name="fax"
-                label="Fax"
-                required
-                rules={[{ required: true, message: "This field is required" }]}
-              >
+              <Item name="fax" label="Fax">
                 <Input placeholder="Fax" disabled={isReadOnly} />
               </Item>
 
-              <Item
-                name="notes"
-                label="Notes"
-                required
-                rules={[{ required: true, message: "This field is required" }]}
-              >
-                <Input.TextArea placeholder="Notes" disabled={isReadOnly} />
+              <Item name="notes" label="Notes">
+                <TextArea placeholder="Notes" disabled={isReadOnly} />
               </Item>
 
-              <Item
-                name="address"
-                label="Address"
-                required
-                rules={[{ required: true, message: "This field is required" }]}
-              >
-                <Input.TextArea placeholder="Address" disabled={isReadOnly} />
+              <Item name="address" label="Address">
+                <TextArea placeholder="Address" disabled={isReadOnly} />
               </Item>
             </div>
           </div>
