@@ -34,6 +34,8 @@ export default function Page() {
   const isLoading = isPending && !isError && !isSuccess;
 
   const handleSearch = useCallback(() => {
+    if (!formData) return;
+
     reset();
     mutate(formData);
   }, [formData, mutate, reset]);
