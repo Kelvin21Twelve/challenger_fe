@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form, DatePicker } from "antd";
 
@@ -11,6 +12,7 @@ const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function CreateEditHolidays({ open, onClose, data }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const {
@@ -60,7 +62,7 @@ export default function CreateEditHolidays({ open, onClose, data }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Holiday" : "Create Holiday"}
+      title={isEdit ? t("Edit Holiday") : t("Create Holiday")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -71,10 +73,10 @@ export default function CreateEditHolidays({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -82,34 +84,34 @@ export default function CreateEditHolidays({ open, onClose, data }) {
         <Item name="id" hidden />
         <Item
           name="start_date"
-          label="Start Date"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Start Date")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <DatePicker placeholder="Start Date" className="w-full" />
+          <DatePicker placeholder={t("Start Date")} className="w-full" />
         </Item>
 
         <Item
           name="end_date"
-          label="End Date"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("End Date")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <DatePicker placeholder="End Date" className="w-full" />
+          <DatePicker placeholder={t("End Date")} className="w-full" />
         </Item>
 
         <Item
           name="resume_date"
-          label="Resume Date"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Resume Date")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <DatePicker placeholder="Resume Date" className="w-full" />
+          <DatePicker placeholder={t("Resume Date")} className="w-full" />
         </Item>
 
         <Item
           name="description"
-          label="Description"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Description")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <TextArea placeholder="Description" className="w-full" />
+          <TextArea placeholder={t("Description")} className="w-full" />
         </Item>
       </Form>
     </Modal>

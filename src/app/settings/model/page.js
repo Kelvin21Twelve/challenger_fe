@@ -1,6 +1,7 @@
 "use client";
 
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useState, useEffect, useContext, useMemo } from "react";
 
@@ -17,6 +18,7 @@ import CreateEditModal from "@/modals/settings/CreateEditModal";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("settings");
   const { permissions } = useContext(UserContext);
 
   const { mutate } = useCommonDelete("CarModel");
@@ -53,7 +55,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Model</Title>
+        <Title level={2}>{t("Manage Model")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -69,7 +71,7 @@ export default function Page() {
                 setIsPopupVisible(true);
               }}
             >
-              Create New
+              {t("Create New")}
             </Button>
           )}
         </div>
@@ -122,7 +124,7 @@ export default function Page() {
                       setIsPopupVisible(true);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -144,12 +146,17 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }
             : null,
-        ].filter((item) => !!item)}
+        ]
+          .filter((item) => !!item)
+          .map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

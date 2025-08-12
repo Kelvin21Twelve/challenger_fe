@@ -2,6 +2,7 @@
 
 import { Button, Modal, Form, Input } from "antd";
 import { useCallback, useEffect } from "react";
+import { useTranslations } from "next-intl";
 
 import { handle422Errors } from "@/utils";
 import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
@@ -9,6 +10,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function CreateEditVisaType({ open, onClose, data }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: visaType } = useSyncDbQuery("VisaType");
@@ -46,7 +48,7 @@ export default function CreateEditVisaType({ open, onClose, data }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Visa Type" : "Create Visa Type"}
+      title={isEdit ? t("Edit Visa Type") : t("Create Visa Type")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -57,10 +59,10 @@ export default function CreateEditVisaType({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -68,11 +70,11 @@ export default function CreateEditVisaType({ open, onClose, data }) {
         <Item name="id" hidden />
         <Item
           name="visa_type"
-          label="Visa Type"
+          label={t("Visa Type")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Visa Type is already exist",
+              message: t("Visa Type is already exist"),
               validator: (_, value) => {
                 const fieldValue = String(value).trim().toLowerCase();
                 const isExist = visaType?.data?.some(
@@ -99,7 +101,7 @@ export default function CreateEditVisaType({ open, onClose, data }) {
             },
           ]}
         >
-          <Input placeholder="Visa Type" />
+          <Input placeholder={t("Visa Type")} />
         </Item>
       </Form>
     </Modal>

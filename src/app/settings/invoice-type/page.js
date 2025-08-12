@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useState, useEffect, useContext } from "react";
 
@@ -16,6 +17,7 @@ import CreateEditInvoiceType from "@/modals/settings/CreateEditInvoiceType";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("settings");
   const { permissions } = useContext(UserContext);
 
   const [deleteId, setDeleteId] = useState(null);
@@ -43,7 +45,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Invoice Type</Title>
+        <Title level={2}>{t("Manage Invoice Type")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -53,7 +55,7 @@ export default function Page() {
 
           {permissions.includes("invc-menu-add") && (
             <Button type="primary" onClick={() => setIsPopupVisible(true)}>
-              Create New
+              {t("Create New")}
             </Button>
           )}
         </div>
@@ -87,7 +89,7 @@ export default function Page() {
                       setIsPopupVisible(true);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -111,12 +113,17 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }
             : null,
-        ].filter((item) => !!item)}
+        ]
+          .filter((item) => !!item)
+          .map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

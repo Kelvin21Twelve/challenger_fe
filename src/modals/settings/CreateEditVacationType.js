@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
@@ -10,6 +11,7 @@ const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function CreateEditVacationType({ open, onClose, data }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: visaType } = useSyncDbQuery("VacType");
@@ -45,7 +47,7 @@ export default function CreateEditVacationType({ open, onClose, data }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Vacation Type" : "Create Vacation Type"}
+      title={isEdit ? t("Edit Vacation Type") : t("Create Vacation Type")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -57,10 +59,10 @@ export default function CreateEditVacationType({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          Submit
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -68,11 +70,11 @@ export default function CreateEditVacationType({ open, onClose, data }) {
         <Item name="id" hidden />
         <Item
           name="name"
-          label="Name"
+          label={t("Name")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Name already exists",
+              message: t("Name already exists"),
               validator: (_, value) => {
                 const fieldValue = String(value).trim().toLowerCase();
                 const isExist = visaType?.data?.some(
@@ -99,24 +101,24 @@ export default function CreateEditVacationType({ open, onClose, data }) {
             },
           ]}
         >
-          <Input size="large" placeholder="Name" />
+          <Input size="large" placeholder={t("Name")} />
         </Item>
         <Item
           name="vac_limit"
-          label="Limit"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Limit")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Limit" type="number" />
+          <Input size="large" placeholder={t("Limit")} type="number" />
         </Item>
         <Item
           name="is_payable"
-          label="Is Payable"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Is Payable")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             showSearch
             size="large"
-            placeholder="Select"
+            placeholder={t("Select")}
             options={[
               { label: "Yes", value: true },
               { label: "No", value: false },
@@ -126,8 +128,12 @@ export default function CreateEditVacationType({ open, onClose, data }) {
             }
           />
         </Item>
-        <Item name="description" label="Description">
-          <TextArea rows={2} size="large" placeholder="Description(Optional)" />
+        <Item name="description" label={t("Description")}>
+          <TextArea
+            rows={2}
+            size="large"
+            placeholder={t("Description(Optional)")}
+          />
         </Item>
       </Form>
     </Modal>

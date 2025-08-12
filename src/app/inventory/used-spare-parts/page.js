@@ -1,6 +1,7 @@
 "use client";
 
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useState, useEffect, useContext } from "react";
 
@@ -17,6 +18,7 @@ import CreateUsedSparePartsModal from "@/modals/inventory/CreateUsedSpareParts";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("used-spare-parts");
   const { data, refetch, isLoading } = useGetUsedSpareParts();
   const { mutate, data: response } = useCommonDelete("UsedSpareParts");
 
@@ -52,7 +54,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Used Spare Parts</Title>
+        <Title level={2}>{t("Manage Used Spare Parts")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -62,7 +64,7 @@ export default function Page() {
 
           {permissions.includes("used-spare-parts-add") && (
             <Button type="primary" onClick={() => setIsModelOpen(true)}>
-              Create
+              {t("Create")}
             </Button>
           )}
         </div>
@@ -125,7 +127,7 @@ export default function Page() {
                       setIsModelOpen(true);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -147,12 +149,17 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }
             : null,
-        ].filter((item) => !!item)}
+        ]
+          .filter((item) => !!item)
+          .map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
         dataSource={filteredData || []}
         pagination={{
           pageSize: 10,

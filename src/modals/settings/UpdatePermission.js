@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Input, Modal, Checkbox, ConfigProvider } from "antd";
 
@@ -8,6 +9,7 @@ import { useUpdatePermissions } from "@/queries";
 import { permissions } from "@/utils";
 
 export default function UpdatePermissionModal({ open, data, onClose }) {
+  const t = useTranslations("modals");
   const [selections, setSelections] = useState([]);
 
   const {
@@ -74,7 +76,7 @@ export default function UpdatePermissionModal({ open, data, onClose }) {
 
   return (
     <Modal
-      title="Update Permission"
+      title={t("Update Permission")}
       onCancel={handleClose}
       width={{ lg: "60%" }}
       open={open}
@@ -86,27 +88,29 @@ export default function UpdatePermissionModal({ open, data, onClose }) {
           disabled={isLoading}
           onClick={handleFinish}
         >
-          Submit
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <div className="grid grid-cols-2">
         <div>
-          <div className="font-semibold text-base pb-1">Role</div>
+          <div className="font-semibold text-base pb-1">{t("Role")}</div>
           <Input
             disabled
             size="large"
             value={data?.name}
             className="w-full"
-            placeholder="Select Role"
+            placeholder={t("Select Role")}
           />
         </div>
       </div>
 
-      <div className="font-semibold text-base pt-4 pb-1">Permissions</div>
+      <div className="font-semibold text-base pt-4 pb-1">
+        {t("Permissions")}
+      </div>
       <ConfigProvider
         theme={{
           components: {
@@ -119,11 +123,11 @@ export default function UpdatePermissionModal({ open, data, onClose }) {
         <table className="w-full [&_td]:border [&_th]:border [&_th]:p-2.5 [&_td]:p-2.5 [&_th]:border-[#ddd] [&_td]:border-[#ddd]">
           <thead>
             <tr className="text-left">
-              <th>Module</th>
-              <th className="w-28">Add</th>
-              <th className="w-28">Edit</th>
-              <th className="w-28">Delete</th>
-              <th className="w-28">View</th>
+              <th>{t("Module")}</th>
+              <th className="w-28">{t("Add")}</th>
+              <th className="w-28">{t("Edit")}</th>
+              <th className="w-28">{t("Delete")}</th>
+              <th className="w-28">{t("View")}</th>
             </tr>
           </thead>
           <tbody>

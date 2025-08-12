@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { Button, Select, Modal, Form, Input, Spin } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -26,6 +27,7 @@ export default function CreateCar({
   isReadOnly = false,
 }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const selectedYear = useWatch("model", form);
   const selectedMake = useWatch("car_view", form);
   const selectedModel = useWatch("car_type", form);
@@ -94,8 +96,8 @@ export default function CreateCar({
   );
 
   const getTitle = () => {
-    if (isEdit) return isReadOnly ? "View Car" : "Edit Car";
-    return "Create Car";
+    if (isEdit) return isReadOnly ? t("View Car") : t("Edit Car");
+    return t("Create Car");
   };
 
   const filteredCarModels = useMemo(
@@ -201,11 +203,11 @@ export default function CreateCar({
             disabled={isLoading}
             onClick={() => form.submit()}
           >
-            {isLoading ? "Submitting" : "Submit"}
+            {t("Submit")}
           </Button>
         ) : null,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -218,9 +220,9 @@ export default function CreateCar({
                 <Item
                   name="car_view"
                   className="grow"
-                  label="Vehicle Make"
+                  label={t("Vehicle Make")}
                   rules={[
-                    { required: true, message: "This field is required" },
+                    { required: true, message: t("This field is required") },
                   ]}
                 >
                   <Select
@@ -236,7 +238,7 @@ export default function CreateCar({
                       label.toLowerCase().includes(input.toLowerCase())
                     }
                     disabled={isReadOnly}
-                    placeholder="Vehicle Make"
+                    placeholder={t("Vehicle Make")}
                   />
                 </Item>
                 <Button
@@ -254,16 +256,16 @@ export default function CreateCar({
                 <Item
                   name="car_type"
                   className="grow"
-                  label="Vehicle Model"
+                  label={t("Vehicle Model")}
                   rules={[
-                    { required: true, message: "This field is required" },
+                    { required: true, message: t("This field is required") },
                   ]}
                 >
                   <Select
                     showSearch
                     className="grow"
                     disabled={isReadOnly}
-                    placeholder="Vehicle Model"
+                    placeholder={t("Vehicle Model")}
                     options={
                       filteredCarModels.map(({ id, model }) => ({
                         label: model,
@@ -288,8 +290,10 @@ export default function CreateCar({
 
               <Item
                 name="model"
-                label="Vehicle Year"
-                rules={[{ required: true, message: "This field is required" }]}
+                label={t("Vehicle Year")}
+                rules={[
+                  { required: true, message: t("This field is required") },
+                ]}
               >
                 <Select
                   showSearch
@@ -298,7 +302,7 @@ export default function CreateCar({
                     value: item,
                   }))}
                   disabled={isReadOnly}
-                  placeholder="Vehicle Year"
+                  placeholder={t("Vehicle Year")}
                   filterOption={(input = "", { label = "" } = {}) =>
                     label.toLowerCase().includes(input.toLowerCase())
                   }
@@ -309,9 +313,9 @@ export default function CreateCar({
                 <Item
                   className="grow"
                   name="car_engine"
-                  label="Vehicle Engine Type"
+                  label={t("Vehicle Engine Type")}
                   rules={[
-                    { required: true, message: "This field is required" },
+                    { required: true, message: t("This field is required") },
                   ]}
                 >
                   <Select
@@ -324,7 +328,7 @@ export default function CreateCar({
                     }
                     className="grow"
                     disabled={isReadOnly}
-                    placeholder="Vehicle Engine Type"
+                    placeholder={t("Vehicle Engine Type")}
                     filterOption={(input = "", { label = "" } = {}) =>
                       label.toLowerCase().includes(input.toLowerCase())
                     }
@@ -345,9 +349,9 @@ export default function CreateCar({
                 <Item
                   name="car_make"
                   className="grow"
-                  label="Vehicle Agency"
+                  label={t("Vehicle Agency")}
                   rules={[
-                    { required: true, message: "This field is required" },
+                    { required: true, message: t("This field is required") },
                   ]}
                 >
                   <Select
@@ -360,7 +364,7 @@ export default function CreateCar({
                     }
                     className="grow"
                     disabled={isReadOnly}
-                    placeholder="Vehicle Agency"
+                    placeholder={t("Vehicle Agency")}
                     filterOption={(input = "", { label = "" } = {}) =>
                       label.toLowerCase().includes(input.toLowerCase())
                     }
@@ -383,9 +387,9 @@ export default function CreateCar({
                 <Item
                   name="car_color"
                   className="grow"
-                  label="Vehicle Color"
+                  label={t("Vehicle Color")}
                   rules={[
-                    { required: true, message: "This field is required" },
+                    { required: true, message: t("This field is required") },
                   ]}
                 >
                   <Select
@@ -396,8 +400,8 @@ export default function CreateCar({
                         value: String(id),
                       })) || []
                     }
-                    placeholder="Color"
                     disabled={isReadOnly}
+                    placeholder={t("Color")}
                     filterOption={(input = "", { label = "" } = {}) =>
                       label.toLowerCase().includes(input.toLowerCase())
                     }
@@ -416,16 +420,23 @@ export default function CreateCar({
 
               <Item
                 name="plate_no"
-                label="Plate No"
-                rules={[{ required: true, message: "This field is required" }]}
+                label={t("Plate No")}
+                rules={[
+                  { required: true, message: t("This field is required") },
+                ]}
               >
-                <Input disabled={isReadOnly || isEdit} placeholder="Plate No" />
+                <Input
+                  placeholder={t("Plate No")}
+                  disabled={isReadOnly || isEdit}
+                />
               </Item>
 
               <Item
                 name="customer"
-                label="Customer"
-                rules={[{ required: true, message: "This field is required" }]}
+                label={t("Customer")}
+                rules={[
+                  { required: true, message: t("This field is required") },
+                ]}
               >
                 <Select
                   showSearch
@@ -436,29 +447,33 @@ export default function CreateCar({
                     })) || []
                   }
                   disabled={isReadOnly}
-                  placeholder="Customer"
+                  placeholder={t("Customer")}
                   filterOption={(input = "", { label = "" } = {}) =>
                     label.toLowerCase().includes(input.toLowerCase())
                   }
                 />
               </Item>
 
-              <Item name="chasis_no" label="Chasis No">
-                <Input disabled={isReadOnly} placeholder="Chasis No" />
+              <Item name="chasis_no" label={t("Chasis No")}>
+                <Input disabled={isReadOnly} placeholder={t("Chasis No")} />
               </Item>
 
-              <Item name="driver_name" label="Driver Name">
-                <Input disabled={isReadOnly} placeholder="Driver Name" />
+              <Item name="driver_name" label={t("Driver Name")}>
+                <Input disabled={isReadOnly} placeholder={t("Driver Name")} />
               </Item>
             </div>
 
             <div className="flex flex-col">
-              <Item name="driver_mobile" label="Driver Mobile">
-                <Input disabled={isReadOnly} placeholder="Driver Mobile" />
+              <Item name="driver_mobile" label={t("Driver Mobile")}>
+                <Input disabled={isReadOnly} placeholder={t("Driver Mobile")} />
               </Item>
 
-              <Item name="note" label="Note">
-                <TextArea rows={3} disabled={isReadOnly} placeholder="Note" />
+              <Item name="note" label={t("Note")}>
+                <TextArea
+                  rows={3}
+                  disabled={isReadOnly}
+                  placeholder={t("Note")}
+                />
               </Item>
             </div>
           </div>

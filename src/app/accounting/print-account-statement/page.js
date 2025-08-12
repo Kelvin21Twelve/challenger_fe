@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Typography, Button } from "antd";
+import { useTranslations } from "next-intl";
 
 import { PrintIcon } from "@/assets/icons/actions";
 
@@ -9,20 +10,11 @@ import SearchAccountModal from "@/modals/accounts/SearchAccount";
 
 const { Title } = Typography;
 
-const items = [
-  {
-    id: 1,
-    label: "Print Account Statement",
-    description:
-      "The “Print Account Statement” is related to the Account details like the Customer Name, Customer Name Arabic and Account Code.",
-  },
-];
-
-function Card({ item, onClick }) {
+function Card({ item: { label, description } = {}, onClick }) {
   return (
     <div className="shadow-lg bg-white p-5 rounded-lg">
-      <div className="text-xl font-medium">{item.label}</div>
-      <div className="text-sm pt-2">{item.description}</div>
+      <div className="text-xl font-medium">{label}</div>
+      <div className="text-sm pt-2">{description}</div>
       <div className="pt-4">
         <div className="flex justify-end pt-2">
           <Button type="primary" onClick={onClick}>
@@ -35,20 +27,20 @@ function Card({ item, onClick }) {
 }
 
 export default function Page() {
+  const t = useTranslations("print-account-statement");
   const [isModelOpen, setIsModelOpen] = useState(false);
 
   return (
     <div>
-      <Title level={2}>Account Statement</Title>
-
+      <Title level={2}>{t("Account Statement")}</Title>
       <div className="grid grid-cols-4 gap-6 flex-wrap pt-2">
-        {items.map((item) => (
-          <Card
-            item={item}
-            key={item.id}
-            onClick={() => setIsModelOpen(true)}
-          />
-        ))}
+        <Card
+          item={{
+            description: t("description"),
+            label: t("Print Account Statement"),
+          }}
+          onClick={() => setIsModelOpen(true)}
+        />
       </div>
 
       <SearchAccountModal

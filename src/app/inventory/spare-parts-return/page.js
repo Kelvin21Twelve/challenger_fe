@@ -2,6 +2,7 @@
 
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { faSave } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -19,57 +20,59 @@ const { Title } = Typography;
 const { Item, useForm } = Form;
 
 function DetailsForm({ form }) {
+  const t = useTranslations("spare-parts-return");
+
   return (
     <div className="py-5">
       <Form form={form} layout="vertical">
         <div className="grid grid-cols-2 gap-8">
           <div>
-            <Item label="Date" name="created_at">
-              <DatePicker className="!w-full" placeholder="Date" />
+            <Item label={t("Date")} name="created_at">
+              <DatePicker className="!w-full" placeholder={t("Date")} />
             </Item>
           </div>
           <div>
-            <Item label="Customer" name="customer">
-              <Input placeholder="Customer" />
-            </Item>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-8">
-          <div>
-            <Item label="Inv No" name="id">
-              <Input placeholder="Inv No" />
-            </Item>
-          </div>
-          <div>
-            <Item label="Car Color" name="color">
-              <Input placeholder="Car Color" />
+            <Item label={t("Customer")} name="customer">
+              <Input placeholder={t("Customer")} />
             </Item>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-8">
           <div>
-            <Item label="Car View" name="view">
-              <Input placeholder="Car View" />
+            <Item label={t("Inv No")} name="id">
+              <Input placeholder={t("Inv No")} />
             </Item>
           </div>
           <div>
-            <Item label="Car Modal" name="model">
-              <Input placeholder="Car Modal" />
+            <Item label={t("Car Color")} name="color">
+              <Input placeholder={t("Car Color")} />
             </Item>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-8">
           <div>
-            <Item label="Car Type" name="type">
-              <Input placeholder="Car Type" />
+            <Item label={t("Car View")} name="view">
+              <Input placeholder={t("Car View")} />
             </Item>
           </div>
           <div>
-            <Item label="Plate No" name="plate_no">
-              <Input placeholder="Plate No" />
+            <Item label={t("Car Modal")} name="model">
+              <Input placeholder={t("Car Modal")} />
+            </Item>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-8">
+          <div>
+            <Item label={t("Car Type")} name="type">
+              <Input placeholder={t("Car Type")} />
+            </Item>
+          </div>
+          <div>
+            <Item label={t("Plate No")} name="plate_no">
+              <Input placeholder={t("Plate No")} />
             </Item>
           </div>
         </div>
@@ -79,6 +82,7 @@ function DetailsForm({ form }) {
 }
 
 export default function Page() {
+  const t = useTranslations("spare-parts-return");
   const [form] = useForm();
 
   const { mutate, data, reset } = useSparePartsToReturn();
@@ -104,7 +108,7 @@ export default function Page() {
 
   const handleSave = () => {
     if (!details && !(array?.length > 0)) {
-      Swal.fire({ text: "Please select items to return" });
+      Swal.fire({ text: t("Please select items to return") });
       return;
     }
 
@@ -131,7 +135,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Spare Parts Return Form</Title>
+        <Title level={2}>{t("Spare Parts Return Form")}</Title>
 
         <div className="flex items-center gap-0.5">
           <Button
@@ -147,7 +151,7 @@ export default function Page() {
             className="!bg-[#6c757d] !rounded-none"
             onClick={() => setIsSparePartsSalesSearchFormOpen(true)}
           >
-            Spare Parts Sales Search From
+            {t("Spare Parts Sales Search From")}
           </Button>
 
           <Button
@@ -155,7 +159,7 @@ export default function Page() {
             className="!bg-[#6c757d] !rounded-none"
             onClick={() => setIsSparePartsReturnFormOpen(true)}
           >
-            Spare Parts Return From
+            {t("Spare Parts Return From")}
           </Button>
         </div>
       </div>
@@ -220,7 +224,10 @@ export default function Page() {
             dataIndex: "total",
             sorter: (a, b) => Number(a.total).localeCompare(b.total),
           },
-        ]}
+        ].map((item) => ({
+          ...item,
+          title: t(item.title),
+        }))}
         dataSource={filteredData || []}
         pagination={{
           pageSize: 10,
@@ -235,6 +242,7 @@ export default function Page() {
         open={isSparePartsSalesSearchFormOpen}
         onAddItem={(item) => mutate(item)}
       />
+
       <SparePartsReturnForm
         open={isSparePartsReturnFormOpen}
         onClose={() => setIsSparePartsReturnFormOpen(false)}

@@ -1,5 +1,6 @@
 import { Button } from "antd";
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { faUser } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -53,19 +54,21 @@ function Actions({ onClickCar, onClickCustomer, onClickPayments }) {
 }
 
 function Information({ calculations }) {
+  const t = useTranslations("modals");
   const { balance, grand_total, paid_amount } = calculations || {};
+
   return (
     <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-lg font-bold">
       <div>
-        <span>Paid:</span>
+        <span>{t("Paid:")}</span>
         <span className="font-medium pl-4">{paid_amount}</span>
       </div>
       <div>
-        <span>Total:</span>
+        <span>{t("Total:")}</span>
         <span className="font-medium pl-4">{grand_total}</span>
       </div>
       <div className="text-[#ff283c]">
-        <span>Balance:</span>
+        <span>{t("Balance:")}</span>
         <span className="font-medium pl-4">{balance}</span>
       </div>
     </div>
@@ -78,9 +81,11 @@ export default function ModalHeader({
   calculations,
   onClickCar,
 }) {
+  const t = useTranslations("modals");
+
   return (
     <div className="grid grid-cols-3 items-start">
-      <div className="text-3xl">Job Card Details</div>
+      <div className="text-3xl">{t("Job Card Details")}</div>
       <Actions
         onClickCar={onClickCar}
         onClickCustomer={onClickCustomer}

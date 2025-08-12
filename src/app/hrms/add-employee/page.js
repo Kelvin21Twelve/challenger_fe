@@ -3,6 +3,7 @@
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
 import { Typography, Form } from "antd";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { showConfirmBox, handle422Errors } from "@/utils";
@@ -26,6 +27,7 @@ const { Title } = Typography;
 const { useForm, useWatch } = Form;
 
 export default function Page() {
+  const t = useTranslations("add-employee");
   const { mutate: printSalary } = useGetSalaryPrint();
   const { mutate, data: deleteResponse, reset } = useCommonDelete("User");
   const {
@@ -134,13 +136,15 @@ export default function Page() {
       return;
     }
 
-    Swal.fire({ text: "Please select an employee first!" });
+    Swal.fire({ text: t("Please select an employee first!") });
   };
 
   const handleSalaryPrint = useCallback(() => {
     if (modelId === "salaryRel") {
       Swal.fire({
-        text: "Print generation will take few minutes, Don't close the page!",
+        text: t(
+          "Print generation will take few minutes, Don't close the page!",
+        ),
       });
       setModelId();
 
@@ -150,7 +154,7 @@ export default function Page() {
         printSalary(name);
       }
     }
-  }, [employees, modelId, printSalary, selectedEmployee]);
+  }, [employees, modelId, printSalary, selectedEmployee, t]);
 
   useEffect(() => {
     if (insertUpdateResponse?.success) {
@@ -172,11 +176,11 @@ export default function Page() {
 
   useEffect(() => {
     if (deleteResponse?.success) {
-      Swal.fire({ text: "Employee is deleted successfully!" });
+      Swal.fire({ text: t("Employee is deleted successfully!") });
       reset();
       resetForm();
     }
-  }, [deleteResponse, form, reset, resetForm]);
+  }, [deleteResponse, form, reset, resetForm, t]);
 
   useEffect(() => {
     if (selectedEmployee) {
@@ -211,7 +215,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Employee Form</Title>
+        <Title level={2}>{t("Employee Form")}</Title>
         <Actions
           hasEmployee={!!selectedEmployee}
           onAction={handleButtonActions}
@@ -222,6 +226,7 @@ export default function Page() {
       <div className="border-b pb-3 border-[#e5e5e5]" />
 
       <SearchForm
+        t={t}
         form={form}
         employees={employees}
         employeeLoading={employeeLoading}
@@ -231,12 +236,13 @@ export default function Page() {
 
       <div className="pt-6 flex gap-8">
         <EmployeeForm
+          t={t}
           form={form}
           isFormLock={isFormLock}
           onSubmit={handleSubmit}
         />
 
-        <Sidebar onAction={handleSidebarAction} />
+        <Sidebar t={t} onAction={handleSidebarAction} />
 
         <AdditionFormModal
           employeeId={selectedEmployee}

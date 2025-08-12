@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useCallback } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
@@ -9,6 +10,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function CreateEditInvoiceType({ open, onClose, data }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: invoice } = useSyncDbQuery("InvoiceType");
@@ -43,7 +45,7 @@ export default function CreateEditInvoiceType({ open, onClose, data }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Invoice Type" : "Create Invoice Type"}
+      title={isEdit ? t("Edit Invoice Type") : t("Create Invoice Type")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -54,10 +56,10 @@ export default function CreateEditInvoiceType({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -65,11 +67,11 @@ export default function CreateEditInvoiceType({ open, onClose, data }) {
         <Item name="id" hidden />
         <Item
           name="type"
-          label="Type"
+          label={t("Type")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Invoice Type is already exist",
+              message: t("Invoice Type is already exist"),
               validator: (_, value) => {
                 const fieldValue = String(value).trim().toLowerCase();
                 const isExist = invoice?.data?.some(
@@ -96,7 +98,7 @@ export default function CreateEditInvoiceType({ open, onClose, data }) {
             },
           ]}
         >
-          <Input size="large" placeholder="Invoice Type" />
+          <Input size="large" placeholder={t("Invoice Type")} />
         </Item>
       </Form>
     </Modal>

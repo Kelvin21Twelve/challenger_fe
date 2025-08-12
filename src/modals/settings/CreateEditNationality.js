@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
@@ -9,6 +10,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function CreateEditNationality({ open, onClose, data }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: nationality } = useSyncDbQuery("Nationality");
@@ -46,7 +48,7 @@ export default function CreateEditNationality({ open, onClose, data }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Nationality" : "Create Nationality"}
+      title={isEdit ? t("Edit Nationality") : t("Create Nationality")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -57,10 +59,10 @@ export default function CreateEditNationality({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -68,11 +70,11 @@ export default function CreateEditNationality({ open, onClose, data }) {
         <Item name="id" hidden />
         <Item
           name="nationality"
-          label="Nationality"
+          label={t("Nationality")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Nationality is already exist",
+              message: t("Nationality is already exist"),
               validator: (_, value) => {
                 const fieldValue = String(value).trim().toLowerCase();
                 const isExist = nationality?.data?.some(
@@ -99,7 +101,7 @@ export default function CreateEditNationality({ open, onClose, data }) {
             },
           ]}
         >
-          <Input size="large" placeholder="Nationality" />
+          <Input size="large" placeholder={t("Nationality")} />
         </Item>
       </Form>
     </Modal>

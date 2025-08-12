@@ -1,6 +1,7 @@
 "use client";
 
 import Swal from "sweetalert2";
+import { useTranslations } from "next-intl";
 import { Button, Input, Modal, Form, Select } from "antd";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -22,6 +23,7 @@ const { Item, useForm, useWatch } = Form;
 
 function SearchForm({ searchCabMutate }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const customerSearchValue = useWatch("customer_search", form);
 
   const [customerOpen, setCustomerOpen] = useState(false);
@@ -43,7 +45,7 @@ function SearchForm({ searchCabMutate }) {
       return;
     }
 
-    Swal.fire({ text: "Please fill in at least one field" });
+    Swal.fire({ text: t("Please fill in at least one field") });
   };
 
   return (
@@ -52,12 +54,16 @@ function SearchForm({ searchCabMutate }) {
         <div className="flex items-start gap-x-8">
           <div className="flex items-start gap-2.5">
             <div className="grow">
-              <Item name="customer_search" label="Customer" className="w-72">
+              <Item
+                name="customer_search"
+                label={t("Customer")}
+                className="w-72"
+              >
                 <Select
                   showSearch
                   size="large"
-                  placeholder="Customer"
                   loading={customerLoading}
+                  placeholder={t("Customer")}
                   options={customers.map(({ cust_name, id }) => ({
                     label: cust_name,
                     value: id,
@@ -80,12 +86,12 @@ function SearchForm({ searchCabMutate }) {
             </Button>
           </div>
 
-          <Item name="phone_search" label="Phone">
-            <Input placeholder="Phone" size="large" />
+          <Item name="phone_search" label={t("Phone")}>
+            <Input placeholder={t("Phone")} size="large" />
           </Item>
 
-          <Item name="plate_no_search" label="Plate No">
-            <Input placeholder="Plate No" size="large" />
+          <Item name="plate_no_search" label={t("Plate No")}>
+            <Input placeholder={t("Plate No")} size="large" />
           </Item>
 
           <div className="pt-8">
@@ -111,6 +117,7 @@ function SearchForm({ searchCabMutate }) {
 }
 
 function CreateForm({ form, handleFinish, data, onOpenVehicle }) {
+  const t = useTranslations("modals");
   const vehicleId = useWatch("vehicle", form);
   const { id: customerId } = data?.customer || {};
 
@@ -224,13 +231,13 @@ function CreateForm({ form, handleFinish, data, onOpenVehicle }) {
 
         <Item
           name="cab_no"
-          label="Cab No"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Cab No")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             size="large"
-            placeholder="Cab No"
             loading={cabsLoading}
+            placeholder={t("Cab No")}
             options={
               availableCabList?.map(({ cab_no }) => ({
                 label: cab_no,
@@ -243,38 +250,38 @@ function CreateForm({ form, handleFinish, data, onOpenVehicle }) {
           />
         </Item>
 
-        <Item name="model" label="Modal">
-          <Input placeholder="Modal" size="large" disabled />
+        <Item name="model" label={t("Modal")}>
+          <Input placeholder={t("Modal")} size="large" disabled />
         </Item>
 
-        <Item name="customer" label="Customer">
-          <Input placeholder="Customer" size="large" disabled />
+        <Item name="customer" label={t("Customer")}>
+          <Input placeholder={t("Customer")} size="large" disabled />
         </Item>
 
-        <Item name="model_year" label="Model Year">
-          <Input placeholder="Model Year" size="large" disabled />
+        <Item name="model_year" label={t("Model Year")}>
+          <Input placeholder={t("Model Year")} size="large" disabled />
         </Item>
 
-        <Item name="phone" label="Phone">
-          <Input placeholder="Phone" size="large" disabled />
+        <Item name="phone" label={t("Phone")}>
+          <Input placeholder={t("Phone")} size="large" disabled />
         </Item>
 
-        <Item name="color" label="Color">
-          <Input placeholder="Color" size="large" disabled />
+        <Item name="color" label={t("Color")}>
+          <Input placeholder={t("Color")} size="large" disabled />
         </Item>
 
         <div className="flex items-start gap-4">
           <Item
             name="vehicle"
-            label="Vehicle"
             className="grow"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Vehicle")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               size="large"
-              placeholder="Vehicle"
               loading={vehicleLoading}
               options={vehicleOptions}
+              placeholder={t("Vehicle")}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
@@ -290,20 +297,20 @@ function CreateForm({ form, handleFinish, data, onOpenVehicle }) {
           </Button>
         </div>
 
-        <Item name="plate_no" label="Plate No">
-          <Input placeholder="Plate No" size="large" disabled />
+        <Item name="plate_no" label={t("Plate No")}>
+          <Input placeholder={t("Plate No")} size="large" disabled />
         </Item>
 
-        <Item name="agency" label="Agency">
-          <Input placeholder="Agency" size="large" disabled />
+        <Item name="agency" label={t("Agency")}>
+          <Input placeholder={t("Agency")} size="large" disabled />
         </Item>
 
         <Item
-          label="Odometer"
           name="kilo_meters"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Odometer")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Odometer" size="large" />
+          <Input placeholder={t("Odometer")} size="large" />
         </Item>
       </div>
     </Form>
@@ -311,6 +318,7 @@ function CreateForm({ form, handleFinish, data, onOpenVehicle }) {
 }
 
 export default function CreateJobCard({ open, onClose, onRefetch }) {
+  const t = useTranslations("modals");
   const [createCarModal, setCreateCarModal] = useState(false);
   const [form] = useForm();
 
@@ -361,7 +369,7 @@ export default function CreateJobCard({ open, onClose, onRefetch }) {
 
   return (
     <Modal
-      title="Create Job Card"
+      title={t("Create Job Card")}
       onCancel={handleClose}
       open={open}
       width={1024}
@@ -373,10 +381,10 @@ export default function CreateJobCard({ open, onClose, onRefetch }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={onClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >

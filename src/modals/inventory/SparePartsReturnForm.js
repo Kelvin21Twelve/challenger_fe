@@ -2,6 +2,7 @@
 
 import dayjs from "dayjs";
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Button, Input, Modal, Form, Table, DatePicker } from "antd";
 
 import { SearchBar } from "@/components/SearchBar";
@@ -11,7 +12,7 @@ import { useSparePartsReturn } from "@/queries";
 
 const { Item, useForm } = Form;
 
-function SearchForm({ form, mutate, isLoading, handleClose }) {
+function SearchForm({ t, form, mutate, isLoading, handleClose }) {
   const handleFinish = (values) => {
     const payload = {
       ...values,
@@ -32,22 +33,30 @@ function SearchForm({ form, mutate, isLoading, handleClose }) {
       <div className="grid grid-cols-2 gap-x-6 gap-y-0">
         <Item
           name="date1"
-          label="From Date"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("From Date")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <DatePicker size="large" placeholder="From Date" className="w-full" />
+          <DatePicker
+            size="large"
+            placeholder={t("From Date")}
+            className="w-full"
+          />
         </Item>
 
         <Item
           name="date2"
-          label="To Date"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("To Date")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <DatePicker size="large" placeholder="To Date" className="w-full" />
+          <DatePicker
+            size="large"
+            className="w-full"
+            placeholder={t("To Date")}
+          />
         </Item>
 
-        <Item name="InvNo" label="Inv No">
-          <Input size="large" placeholder="Inv No" className="w-full" />
+        <Item name="InvNo" label={t("Inv No")}>
+          <Input size="large" placeholder={t("Inv No")} className="w-full" />
         </Item>
       </div>
 
@@ -60,10 +69,10 @@ function SearchForm({ form, mutate, isLoading, handleClose }) {
           loading={isLoading}
           disabled={isLoading}
         >
-          Submit
+          {t("Submit")}
         </Button>
         <Button type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>
       </div>
     </Form>
@@ -71,6 +80,7 @@ function SearchForm({ form, mutate, isLoading, handleClose }) {
 }
 
 export default function SparePartsReturnFormModal({ open, onClose }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
   const { mutate, data, reset, isPending, isSuccess, isError } =
     useSparePartsReturn();
@@ -91,12 +101,13 @@ export default function SparePartsReturnFormModal({ open, onClose }) {
 
   return (
     <Modal
-      title="Spare Parts Return Form"
+      title={t("Spare Parts Return Form")}
       onCancel={handleClose}
       footer={null}
       open={open}
     >
       <SearchForm
+        t={t}
         form={form}
         mutate={mutate}
         isLoading={isLoading}
@@ -119,30 +130,30 @@ export default function SparePartsReturnFormModal({ open, onClose }) {
           columns={[
             {
               key: "inv_no",
-              title: "Inv No",
+              title: t("Inv No"),
               dataIndex: "inv_no",
               sorter: (a, b) => String(a.inv_no).localeCompare(b.inv_no),
             },
             {
               key: "item_code",
-              title: "Item Code",
+              title: t("Item Code"),
               dataIndex: "item_code",
               sorter: (a, b) => String(a.item_code).localeCompare(b.item_code),
             },
             {
               key: "item",
-              title: "Name",
+              title: t("Name"),
               dataIndex: "item",
               sorter: (a, b) => String(a.item).localeCompare(b.item),
             },
             {
               key: "quantity",
-              title: "Quantity",
+              title: t("Quantity"),
               dataIndex: "quantity",
               sorter: (a, b) => String(a.quantity).localeCompare(b.quantity),
             },
             {
-              title: "Date",
+              title: t("Date"),
               key: "created_at",
               dataIndex: "created_at",
               sorter: (a, b) =>

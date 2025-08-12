@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Button, Input, Modal, Form, Select, DatePicker, Table } from "antd";
 
 import { useTableSearch } from "@/utils";
@@ -90,6 +91,7 @@ export default function ReturnPurchaseFormModal({
   onAddPurchase,
 }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const [viewData, setViewData] = useState(null);
 
   const { filteredData, isSearchLoading, setQueryValue, setRecords } =
@@ -117,12 +119,12 @@ export default function ReturnPurchaseFormModal({
 
   return (
     <Modal
-      title="Spare Parts Purchase Return Search Form"
+      title={t("Spare Parts Purchase Return Search Form")}
       onCancel={handleClose}
       footer={null}
       open={open}
     >
-      <SearchFrom mutate={mutate} form={form} handleClose={handleClose} />
+      <SearchFrom t={t} mutate={mutate} form={form} handleClose={handleClose} />
 
       <hr />
 
@@ -183,14 +185,13 @@ export default function ReturnPurchaseFormModal({
               title: "View",
               dataIndex: "inv_no",
               sorter: (a, b) => String(a.inv_no).localeCompare(b.inv_no),
-
               render: (_, item) => (
                 <Button
                   onClick={() => setViewData(item)}
                   type="primary"
                   size="small"
                 >
-                  View
+                  {t("View")}
                 </Button>
               ),
             },
@@ -218,12 +219,15 @@ export default function ReturnPurchaseFormModal({
                       handleClose();
                     }}
                   >
-                    Add
+                    {t("Add")}
                   </Button>
                 ) : null;
               },
             },
-          ]}
+          ].map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
         />
       </div>
 

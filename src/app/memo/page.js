@@ -2,6 +2,7 @@
 
 import dayjs from "dayjs";
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useEffect, useState, useContext } from "react";
 
@@ -18,6 +19,7 @@ import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("memo");
   const { permissions } = useContext(UserContext);
   const { data, isLoading } = useSyncDbQuery("Memo");
   const { mutate, data: response } = useCommonDelete("Memo");
@@ -47,7 +49,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Memo</Title>
+        <Title level={2}>{t("Manage Memo")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -57,7 +59,7 @@ export default function Page() {
 
           {permissions.includes("memo-add") && (
             <Button onClick={() => setIsModelOpen(true)} type="primary">
-              Create Memo
+              {t("Create Memo")}
             </Button>
           )}
         </div>
@@ -106,7 +108,7 @@ export default function Page() {
                       setIsModelOpen(true);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -130,12 +132,17 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }
             : null,
-        ].filter((item) => !!item)}
+        ]
+          .filter((item) => !!item)
+          .map((item) => ({
+            ...item,
+            label: t(item.title),
+          }))}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

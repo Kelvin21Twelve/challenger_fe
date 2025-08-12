@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
@@ -10,6 +11,7 @@ const { Item, useForm } = Form;
 
 export default function CreateEditServiceType({ open, onClose, data }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
 
   const { data: serviceType } = useSyncDbQuery("LabourServiceType");
   const {
@@ -42,7 +44,7 @@ export default function CreateEditServiceType({ open, onClose, data }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Service Type" : "Create Service Type"}
+      title={isEdit ? t("Edit Service Type") : t("Create Service Type")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -53,10 +55,10 @@ export default function CreateEditServiceType({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -64,11 +66,11 @@ export default function CreateEditServiceType({ open, onClose, data }) {
         <Item name="id" hidden />
         <Item
           name="type"
-          label="Type"
+          label={t("Type")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Service Type is already exist",
+              message: t("Service Type is already exist"),
               validator: (_, value) => {
                 const fieldValue = String(value).trim().toLowerCase();
                 const isExist = serviceType?.data?.some(
@@ -95,7 +97,7 @@ export default function CreateEditServiceType({ open, onClose, data }) {
             },
           ]}
         >
-          <Input size="large" placeholder="Service Type" />
+          <Input size="large" placeholder={t("Service Type")} />
         </Item>
       </Form>
     </Modal>

@@ -1,10 +1,13 @@
 import { Table, Input } from "antd";
+import { useTranslations } from "next-intl";
 
 import FiledSet from "@/components/FiledSet";
 
 export default function UsedSpareParts({ data, total }) {
+  const t = useTranslations("modals");
+
   return (
-    <FiledSet label="Used Spare Parts">
+    <FiledSet label={t("Used Spare Parts")}>
       <div className="py-1">
         <Table
           bordered
@@ -29,16 +32,17 @@ export default function UsedSpareParts({ data, total }) {
               dataIndex: "price",
               sorter: (a, b) => String(a.price).localeCompare(b.price),
             },
-          ]}
+          ].map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
           dataSource={data}
-          pagination={{
-            hideOnSinglePage: true,
-          }}
+          pagination={{ hideOnSinglePage: true }}
         />
 
         <div className="flex justify-end pt-5">
           <div className="flex items-center gap-2">
-            <div className="whitespace-nowrap font-semibold">Total:</div>
+            <div className="whitespace-nowrap font-semibold">{t("Total:")}</div>
             <Input size="large" disabled value={total} />
           </div>
         </div>

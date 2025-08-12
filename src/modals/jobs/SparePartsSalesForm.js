@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Swal from "sweetalert2";
 import dayjs from "dayjs";
 import {
@@ -30,6 +31,7 @@ const { TextArea } = Input;
 const { Item, useForm, useWatch } = Form;
 
 export default function SparePartsSalesFormModal({ open, onClose }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
   const cabNoValue = useWatch("cab_no", form);
 
@@ -105,7 +107,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
 
   const handleSubmit = () => {
     if (selectedItems.length === 0) {
-      Swal.fire({ text: "Please add at least one item" });
+      Swal.fire({ text: t("Please add at least one item") });
       return;
     }
 
@@ -119,7 +121,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
 
   return (
     <Modal
-      title="Spare Parts Sales Form"
+      title={t("Spare Parts Sales Form")}
       onCancel={handleClose}
       open={open}
       width={{
@@ -133,10 +135,10 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
           disabled={isLoading}
           onClick={() => handleSubmit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={onClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -152,22 +154,22 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
 
             <Item
               name="date"
-              label="Date"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Date")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <DatePicker className="w-full" />
             </Item>
 
             <Item
               name="cab_no"
-              label="Cab No"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Cab No")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <Select
                 showSearch
                 allowClear
+                placeholder={t("Cab No")}
                 loading={cabLoading || cabDetailsLoading}
-                placeholder="Cab No"
                 options={data?.map((item) => ({
                   value: item.cab_no,
                   label: item.cab_no,
@@ -180,69 +182,69 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
 
             <Item
               name="view"
-              label="Car View"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Car View")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Car View" disabled />
+              <Input placeholder={t("Car View")} disabled />
             </Item>
           </Col>
           <Col span={6}>
             <Item
               name="type"
-              label="Car Type"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Car Type")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Car Type" disabled />
+              <Input placeholder={t("Car Type")} disabled />
             </Item>
 
             <Item
               name="customer"
-              label="Customer"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Customer")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Customer" disabled />
+              <Input placeholder={t("Customer")} disabled />
             </Item>
 
             <Item
               name="color"
-              label="Car Color"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Car Color")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Car Color" disabled />
+              <Input placeholder={t("Car Color")} disabled />
             </Item>
           </Col>
           <Col span={6}>
             <Item
               name="model"
-              label="Car Model"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Car Model")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Car Model" disabled />
+              <Input placeholder={t("Car Model")} disabled />
             </Item>
 
             <Item
               name="plate_no"
-              label="Plate No"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Plate No")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Plate No" disabled />
+              <Input placeholder={t("Plate No")} disabled />
             </Item>
 
             <Item
               name="type"
-              label="Type"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Type")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Type" disabled />
+              <Input placeholder={t("Type")} disabled />
             </Item>
           </Col>
           <Col span={6}>
-            <Item name="notes" label="Note">
-              <TextArea placeholder="Note" />
+            <Item name="notes" label={t("Note")}>
+              <TextArea placeholder={t("Note")} />
             </Item>
 
-            <Item name="requested_parts" label="Requested Parts">
-              <TextArea placeholder="Requested Parts" disabled />
+            <Item name="requested_parts" label={t("Requested Parts")}>
+              <TextArea placeholder={t("Requested Parts")} disabled />
             </Item>
           </Col>
         </Row>
@@ -261,7 +263,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
           }
           onClick={() => setAddItemFormOpen(true)}
         >
-          Add New Item
+          {t("Add New Item")}
         </Button>
       </div>
 
@@ -324,12 +326,15 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
               />
             ),
           },
-        ]}
+        ].map((item) => ({
+          ...item,
+          title: t(item.title),
+        }))}
       />
 
       <div className="flex justify-end pt-4">
         <div className="inline-flex items-center gap-2">
-          <div className="font-bold">Total:</div>
+          <div className="font-bold">{t("Total:")}</div>
           <Input size="large" disabled value={total} />
         </div>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useCallback } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
@@ -9,6 +10,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function CreateEditExpenseType({ open, onClose, data }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const isEdit = !!data;
@@ -43,7 +45,7 @@ export default function CreateEditExpenseType({ open, onClose, data }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Expense Type" : "Create Expense Type"}
+      title={isEdit ? t("Edit Expense Type") : t("Create Expense Type")}
       onCancel={handleClose}
       open={open}
       width={1000}
@@ -55,10 +57,10 @@ export default function CreateEditExpenseType({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -67,25 +69,25 @@ export default function CreateEditExpenseType({ open, onClose, data }) {
           <Item name="id" hidden />
           <Item
             name="account_number"
-            label="Account Number"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Account Number")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder="Account Number" />
+            <Input size="large" placeholder={t("Account Number")} />
           </Item>
           <Item
             name="account_name"
-            label="Account Name"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Account Name")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder="Account Name arabic" />
+            <Input size="large" placeholder={t("Account Name")} />
           </Item>
           <Item
             name="type"
-            label="Expense Type"
+            label={t("Expense Type")}
             rules={[
-              { required: true, message: "This field is required" },
+              { required: true, message: t("This field is required") },
               {
-                message: "Expense Type is already exist",
+                message: t("Expense Type is already exist"),
                 validator: (_, value) => {
                   const fieldValue = String(value).trim().toLowerCase();
                   const isExist = expenseType?.data?.some(
@@ -112,7 +114,7 @@ export default function CreateEditExpenseType({ open, onClose, data }) {
               },
             ]}
           >
-            <Input size="large" placeholder="Expense Type" />
+            <Input size="large" placeholder={t("Expense Type")} />
           </Item>
         </div>
       </Form>

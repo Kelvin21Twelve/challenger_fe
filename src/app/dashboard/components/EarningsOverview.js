@@ -19,7 +19,7 @@ const month1 = dayjs().format("MMMM");
 const month2 = dayjs().subtract(1, "month").format("MMMM");
 const month3 = dayjs().subtract(2, "month").format("MMMM");
 
-export function EarningsOverview() {
+export function EarningsOverview({ t }) {
   const [width, setWidth] = useState(0);
 
   const { data: newCounts } = useNewGetSparePartsCount();
@@ -72,10 +72,10 @@ export function EarningsOverview() {
       <div>
         <div className="pb-5 pt-0">
           <div className="text-base font-medium text-[#757575]">
-            Company Performance
+            {t("Company Performance")}
           </div>
           <div className="text-sm font-medium text-[#bdbdbd]">
-            Spare Parts Purchase and sales: {dayjs().format("YYYY")}
+            {t("Spare Parts Purchase and sales:")} {dayjs().format("YYYY")}
           </div>
         </div>
         <div
@@ -96,22 +96,22 @@ export function EarningsOverview() {
               <Tooltip />
               <Bar
                 fill="#4285f4"
-                name="New spare parts purchase"
+                name={t("New spare parts purchase")}
                 dataKey="new_parts_purchases"
               />
               <Bar
                 fill="#db4437"
-                name="New spare parts sales"
+                name={t("New spare parts sales")}
                 dataKey="new_parts_sales"
               />
               <Bar
                 fill="#f4b400"
-                name="Used spare parts purchase"
+                name={t("Used spare parts purchase")}
                 dataKey="used_parts_purchases"
               />
               <Bar
                 fill="#0f9d58"
-                name="Used spare parts sales"
+                name={t("Used spare parts sales")}
                 dataKey="used_parts_sales"
               />
             </BarChart>

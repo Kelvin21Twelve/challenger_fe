@@ -1,14 +1,17 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form, DatePicker } from "antd";
 
 import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
+const { TextArea } = Input;
 
 export default function CreateEditMemo({ open, data, onClose }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { isError, isPending, isSuccess, mutate, reset } =
@@ -42,7 +45,7 @@ export default function CreateEditMemo({ open, data, onClose }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Memo" : "Create Memo"}
+      title={isEdit ? t("Edit Memo") : t("Create Memo")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -53,10 +56,10 @@ export default function CreateEditMemo({ open, data, onClose }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -64,18 +67,18 @@ export default function CreateEditMemo({ open, data, onClose }) {
         <Item name="id" hidden />
         <Item
           name="note"
-          label="Note"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Note")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input.TextArea size="large" placeholder="Note" />
+          <TextArea size="large" placeholder={t("Note")} />
         </Item>
 
         <Item
           name="date"
-          label="Date"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Date")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <DatePicker size="large" placeholder="Date" className="w-full" />
+          <DatePicker size="large" placeholder={t("Date")} className="w-full" />
         </Item>
       </Form>
     </Modal>

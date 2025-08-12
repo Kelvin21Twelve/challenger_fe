@@ -1,14 +1,17 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form, DatePicker } from "antd";
 
 import { useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm } = Form;
+const { TextArea } = Input;
 
 export default function CreateEditAnnouncement({ open, onClose, data }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const isEdit = !!data;
@@ -45,7 +48,7 @@ export default function CreateEditAnnouncement({ open, onClose, data }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Announcement" : "Create Announcement"}
+      title={isEdit ? t("Edit Announcement") : t("Create Announcement")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -56,10 +59,10 @@ export default function CreateEditAnnouncement({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -67,18 +70,18 @@ export default function CreateEditAnnouncement({ open, onClose, data }) {
         <Item name="id" hidden />
         <Item
           name="ann_date"
-          label="Date"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Date")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <DatePicker placeholder="Date" className="w-full" />
+          <DatePicker placeholder={t("Date")} className="w-full" />
         </Item>
 
         <Item
           name="description"
-          label="Description"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Description")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input.TextArea placeholder="Description" className="w-full" />
+          <TextArea placeholder={t("Description")} className="w-full" />
         </Item>
       </Form>
     </Modal>

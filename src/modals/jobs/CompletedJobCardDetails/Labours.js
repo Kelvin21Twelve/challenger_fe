@@ -1,10 +1,13 @@
 import { Table, Input } from "antd";
+import { useTranslations } from "next-intl";
 
 import FiledSet from "@/components/FiledSet";
 
 export default function Labours({ data, total }) {
+  const t = useTranslations("modals");
+
   return (
-    <FiledSet label="Labours">
+    <FiledSet label={t("Labours")}>
       <div className="py-1">
         <Table
           bordered
@@ -30,7 +33,10 @@ export default function Labours({ data, total }) {
               dataIndex: "price",
               sorter: (a, b) => String(a.price).localeCompare(b.price),
             },
-          ]}
+          ].map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
           dataSource={data}
           pagination={{
             hideOnSinglePage: true,
@@ -39,7 +45,7 @@ export default function Labours({ data, total }) {
 
         <div className="flex justify-end pt-6">
           <div className="flex items-center gap-2">
-            <div className="whitespace-nowrap font-semibold">Total:</div>
+            <div className="whitespace-nowrap font-semibold">{t("Total:")}</div>
             <Input disabled size="large" value={total} />
           </div>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Input, Modal, Form, Select } from "antd";
 
@@ -16,6 +17,7 @@ const { Item, useForm } = Form;
 
 export default function CreateNewSparePartsModal({ open, onClose, data }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
 
@@ -57,10 +59,10 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
 
   return (
     <Modal
-      title={!isEdit ? "Create New Spare Parts" : "Edit New Spare Parts"}
+      title={!isEdit ? t("Create New Spare Parts") : t("Edit New Spare Parts")}
       onCancel={handleClose}
-      open={open}
       width={{ lg: "70%" }}
+      open={open}
       footer={[
         <Button
           key="submit"
@@ -69,10 +71,10 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -85,49 +87,49 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
         <Item name="id" hidden />
         <Item
           name="item_code"
-          label="Item Code"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Item Code")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Item code" />
+          <Input size="large" placeholder={t("Item Code")} />
         </Item>
 
         <Item
           name="sale_price"
-          label="Sales Price"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Sales Price")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Sales Price" />
+          <Input size="large" placeholder={t("Sales Price")} />
         </Item>
 
         <Item
           name="item_name"
-          label="Item Name"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Item Name")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Item name" />
+          <Input size="large" placeholder={t("Item Name")} />
         </Item>
 
         <Item
           name="balance"
-          label="Balance"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Balance")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Balance" />
+          <Input size="large" placeholder={t("Balance")} />
         </Item>
 
         <Item
           name="item_unit"
-          label="Item Unit"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Item Unit")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             showSearch
             size="large"
-            placeholder="Item Unit"
+            placeholder={t("Item Unit")}
             options={[
-              { label: "Pcs", value: "Pcs" },
-              { label: "Litre", value: "Litre" },
-              { label: "Carton", value: "Carton" },
+              { label: t("Pcs"), value: "Pcs" },
+              { label: t("Litre"), value: "Litre" },
+              { label: t("Carton"), value: "Carton" },
             ]}
             filterOption={(input = "", { label = "" } = {}) =>
               label.toLowerCase().includes(input.toLowerCase())
@@ -137,23 +139,23 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
 
         <Item
           name="avg_cost"
-          label="Average Cost"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Average Cost")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Average Cost" />
+          <Input size="large" placeholder={t("Average Cost")} />
         </Item>
 
         <div className="flex items-start gap-2">
           <Item
             name="brand"
-            label="Brand"
             className="grow"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Brand")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               size="large"
-              placeholder="Select Brand"
+              placeholder={t("Brand")}
               options={
                 brandData?.data?.map(({ brand_name, id }) => ({
                   label: brand_name,
@@ -177,31 +179,31 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
 
         <Item
           name="min_limit"
-          label="Min Limit"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Min Limit")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Min Limit" />
+          <Input size="large" placeholder={t("Min Limit")} />
         </Item>
 
         <Item
           name="agent_price"
-          label="Supplier Price"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Supplier Price")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Supplier Price" />
+          <Input size="large" placeholder={t("Supplier Price")} />
         </Item>
 
         <div className="flex items-start gap-2">
           <Item
             name="supplier"
-            label="Supplier"
             className="grow"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Supplier")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               size="large"
-              placeholder="Select Supplier"
+              placeholder={t("Supplier")}
               options={
                 supplierData?.data?.map(({ name, id }) => ({
                   label: name,

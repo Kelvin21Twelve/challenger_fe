@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import { Input, Modal, Form, DatePicker, TimePicker } from "antd";
 
@@ -18,7 +19,7 @@ const { Item, useWatch } = Form;
 
 const modelFormId = "UsersExcuses";
 
-function ActionForm({ form, onSubmit, isFormLock }) {
+function ActionForm({ t, form, onSubmit, isFormLock }) {
   return (
     <Form
       form={form}
@@ -29,49 +30,50 @@ function ActionForm({ form, onSubmit, isFormLock }) {
     >
       <Item name="excuses_id" hidden />
       <Item
-        label="Date"
+        label={t("Date")}
         name="excuses_on_date"
-        rules={[{ required: true, message: "This field is required" }]}
+        rules={[{ required: true, message: t("This field is required") }]}
       >
-        <DatePicker placeholder="Date" className="w-full" />
+        <DatePicker placeholder={t("Date")} className="w-full" />
       </Item>
 
       <Item
-        label="Start Time"
+        label={t("Start Time")}
         name="excuses_start_time"
-        rules={[{ required: true, message: "This field is required" }]}
+        rules={[{ required: true, message: t("This field is required") }]}
       >
         <TimePicker
-          placeholder="Start Time"
+          placeholder={t("Start Time")}
           className="w-full"
           format="h:mm:ss A"
         />
       </Item>
 
       <Item
-        label="End Time"
+        label={t("End Time")}
         name="excuses_end_time"
-        rules={[{ required: true, message: "This field is required" }]}
+        rules={[{ required: true, message: t("This field is required") }]}
       >
         <TimePicker
-          placeholder="End Time"
+          placeholder={t("End Time")}
           className="w-full"
           format="h:mm:ss A"
         />
       </Item>
 
       <Item
-        label="Description"
+        label={t("Description")}
         name="excuses_description"
-        rules={[{ required: true, message: "This field is required" }]}
+        rules={[{ required: true, message: t("This field is required") }]}
       >
-        <TextArea placeholder="Description" />
+        <TextArea placeholder={t("Description")} />
       </Item>
     </Form>
   );
 }
 
 export default function VacationFormModal({ employeeId, open, onClose }) {
+  const t = useTranslations("modals");
   const { data, isLoading, refetch } = useSyncDbQuery(modelFormId);
   const { mutate, data: response } = useCreateEditHrms("eexcuses");
 
@@ -153,7 +155,7 @@ export default function VacationFormModal({ employeeId, open, onClose }) {
       title={
         <ModalTitle
           recordId={recordId}
-          title="Excuses Form"
+          title={t("Excuses Form")}
           isFormLock={isFormLock}
           onAction={handleActions}
         />
@@ -163,7 +165,12 @@ export default function VacationFormModal({ employeeId, open, onClose }) {
       width={{ lg: "80%" }}
       onCancel={handleClose}
     >
-      <ActionForm form={form} onSubmit={handleSubmit} isFormLock={isFormLock} />
+      <ActionForm
+        t={t}
+        form={form}
+        onSubmit={handleSubmit}
+        isFormLock={isFormLock}
+      />
 
       <hr />
 
@@ -181,34 +188,38 @@ export default function VacationFormModal({ employeeId, open, onClose }) {
 
       <ModalTable
         columns={useMemo(
-          () => [
-            {
-              key: "id",
-              title: "Id",
-              dataIndex: "id",
-            },
-            {
-              title: "Date",
-              key: "on_date",
-              dataIndex: "on_date",
-            },
-            {
-              key: "start_time",
-              title: "Start Time",
-              dataIndex: "start_time",
-            },
-            {
-              key: "end_time",
-              title: "End Time",
-              dataIndex: "end_time",
-            },
-            {
-              key: "description",
-              title: "Description",
-              dataIndex: "description",
-            },
-          ],
-          [],
+          () =>
+            [
+              {
+                key: "id",
+                title: "Id",
+                dataIndex: "id",
+              },
+              {
+                title: "Date",
+                key: "on_date",
+                dataIndex: "on_date",
+              },
+              {
+                key: "start_time",
+                title: "Start Time",
+                dataIndex: "start_time",
+              },
+              {
+                key: "end_time",
+                title: "End Time",
+                dataIndex: "end_time",
+              },
+              {
+                key: "description",
+                title: "Description",
+                dataIndex: "description",
+              },
+            ].map((item) => ({
+              ...item,
+              title: t(item.title),
+            })),
+          [t],
         )}
         loading={isLoading}
         dataSource={tableData}

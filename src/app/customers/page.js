@@ -1,6 +1,7 @@
 "use client";
 
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useState, useContext, useEffect } from "react";
 
@@ -17,6 +18,7 @@ import CreateCustomerModal from "@/modals/customers/CreateCustomer";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("customers");
   const { permissions } = useContext(UserContext);
 
   const { mutate } = useCommonDelete("Customer");
@@ -40,7 +42,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Customers</Title>
+        <Title level={2}>{t("Manage Customers")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -53,7 +55,7 @@ export default function Page() {
               type="primary"
               onClick={() => setIsCreateCustomerModalOpen(true)}
             >
-              Create Customer
+              {t("Create Customer")}
             </Button>
           )}
         </div>
@@ -88,7 +90,7 @@ export default function Page() {
             key: "is_company",
             title: "Is Company",
             dataIndex: "is_company",
-            render: (is_company) => (is_company ? "Yes" : "No"),
+            render: (is_company) => (is_company ? t("Yes") : t("No")),
             sorter: (a, b) => String(a.is_company).localeCompare(b.is_company),
           },
           permissions.includes("customer-edit")
@@ -107,7 +109,7 @@ export default function Page() {
                       setIsCreateCustomerModalOpen(true);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -130,12 +132,17 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }
             : null,
-        ].filter((item) => !!item)}
+        ]
+          .filter((item) => !!item)
+          .map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,
@@ -147,8 +154,8 @@ export default function Page() {
       />
 
       <CreateCustomerModal
-        dataId={customerDataId}
         open={isCreateCustomerModalOpen}
+        dataId={customerDataId}
         onClose={() => {
           setIsCreateCustomerModalOpen(false);
           setCustomerDataId(null);

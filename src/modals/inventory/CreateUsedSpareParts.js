@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo } from "react";
 import { Button, Input, Modal, Form, Select } from "antd";
 
@@ -15,6 +16,7 @@ export default function CreateUsedSparePartsModal({
   onRefetch,
 }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const makeValue = useWatch("car_view", form);
   const modelValue = useWatch("car_type", form);
 
@@ -95,7 +97,9 @@ export default function CreateUsedSparePartsModal({
 
   return (
     <Modal
-      title={!isEdit ? "Create Used Spare Parts" : "Edit Used Spare Parts"}
+      title={
+        !isEdit ? t("Create Used Spare Parts") : t("Edit Used Spare Parts")
+      }
       onCancel={handleClose}
       open={open}
       footer={[
@@ -106,10 +110,10 @@ export default function CreateUsedSparePartsModal({
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -122,15 +126,15 @@ export default function CreateUsedSparePartsModal({
         <div>
           <Item
             name="car_view"
-            label="Car View"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Car View")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               size="large"
               options={makeOptions}
               loading={makeLoading}
-              placeholder="Car View"
+              placeholder={t("Car View")}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
@@ -139,14 +143,14 @@ export default function CreateUsedSparePartsModal({
 
           <Item
             name="car_type"
-            label="Car Type"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Car Type")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               size="large"
-              placeholder="Car Type"
               loading={modelLoading}
+              placeholder={t("Car Type")}
               options={filteredModelOptions}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
@@ -156,11 +160,11 @@ export default function CreateUsedSparePartsModal({
 
           <Item
             name="item_name"
-            label="Item Name"
+            label={t("Item Name")}
             rules={[
-              { required: true, message: "This field is required" },
+              { required: true, message: t("This field is required") },
               {
-                message: "Item name is already exists",
+                message: t("Item name is already exists"),
                 validator: (_, value) => {
                   const fieldValue = String(value).trim().toLowerCase();
                   const isExist = usedSparePartsData?.data
@@ -193,7 +197,7 @@ export default function CreateUsedSparePartsModal({
               },
             ]}
           >
-            <Input size="large" placeholder="Item name" />
+            <Input size="large" placeholder={t("Item Name")} />
           </Item>
         </div>
         <div>
@@ -201,26 +205,26 @@ export default function CreateUsedSparePartsModal({
 
           <Item
             name="sale_price"
-            label="Sales Price"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Sales Price")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder="Sales price" />
+            <Input size="large" placeholder={t("Sales Price")} />
           </Item>
 
           <Item
             name="balance"
-            label="Balance"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Balance")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder="Balance" />
+            <Input size="large" placeholder={t("Balance")} />
           </Item>
 
           <Item
             name="min_limit"
-            label="Min Limit"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Min Limit")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder="Min Limit" />
+            <Input size="large" placeholder={t("Min Limit")} />
           </Item>
         </div>
       </Form>

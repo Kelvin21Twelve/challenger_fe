@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import { Select, Button } from "antd";
+import { useTranslations } from "next-intl";
 import { Fragment, useEffect, useContext, useMemo } from "react";
 
 import { UserContext } from "@/contexts/UserContext";
@@ -9,6 +10,7 @@ import { SearchIcon } from "@/assets/icons";
 import { PlusIcon, RefreshIcon, SwapIcon } from "@/assets/icons/actions";
 
 function Actions() {
+  const t = useTranslations("sidebar");
   const { permissions } = useContext(UserContext);
   const [state, dispatch] = useContext(ModelContext);
   const { jobCardListStatus } = state || {};
@@ -81,7 +83,10 @@ function Actions() {
               label: "Pending",
               value: "pending",
             },
-          ]}
+          ].map((item) => ({
+            ...item,
+            label: t(item.label),
+          }))}
           onChange={(value) =>
             dispatch({
               payload: value,
@@ -181,6 +186,7 @@ function StatisticsItem({ label, color, value = 0 }) {
 }
 
 function Statistics() {
+  const t = useTranslations("sidebar");
   const [state] = useContext(ModelContext);
   const { statusCounts } = state || {};
   const {
@@ -198,75 +204,77 @@ function Statistics() {
   } = statusCounts || {};
 
   const items = useMemo(
-    () => [
-      {
-        value: working,
-        label: "Working",
-        color: "bg-[#69ed87]",
-      },
-      {
-        value: delay,
-        label: "Delay",
-        color: "bg-[#ff6766]",
-      },
-      {
-        value: under_test,
-        label: "Under Test",
-        color: "bg-[#76baff]",
-      },
-      {
-        value: delivery,
-        label: "Delivery",
-        color: "bg-[#ffffff]",
-      },
-      {
-        value: cancel_req,
-        label: "Cancel Req",
-        color: "bg-[#ffdd1e]",
-      },
-      {
-        value: print_req,
-        label: "Print Req",
-        color: "bg-[#ff85ff]",
-      },
-      {
-        value: on_change,
-        label: "On Change",
-        color: "bg-[#b2ef1a]",
-      },
-      {
-        value: paint,
-        label: "Paint",
-        color: "bg-[#fca003]",
-      },
-      {
-        value: paid_wait,
-        label: "Paid/Wait",
-        color: "bg-[#8082ff]",
-      },
-      {
-        value: clean_polish,
-        label: "Clean/Polish",
-        color: "bg-[#0edecd]",
-      },
-      {
-        value: pending,
-        label: "Pending",
-        color: "bg-[#078ad5]",
-      },
-    ],
+    () =>
+      [
+        {
+          value: working,
+          label: "Working",
+          color: "bg-[#69ed87]",
+        },
+        {
+          value: delay,
+          label: "Delay",
+          color: "bg-[#ff6766]",
+        },
+        {
+          value: under_test,
+          label: "Under Test",
+          color: "bg-[#76baff]",
+        },
+        {
+          value: delivery,
+          label: "Delivery",
+          color: "bg-[#ffffff]",
+        },
+        {
+          value: cancel_req,
+          label: "Cancel Req",
+          color: "bg-[#ffdd1e]",
+        },
+        {
+          value: print_req,
+          label: "Print Req",
+          color: "bg-[#ff85ff]",
+        },
+        {
+          value: on_change,
+          label: "On Change",
+          color: "bg-[#b2ef1a]",
+        },
+        {
+          value: paint,
+          label: "Paint",
+          color: "bg-[#fca003]",
+        },
+        {
+          value: paid_wait,
+          label: "Paid/Wait",
+          color: "bg-[#8082ff]",
+        },
+        {
+          value: clean_polish,
+          label: "Clean/Polish",
+          color: "bg-[#0edecd]",
+        },
+        {
+          value: pending,
+          label: "Pending",
+          color: "bg-[#078ad5]",
+        },
+      ].map((item) => ({ ...item, label: t(item.label) })),
     [
-      cancel_req,
-      clean_polish,
+      t,
+      paint,
       delay,
+      pending,
+      working,
       delivery,
       on_change,
       paid_wait,
-      paint,
-      pending,
       print_req,
+      cancel_req,
       under_test,
-      working,
+      clean_polish,
     ],
   );
 

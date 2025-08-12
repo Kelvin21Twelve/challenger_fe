@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Select, Modal, Form, Input, DatePicker } from "antd";
 
@@ -9,6 +10,7 @@ import { useSyncDbQuery, usePrintAccountStatement } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function SearchAccountModal({ open, onClose }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data } = useSyncDbQuery("Account");
@@ -39,7 +41,7 @@ export default function SearchAccountModal({ open, onClose }) {
 
   return (
     <Modal
-      title="Search Account"
+      title={t("Search Account")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -50,19 +52,23 @@ export default function SearchAccountModal({ open, onClose }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <div className="grid grid-cols-2 gap-x-8 gap-y-0">
-          <Item name="account_code" label="Account Code">
+          <Item
+            name="account_code"
+            label={t("Account Code")}
+            rules={[{ required: true, message: t("This field is required") }]}
+          >
             <Select
               size="large"
-              placeholder="Account Code"
+              placeholder={t("Account Code")}
               options={
                 data?.data?.map(({ account_code }) => ({
                   label: account_code,
@@ -75,20 +81,32 @@ export default function SearchAccountModal({ open, onClose }) {
             />
           </Item>
 
-          <Item name="account_name_ar" label="Account Name Arabic">
-            <Input placeholder="Account Name Arabic" size="large" />
+          <Item name="account_name_ar" label={t("Account Name Arabic")}>
+            <Input placeholder={t("Account Name Arabic")} size="large" />
           </Item>
 
-          <Item name="from_date" label="From Date">
+          <Item
+            name="from_date"
+            label={t("From Date")}
+            rules={[{ required: true, message: t("This field is required") }]}
+          >
             <DatePicker
               size="large"
               className="w-full"
-              placeholder="From Date"
+              placeholder={t("From Date")}
             />
           </Item>
 
-          <Item name="to_date" label="To Date">
-            <DatePicker size="large" className="w-full" placeholder="To Date" />
+          <Item
+            name="to_date"
+            label={t("To Date")}
+            rules={[{ required: true, message: t("This field is required") }]}
+          >
+            <DatePicker
+              size="large"
+              className="w-full"
+              placeholder={t("To Date")}
+            />
           </Item>
 
           <Item name="module" hidden />

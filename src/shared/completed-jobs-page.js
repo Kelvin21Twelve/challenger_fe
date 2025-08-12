@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 
 import { useTableSearch } from "@/utils";
@@ -15,6 +16,7 @@ import CompletedJobCardDetailsModal from "@/modals/jobs/CompletedJobCardDetails"
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("jobs");
   const { data, isLoading } = useGetCompleteJobs();
   const { setRecords, filteredData, isSearchLoading, setQueryValue } =
     useTableSearch([
@@ -38,7 +40,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Complete Jobs</Title>
+        <Title level={2}>{t("Complete Jobs")}</Title>
 
         <SearchBar
           setQueryValue={setQueryValue}
@@ -124,11 +126,14 @@ export default function Page() {
                 icon={<ViewIcon />}
                 onClick={() => setJobId(item.id)}
               >
-                View
+                {t("View")}
               </Button>
             ),
           },
-        ]}
+        ].map((item) => ({
+          ...item,
+          title: t(item.title),
+        }))}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

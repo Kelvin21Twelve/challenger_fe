@@ -1,5 +1,6 @@
 import { Table, Button, Input } from "antd";
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { showConfirmBox } from "@/utils";
@@ -13,6 +14,7 @@ import FiledSet from "@/components/FiledSet";
 
 export default function SparePartsInvoice({ jobId }) {
   const queryClient = useQueryClient();
+  const t = useTranslations("modals");
   const { data, isLoading } = useGetSparePartsInvoices(jobId || "");
   const { mutate, data: response } = useCommonDelete("CustomersNewSpareParts");
 
@@ -45,7 +47,7 @@ export default function SparePartsInvoice({ jobId }) {
   }, [queryClient, response]);
 
   return (
-    <FiledSet label="Spare Parts Invoice">
+    <FiledSet label={t("Spare Parts Invoice")}>
       <div className="py-3">
         <Table
           rowId="id"
@@ -109,12 +111,15 @@ export default function SparePartsInvoice({ jobId }) {
                 />
               ),
             },
-          ]}
+          ].map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
         />
 
         <div className="flex justify-end pt-5">
           <div className="flex items-center gap-2">
-            <div className="font-bold pr-2 leading-none">Total:</div>
+            <div className="font-bold pr-2 leading-none">{t("Total:")}</div>
             <Input value={total} disabled className="!w-full" />
           </div>
         </div>

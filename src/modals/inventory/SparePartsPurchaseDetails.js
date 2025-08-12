@@ -1,11 +1,13 @@
 "use client";
 
-import { Input, Modal, Form, Button } from "antd";
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
+import { Input, Modal, Form, Button } from "antd";
 
 const { Item, useForm } = Form;
 
 export default function SparePartsPurchaseDetails({ data, open, onClose }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const handleClose = () => {
@@ -21,43 +23,43 @@ export default function SparePartsPurchaseDetails({ data, open, onClose }) {
     <Modal
       open={open}
       onCancel={handleClose}
-      title="Spare Parts Purchase Return Search Form"
+      title={t("Spare Parts Purchase Return Search Form")}
       footer={[
         <Button key="close" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <Form form={form} className="grid grid-cols-2 gap-x-8" layout="vertical">
-        <Item label="Inv No." name="inv_no">
+        <Item label={t("Inv No")} name="inv_no">
           <Input disabled />
         </Item>
 
-        <Item name="item_code" label="Item Code">
+        <Item name="item_code" label={t("Item Code")}>
           <Input disabled />
         </Item>
 
-        <Item name="item_name" label="Item Name">
+        <Item name="item_name" label={t("Item Name")}>
           <Input disabled />
         </Item>
 
-        <Item name="supplier_name" label="Supplier Name">
+        <Item name="supplier_name" label={t("Supplier Name")}>
           <Input disabled />
         </Item>
 
-        <Item name="purchase_qty" label="Purchase Quantity">
+        <Item name="purchase_qty" label={t("Purchase Quantity")}>
           <Input disabled />
         </Item>
 
-        <Item name="balance_qty" label="Balance Quantity">
+        <Item name="balance_qty" label={t("Balance Quantity")}>
           <Input disabled />
         </Item>
 
-        <Item name="remaining_amt" label="Remaining Quantity">
+        <Item name="remaining_amt" label={t("Remaining Quantity")}>
           <Input disabled />
         </Item>
 
-        <Item name="total_amt" label="Total Amount">
+        <Item name="total_amt" label={t("Total Amount")}>
           <Input disabled />
         </Item>
       </Form>

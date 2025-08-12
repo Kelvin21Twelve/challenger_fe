@@ -2,6 +2,7 @@
 
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, useMemo } from "react";
 import {
   Row,
@@ -28,6 +29,7 @@ import { useSearchMaster, useSyncDbQuery } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function SearchJobCardsFormModal({ open, onClose }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const [enableDate, setEnableDate] = useState(false);
@@ -82,7 +84,7 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
     });
 
     if (count === 1) {
-      Swal.fire({ text: "Please select at least one field" });
+      Swal.fire({ text: t("Please select at least one field") });
       return;
     }
 
@@ -96,7 +98,7 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
   }, [form, onClose, reset]);
 
   const getOptionsWithAll = (options) => {
-    return [{ label: "All", value: "" }, ...options];
+    return [{ label: t("All"), value: "" }, ...options];
   };
 
   useEffect(() => {
@@ -151,13 +153,11 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
 
   return (
     <Modal
-      title="Search Job Cards Form"
+      title={t("Search Job Cards Form")}
       onCancel={handleClose}
-      open={open}
-      width={{
-        lg: "70%",
-      }}
+      width={{ lg: "70%" }}
       footer={null}
+      open={open}
     >
       <Form
         form={form}
@@ -174,24 +174,24 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
         <Row gutter={[24, 8]} align="middle">
           <Col span={12}>
             <Item name="is_date_btw" hidden />
-            <Item name="cust_name" label="Customer Name">
+            <Item name="cust_name" label={t("Customer Name")}>
               <Select
                 showSearch
                 allowClear
                 options={customerOptions}
-                placeholder="Select Customer"
+                placeholder={t("Customer Name")}
                 filterOption={(input = "", { label = "" } = {}) =>
                   label.toLowerCase().includes(input.toLowerCase())
                 }
               />
             </Item>
 
-            <Item name="job_card_no" label="Job Card No">
-              <Input placeholder="Job Card No" />
+            <Item name="job_card_no" label={t("Job Card No")}>
+              <Input placeholder={t("Job Card No")} />
             </Item>
 
-            <Item name="plate_no" label="Plate No">
-              <Input placeholder="Plate No" />
+            <Item name="plate_no" label={t("Plate No")}>
+              <Input placeholder={t("Plate No")} />
             </Item>
 
             <Item
@@ -200,7 +200,7 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
               label={
                 <div className="flex gap-2">
                   <Checkbox onClick={() => setEnableDate((prev) => !prev)} />
-                  <div>From Date</div>
+                  <div>{t("From Date")}</div>
                 </div>
               }
               rules={
@@ -208,7 +208,7 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
                   ? [
                       {
                         required: true,
-                        message: "This field is required",
+                        message: t("This field is required"),
                       },
                     ]
                   : []
@@ -217,16 +217,16 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
               <DatePicker
                 className="w-full"
                 disabled={!enableDate}
-                placeholder="From Date"
+                placeholder={t("From Date")}
               />
             </Item>
           </Col>
 
           <Col span={12}>
-            <Item name="car_make" label="Car Agency">
+            <Item name="car_make" label={t("Car Agency")}>
               <Select
                 showSearch
-                placeholder="Select Make"
+                placeholder={t("Car Agency")}
                 options={getOptionsWithAll(agencyOptions)}
                 filterOption={(input = "", { label = "" } = {}) =>
                   label.toLowerCase().includes(input.toLowerCase())
@@ -234,10 +234,10 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
               />
             </Item>
 
-            <Item name="car_view" label="Car Make">
+            <Item name="car_view" label={t("Car Make")}>
               <Select
                 showSearch
-                placeholder="Select Model"
+                placeholder={t("Car Make")}
                 options={getOptionsWithAll(makeOptions)}
                 filterOption={(input = "", { label = "" } = {}) =>
                   label.toLowerCase().includes(input.toLowerCase())
@@ -245,10 +245,10 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
               />
             </Item>
 
-            <Item name="car_type" label="Car Type">
+            <Item name="car_type" label={t("Car Type")}>
               <Select
                 showSearch
-                placeholder="Select Type"
+                placeholder={t("Car Type")}
                 options={getOptionsWithAll(modelOptions)}
                 filterOption={(input = "", { label = "" } = {}) =>
                   label.toLowerCase().includes(input.toLowerCase())
@@ -258,14 +258,14 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
 
             <Item
               name="to_date"
-              label="To Date"
               required={false}
+              label={t("To Date")}
               rules={
                 enableDate
                   ? [
                       {
                         required: true,
-                        message: "This field is required",
+                        message: t("This field is required"),
                       },
                     ]
                   : []
@@ -273,8 +273,8 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
             >
               <DatePicker
                 className="w-full"
-                placeholder="To Date"
                 disabled={!enableDate}
+                placeholder={t("To Date")}
               />
             </Item>
           </Col>
@@ -293,7 +293,7 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
               </span>
             }
           >
-            <span>Search</span>
+            <span>{t("Search")}</span>
           </Button>
         </div>
       </Form>
@@ -302,10 +302,10 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
 
       <div className="flex justify-end">
         <div className="flex justify-end gap-2 items-center">
-          <div className="font-medium">Search:</div>
+          <div className="font-medium">{t("Search:")}</div>
           <Input
             onChange={(e) => setQueryValue(e.target.value)}
-            placeholder="Search"
+            placeholder={t("Search")}
             suffix={
               <div className="w-6 flex items-center justify-end">
                 {isSearchLoading && <Spin size="small" />}
@@ -331,7 +331,7 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
           }}
           columns={[
             {
-              title: "Action",
+              title: t("Action"),
               dataIndex: "action",
               render: (_, item) => (
                 <Button
@@ -343,62 +343,62 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
               ),
             },
             {
-              title: "Job Card",
+              title: t("Job Card"),
               dataIndex: "job_no",
               sorter: (a, b) => Number(a.job_no) - Number(b.job_no),
             },
             {
-              title: "Customer Name",
+              title: t("Customer Name"),
               dataIndex: "cust_name",
               sorter: (a, b) => a.cust_name.localeCompare(b.cust_name),
             },
             {
-              title: "Agency",
+              title: t("Agency"),
               dataIndex: "agency",
               sorter: (a, b) => a.agency.localeCompare(b.agency),
             },
             {
-              title: "View",
+              title: t("View"),
               dataIndex: "view",
               sorter: (a, b) => a.view.localeCompare(b.view),
             },
             {
-              title: "Type",
+              title: t("Type"),
               dataIndex: "type",
               sorter: (a, b) => a.type.localeCompare(b.type),
             },
             {
-              title: "Model",
+              title: t("Model"),
               dataIndex: "model",
               sorter: (a, b) => a.model.localeCompare(b.model),
             },
             {
-              title: "Color",
+              title: t("Color"),
               dataIndex: "color",
               sorter: (a, b) => a.color.localeCompare(b.color),
             },
             {
-              title: "Plate No",
+              title: t("Plate No"),
               dataIndex: "plate_no",
               sorter: (a, b) => a.plate_no.localeCompare(b.plate_no),
             },
             {
-              title: "Phone",
+              title: t("Phone"),
               dataIndex: "phone",
               sorter: (a, b) => a.phone.localeCompare(b.phone),
             },
             {
-              title: "Entry",
+              title: t("Entry"),
               dataIndex: "entry_date",
               sorter: (a, b) => a.entry_date.localeCompare(b.entry_date),
             },
             {
-              title: "Remaining Balance",
+              title: t("Remaining Balance"),
               dataIndex: "balance",
               sorter: (a, b) => Number(a.balance) - Number(b.balance),
             },
             {
-              title: "Status",
+              title: t("Status"),
               dataIndex: "status",
               sorter: (a, b) => a.status.localeCompare(b.status),
               render: (status) => String(status).split("_").join(" "),

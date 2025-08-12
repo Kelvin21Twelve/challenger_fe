@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useCallback } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
@@ -9,6 +10,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function CreateEditMake({ open, onClose, data, setResponse }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: make } = useSyncDbQuery("CarMake");
@@ -52,7 +54,7 @@ export default function CreateEditMake({ open, onClose, data, setResponse }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Make" : "Create Make"}
+      title={isEdit ? t("Edit Make") : t("Create Make")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -63,24 +65,24 @@ export default function CreateEditMake({ open, onClose, data, setResponse }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <Item
           name="make"
-          label="Make"
+          label={t("Make")}
           rules={[
             {
               required: true,
-              message: "This field is required",
+              message: t("This field is required"),
             },
             {
-              message: "Make already exists",
+              message: t("Make already exists"),
               validator(_, value) {
                 const fieldValue = String(value).trim().toLowerCase();
                 const isExist = make?.data?.some(
@@ -107,7 +109,7 @@ export default function CreateEditMake({ open, onClose, data, setResponse }) {
             },
           ]}
         >
-          <Input size="large" placeholder="Make" />
+          <Input size="large" placeholder={t("Make")} />
         </Item>
       </Form>
     </Modal>

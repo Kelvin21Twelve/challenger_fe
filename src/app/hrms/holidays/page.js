@@ -1,6 +1,7 @@
 "use client";
 
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, useContext, useEffect } from "react";
 import { Button, Typography, Table, Form, DatePicker } from "antd";
 
@@ -19,6 +20,7 @@ const { Item } = Form;
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("holidays");
   const { permissions } = useContext(UserContext);
   const { mutate } = useCommonDelete("Holyday");
   const { data, isLoading } = useSyncDbQuery("Holyday");
@@ -39,12 +41,12 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Holiday</Title>
+        <Title level={2}>{t("Manage Holiday")}</Title>
 
         {permissions.includes("holidays-add") && (
           <div className="flex items-center gap-3">
             <Button type="primary" onClick={() => setIsModelOpen(true)}>
-              Create
+              {t("Create")}
             </Button>
           </div>
         )}
@@ -53,11 +55,11 @@ export default function Page() {
       <div>
         <Form layout="vertical">
           <div className="flex gap-4">
-            <Item label="From Date">
+            <Item label={t("From Date")}>
               <DatePicker />
             </Item>
 
-            <Item label="To Date">
+            <Item label={t("To Date")}>
               <DatePicker />
             </Item>
 
@@ -66,7 +68,7 @@ export default function Page() {
                 <span className="[&_svg]:w-5">
                   <SearchIcon />
                 </span>
-                <span>Search</span>
+                <span>{t("Search")}</span>
               </Button>
             </div>
           </div>
@@ -85,23 +87,23 @@ export default function Page() {
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
-            title: "Start Date",
+            title: t("Start Date"),
             dataIndex: "start_date",
             sorter: (a, b) => String(a.start_date).localeCompare(b.start_date),
           },
           {
-            title: "End Date",
+            title: t("End Date"),
             dataIndex: "end_date",
             sorter: (a, b) => String(a.end_date).localeCompare(b.end_date),
           },
           {
-            title: "Resume Date",
+            title: t("Resume Date"),
             dataIndex: "resume_date",
             sorter: (a, b) =>
               String(a.resume_date).localeCompare(b.resume_date),
           },
           {
-            title: "Description",
+            title: t("Description"),
             dataIndex: "description",
             sorter: (a, b) =>
               String(a.description).localeCompare(b.description),
@@ -109,7 +111,7 @@ export default function Page() {
           permissions.includes("holidays-edit")
             ? {
                 key: "edit",
-                title: "Edit",
+                title: t("Edit"),
                 dataIndex: "edit",
                 render: (_, item) => (
                   <Button
@@ -121,7 +123,7 @@ export default function Page() {
                       setIsModelOpen(true);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -129,7 +131,7 @@ export default function Page() {
           permissions.includes("holidays-delete")
             ? {
                 key: "delete",
-                title: "Delete",
+                title: t("Delete"),
                 dataIndex: "delete",
                 render: (_, item) => (
                   <Button
@@ -143,7 +145,7 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import axios from "axios";
 import dayjs from "dayjs";
 import {
@@ -27,6 +28,7 @@ export default function ReportOptionModal({
   sendModule,
   viewEndpoint,
 }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
   const [sendEmail, setSendEmail] = useState(false);
 
@@ -42,7 +44,6 @@ export default function ReportOptionModal({
         payload.supplier_wise_report || "1",
       );
       form.set("data[to_date]", dayjs(payload.to_date).format("YYYY-MM-DD"));
-      form.set("data[supplier]", payload.supplier);
       form.set("data[modulemail]", sendModule);
       form.set("data[module]", viewModule);
       form.set(
@@ -80,7 +81,9 @@ export default function ReportOptionModal({
   return (
     <Modal
       title={
-        isSupplierReport ? "Spare Parts Supplier Report" : "Expense Report"
+        isSupplierReport
+          ? t("Spare Parts Supplier Report")
+          : t("Expense Report")
       }
       onCancel={handleClose}
       open={open}
@@ -93,10 +96,10 @@ export default function ReportOptionModal({
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          Submit
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -112,8 +115,8 @@ export default function ReportOptionModal({
         {isSupplierReport && (
           <Item
             name="supplier"
-            label="Supplier"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Supplier")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
@@ -125,7 +128,7 @@ export default function ReportOptionModal({
                 })) || []
               }
               className="w-full"
-              placeholder="Supplier"
+              placeholder={t("Supplier")}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
@@ -136,36 +139,40 @@ export default function ReportOptionModal({
         <div className="grid grid-cols-2 gap-x-6">
           <Item
             name="from_date"
-            label="From Date"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("From Date")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <DatePicker
               size="large"
-              placeholder="From Date"
               className="w-full"
+              placeholder={t("From Date")}
             />
           </Item>
 
           <Item
             name="to_date"
-            label="To Date"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("To Date")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <DatePicker size="large" placeholder="To Date" className="w-full" />
+            <DatePicker
+              size="large"
+              className="w-full"
+              placeholder={t("To Date")}
+            />
           </Item>
         </div>
 
         <Item
-          label="Frequencies"
+          label={t("Frequencies")}
           name="supplier_wise_report"
-          rules={[{ required: true, message: "This field is required" }]}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Radio.Group
             defaultValue="1"
             options={[
-              { label: "Weekly", value: "1" },
-              { label: "Monthly", value: "2" },
-              { label: "Yearly", value: "3" },
+              { label: t("Weekly"), value: "1" },
+              { label: t("Monthly"), value: "2" },
+              { label: t("Yearly"), value: "3" },
             ]}
           />
         </Item>
@@ -175,19 +182,19 @@ export default function ReportOptionModal({
             <hr />
             <div className="pb-3">
               <Checkbox onClick={() => setSendEmail((prev) => !prev)}>
-                Click here to send file in email
+                {t("Click here to send file in email")}
               </Checkbox>
             </div>
             <Item
               name="send_to"
-              label="Mail ID"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Mail ID")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <Input
                 size="large"
                 className="w-full"
-                placeholder="Mail ID"
                 disabled={!sendEmail}
+                placeholder={t("Mail ID")}
               />
             </Item>
           </div>

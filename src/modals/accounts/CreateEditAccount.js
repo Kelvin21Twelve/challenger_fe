@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Select, Modal, Form, Input, Checkbox } from "antd";
 
@@ -8,6 +9,7 @@ import { useCommonInsertUpdate } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function CreateCar({ open, onClose, data }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { isError, isPending, isSuccess, mutate, reset } =
@@ -50,7 +52,7 @@ export default function CreateCar({ open, onClose, data }) {
 
   return (
     <Modal
-      title={!isEdit ? "Create Account" : "Edit Account"}
+      title={!isEdit ? t("Create Account") : t("Edit Account")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -61,10 +63,10 @@ export default function CreateCar({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -73,44 +75,44 @@ export default function CreateCar({ open, onClose, data }) {
           <div className="flex flex-col">
             <Item name="id" hidden />
             <Item
-              label="Account Name"
+              label={t("Account Name")}
               name="account_name_en"
-              rules={[{ required: true, message: "This field is required" }]}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Account Name" />
+              <Input placeholder={t("Account Name")} />
             </Item>
 
             <Item
               name="account_name_ar"
-              label="Account Name Arabic"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Account Name Arabic")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Account Name Arabic" />
+              <Input placeholder={t("Account Name Arabic")} />
             </Item>
 
-            <Item name="account_code" label="Account Code">
-              <Input placeholder="Account Code" />
+            <Item name="account_code" label={t("Account Code")}>
+              <Input placeholder={t("Account Code")} />
             </Item>
 
             <Item
               name="super_account"
-              label="Super Account"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Super Account")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <Select
                 showSearch
                 options={[
                   {
-                    label: "Supper Account 1",
+                    label: t("Supper Account 1"),
                     value: "1",
                   },
                   {
-                    label: "Supper Account 2",
+                    label: t("Supper Account 2"),
                     value: "2",
                   },
                 ]}
                 className="grow"
-                placeholder="Super Account"
+                placeholder={t("Super Account")}
                 filterOption={(input = "", { label = "" } = {}) =>
                   label.toLowerCase().includes(input.toLowerCase())
                 }
@@ -121,33 +123,41 @@ export default function CreateCar({ open, onClose, data }) {
           <div className="flex flex-col">
             <Item
               name="opening_balance"
-              label="Opening Balance"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Opening Balance")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Opening Balance" type="number" step={0.01} />
+              <Input
+                placeholder={t("Opening Balance")}
+                type="number"
+                step={0.01}
+              />
             </Item>
 
             <Item
               name="balance"
-              label="Balance"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Balance")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input placeholder="Balance" type="number" step={0.01} />
+              <Input placeholder={t("Balance")} type="number" step={0.01} />
             </Item>
 
             <div className="flex flex-col gap-2">
               <Item name="printable" noStyle valuePropName="checked">
                 <Checkbox className="font-semibold">
-                  Print in sheet balance reports
+                  {t("Print in sheet balance reports")}
                 </Checkbox>
               </Item>
 
               <Item name="is_cash_account" noStyle valuePropName="checked">
-                <Checkbox className="font-semibold">Cash Account</Checkbox>
+                <Checkbox className="font-semibold">
+                  {t("Cash Account")}
+                </Checkbox>
               </Item>
 
               <Item name="is_bank_account" noStyle valuePropName="checked">
-                <Checkbox className="font-semibold">Bank Account</Checkbox>
+                <Checkbox className="font-semibold">
+                  {t("Bank Account")}
+                </Checkbox>
               </Item>
             </div>
           </div>

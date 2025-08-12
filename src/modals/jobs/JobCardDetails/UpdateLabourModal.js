@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Input } from "antd";
 
@@ -9,6 +10,7 @@ const { Item, useForm } = Form;
 
 // TODO: API giving error
 export default function UpdateLabourModal({ data, open, onClose }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const {
@@ -39,7 +41,7 @@ export default function UpdateLabourModal({ data, open, onClose }) {
   return (
     <Modal
       open={open}
-      title="Update Labour"
+      title={t("Update Labour")}
       onCancel={handleClose}
       footer={[
         <Button
@@ -49,7 +51,7 @@ export default function UpdateLabourModal({ data, open, onClose }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          Submit
+          {t("Submit")}
         </Button>,
         <Button
           danger
@@ -58,29 +60,29 @@ export default function UpdateLabourModal({ data, open, onClose }) {
           htmlType="button"
           onClick={handleClose}
         >
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <Item name="id" hidden />
         <Item name="job_id" hidden />
-        <Item name="labour_name" label="Name">
-          <Input size="large" placeholder="Name" disabled />
+        <Item name="labour_name" label={t("Name")}>
+          <Input size="large" placeholder={t("Name")} disabled />
         </Item>
         <Item
           name="quantity"
-          label="Quantity"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Quantity")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Quantity" type="number" />
+          <Input size="large" placeholder={t("Quantity")} type="number" />
         </Item>
         <Item
           name="price"
-          label="Price"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Price")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Price" />
+          <Input size="large" placeholder={t("Price")} />
         </Item>
       </Form>
     </Modal>

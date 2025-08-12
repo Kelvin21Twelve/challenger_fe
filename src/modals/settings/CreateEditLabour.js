@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo } from "react";
 import { Button, Modal, Form, Select, Input, Checkbox } from "antd";
 
@@ -10,6 +11,7 @@ const { Item, useForm, useWatch } = Form;
 
 export default function CreateEditLabour({ open, onClose, data }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const makeValue = useWatch("car_view", form);
   const modelValue = useWatch("car_type", form);
 
@@ -78,7 +80,7 @@ export default function CreateEditLabour({ open, onClose, data }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Labour" : "Create Labour"}
+      title={isEdit ? t("Edit Labour") : t("Create Labour")}
       onCancel={handleClose}
       open={open}
       width={1000}
@@ -90,10 +92,10 @@ export default function CreateEditLabour({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -102,13 +104,13 @@ export default function CreateEditLabour({ open, onClose, data }) {
           <Item name="id" hidden />
           <Item
             name="car_view"
-            label="Car View"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Car View")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               size="large"
-              placeholder="Car View"
+              placeholder={t("Car View")}
               options={
                 makeData?.data?.map(({ make, id }) => ({
                   label: make,
@@ -122,20 +124,20 @@ export default function CreateEditLabour({ open, onClose, data }) {
           </Item>
           <Item
             name="price"
-            label="Price"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Price")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder="Price" />
+            <Input size="large" placeholder={t("Price")} />
           </Item>
           <Item
             name="car_type"
-            label="Car Model"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Car Model")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               size="large"
-              placeholder="Car Model"
+              placeholder={t("Car Model")}
               options={filteredModels.map(({ model, id }) => ({
                 label: model,
                 value: id,
@@ -147,13 +149,13 @@ export default function CreateEditLabour({ open, onClose, data }) {
           </Item>
           <Item
             name="service_type"
-            label="Service Type"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Service Type")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               size="large"
-              placeholder="Service Type"
+              placeholder={t("Service Type")}
               options={
                 labourServiceTypeData?.data?.map(({ type, id }) => ({
                   label: type,
@@ -167,11 +169,11 @@ export default function CreateEditLabour({ open, onClose, data }) {
           </Item>
           <Item
             name="name"
-            label="Labour Name"
+            label={t("Labour Name")}
             rules={[
-              { required: true, message: "This field is required" },
+              { required: true, message: t("This field is required") },
               {
-                message: "Labour already exists",
+                message: t("Labour already exists"),
                 validator: (_, value) => {
                   const { car_view, car_type } = form.getFieldsValue();
 
@@ -206,7 +208,7 @@ export default function CreateEditLabour({ open, onClose, data }) {
               },
             ]}
           >
-            <Input size="large" placeholder="Labour Name" />
+            <Input size="large" placeholder={t("Labour Name")} />
           </Item>
 
           <div className="font-semibold">
@@ -215,10 +217,10 @@ export default function CreateEditLabour({ open, onClose, data }) {
               name="apply_for_all"
               valuePropName="checked"
             >
-              <Checkbox size="large">Apply For All</Checkbox>
+              <Checkbox size="large">{t("Apply For All")}</Checkbox>
             </Item>
             <Item name="print_adoption" valuePropName="checked">
-              <Checkbox size="large">Print Approval Disclaimer</Checkbox>
+              <Checkbox size="large">{t("Print Approval Disclaimer")}</Checkbox>
             </Item>
           </div>
         </div>

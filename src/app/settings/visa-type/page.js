@@ -1,6 +1,7 @@
 "use client";
 
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useState, useContext, useEffect } from "react";
 
@@ -16,6 +17,7 @@ import { UserContext } from "@/contexts/UserContext";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("settings");
   const { permissions } = useContext(UserContext);
 
   const { mutate } = useCommonDelete("VisaType");
@@ -39,7 +41,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Visa Type</Title>
+        <Title level={2}>{t("Manage Visa Type")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -49,7 +51,7 @@ export default function Page() {
 
           {permissions.includes("visa-type-add") && (
             <Button type="primary" onClick={() => setIsPopupVisible(true)}>
-              Create New
+              {t("Create New")}
             </Button>
           )}
         </div>
@@ -83,7 +85,7 @@ export default function Page() {
                       setVisaData(item);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -106,12 +108,17 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }
             : null,
-        ].filter((item) => !!item)}
+        ]
+          .filter((item) => !!item)
+          .map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,
@@ -120,6 +127,7 @@ export default function Page() {
             `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
+
       <CreateEditVisaType
         data={visaData}
         open={isPopupVisible}

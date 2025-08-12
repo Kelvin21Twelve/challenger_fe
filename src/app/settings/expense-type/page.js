@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useState, useEffect, useContext } from "react";
 
@@ -16,6 +17,7 @@ import CreateEditExpenseType from "@/modals/settings/CreateEditExpenseType";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("settings");
   const { permissions } = useContext(UserContext);
 
   const [deleteId, setDeleteId] = useState(null);
@@ -43,7 +45,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Expense Type</Title>
+        <Title level={2}>{t("Manage Expense Type")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -53,7 +55,7 @@ export default function Page() {
 
           {permissions.includes("expense-type-add") && (
             <Button type="primary" onClick={() => setIsPopupVisible(true)}>
-              Create New
+              {t("Create New")}
             </Button>
           )}
         </div>
@@ -67,21 +69,21 @@ export default function Page() {
         columns={[
           {
             key: "account_no",
-            title: "Account Number",
+            title: t("Account Number"),
             dataIndex: "account_number",
             sorter: (a, b) =>
               String(a.account_number).localeCompare(b.account_number),
           },
           {
             key: "account_name",
-            title: "Account Name",
+            title: t("Account Name"),
             dataIndex: "account_name",
             sorter: (a, b) =>
               String(a.account_name).localeCompare(b.account_name),
           },
           {
             key: "expense_type",
-            title: "Expense Type",
+            title: t("Expense Type"),
             dataIndex: "type",
             sorter: (a, b) => String(a.type).localeCompare(b.type),
           },
@@ -89,7 +91,7 @@ export default function Page() {
             ? {
                 width: 200,
                 key: "edit",
-                title: "Edit",
+                title: t("Edit"),
                 dataIndex: "edit",
                 render: (_, item) => (
                   <Button
@@ -101,7 +103,7 @@ export default function Page() {
                       setIsPopupVisible(true);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -110,7 +112,7 @@ export default function Page() {
             ? {
                 width: 200,
                 key: "delete",
-                title: "Delete",
+                title: t("Delete"),
                 dataIndex: "delete",
                 render: (_, item) => (
                   <Button
@@ -125,7 +127,7 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }

@@ -2,12 +2,14 @@
 
 import axios from "axios";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useMutation } from "@tanstack/react-query";
 import { Button, Modal, Form, Input, Checkbox } from "antd";
 
 const { useForm, Item } = Form;
 
 export default function ViewEmailModal({ data, open, onClose }) {
+  const t = useTranslations("modals");
   const {
     label: title,
     viewEmailModule,
@@ -80,13 +82,13 @@ export default function ViewEmailModal({ data, open, onClose }) {
       open={open}
       footer={[
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <div>
         <div className="bg-white rounded shadow border border-[#dfe0e1] p-5 w-full">
-          <div className="text-xl font-semibold">View the file</div>
+          <div className="text-xl font-semibold">{t("View the file")}</div>
           <hr />
           <Button
             block
@@ -95,19 +97,19 @@ export default function ViewEmailModal({ data, open, onClose }) {
             disabled={isLoading}
             onClick={() => viewFileMutate()}
           >
-            PDF
+            {t("PDF")}
           </Button>
         </div>
 
         <div className="bg-white rounded shadow border border-[#dfe0e1] p-5 w-full mt-4">
-          <div className="text-xl font-semibold">Email the file</div>
+          <div className="text-xl font-semibold">{t("Email the file")}</div>
           <hr />
           <div>
             <Checkbox
               checked={toggleEmail}
               onChange={(e) => setToggleEmail(e.target.checked)}
             >
-              Click here to send the file in email
+              {t("Click here to send file in email")}
             </Checkbox>
           </div>
 
@@ -115,20 +117,20 @@ export default function ViewEmailModal({ data, open, onClose }) {
 
           <Form form={form} layout="vertical" onFinish={handleFinish}>
             <Item
-              label="Mail Id"
+              label={t("Mail ID")}
               name="email"
               rules={[
-                { required: true, message: "This field is required" },
+                { required: true, message: t("This field is required") },
                 {
                   type: "email",
-                  message: "Please enter a valid email",
+                  message: t("Please enter a valid email"),
                 },
               ]}
             >
               <Input
                 size="large"
                 disabled={!toggleEmail}
-                placeholder="Receiver Email"
+                placeholder={t("Receiver Email")}
               />
             </Item>
 
@@ -139,7 +141,7 @@ export default function ViewEmailModal({ data, open, onClose }) {
               loading={sendIsLoading}
               disabled={!toggleEmail || sendIsLoading}
             >
-              Send Email
+              {t("Send Email")}
             </Button>
           </Form>
         </div>

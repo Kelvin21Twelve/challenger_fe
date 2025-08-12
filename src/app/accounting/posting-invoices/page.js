@@ -2,6 +2,7 @@
 
 import dayjs from "dayjs";
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Table, Form, Button, Select, Typography, DatePicker } from "antd";
 
 import { SearchIcon } from "@/assets/icons";
@@ -15,6 +16,7 @@ const { Item } = Form;
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("posting-invoices");
   const { mutate, data, isSuccess, isPending, isError } =
     useSearchPastInvoice();
   const isLoading = isPending && !isSuccess && !isError;
@@ -28,7 +30,7 @@ export default function Page() {
 
   return (
     <div>
-      <Title level={2}>Posting Invoices Form</Title>
+      <Title level={2}>{t("Posting Invoices Form")}</Title>
 
       <div className="pt-3">
         <Form
@@ -44,48 +46,48 @@ export default function Page() {
           <div className="flex items-start gap-5">
             <Item
               name="from_date"
-              label="From Date"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("From Date")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <DatePicker size="large" className="min-w-52" />
             </Item>
 
             <Item
               name="to_date"
-              label="To Date"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("To Date")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <DatePicker size="large" className="min-w-52" />
             </Item>
 
             <Item
               name="type"
-              label="Type"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Type")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <Select
                 showSearch
                 size="large"
                 className="min-w-52"
-                placeholder="Select Type"
+                placeholder={t("Select Type")}
                 filterOption={(input = "", { label = "" } = {}) =>
                   label.toLowerCase().includes(input.toLowerCase())
                 }
                 options={[
                   {
-                    label: "All",
+                    label: t("All"),
                     value: "All",
                   },
                   {
-                    label: "Job Cards",
+                    label: t("Job Cards"),
                     value: "Job_Cards",
                   },
                   {
-                    label: "Purchase",
+                    label: t("Purchase"),
                     value: "Purchase",
                   },
                   {
-                    label: "Sales",
+                    label: t("Sales"),
                     value: "Sales",
                   },
                 ]}
@@ -116,28 +118,28 @@ export default function Page() {
         columns={[
           {
             key: "job_no",
-            title: "Inv No",
+            title: t("Inv No"),
             dataIndex: "job_no",
             sorter: (a, b) => String(a.job_no).localeCompare(b.job_no),
             render: (_, item) =>
               item?.job_no || item?.inv_no || item?.job_id || "-",
           },
           {
-            title: "Date",
+            title: t("Date"),
             key: "created_at",
             dataIndex: "created_at",
             sorter: (a, b) => String(a.created_at).localeCompare(b.created_at),
           },
           {
             key: "id",
-            title: "Type",
+            title: t("Type"),
             dataIndex: "id",
             sorter: (a, b) => String(a.id).localeCompare(b.id),
             render: (_, item) => item.type || item.inv_type || "-",
           },
           {
             key: "price",
-            title: "Amount",
+            title: t("Amount"),
             dataIndex: "price",
             sorter: (a, b) =>
               String(a.price || a.total_amt).localeCompare(

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Typography } from "antd";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useContext } from "react";
 
 import { showConfirmBox } from "@/utils";
@@ -36,6 +37,7 @@ function Card({ item, onEdit, onDelete }) {
 }
 
 export default function Page() {
+  const t = useTranslations("settings");
   const { data, refetch } = useSyncDbQuery("Role");
   const { mutate, data: response } = useDeleteRole();
 
@@ -65,11 +67,11 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Permission</Title>
+        <Title level={2}>{t("Manage Permission")}</Title>
 
         {permissions.includes("role-add") && (
           <Button type="primary" onClick={() => setIsCreateRoleOpen(true)}>
-            Create
+            {t("Create")}
           </Button>
         )}
       </div>

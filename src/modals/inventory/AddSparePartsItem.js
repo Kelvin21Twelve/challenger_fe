@@ -1,6 +1,7 @@
 "use client";
 
 import { v4 as uuid } from "uuid";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Input, Modal, Form, Select } from "antd";
 
@@ -18,6 +19,7 @@ export default function CreateAddSparePartsItemModal({
   onSubmit,
 }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const itemCodeValue = useWatch("item_code", form);
   const quantityValue = useWatch("quantity", form);
   const agentPriceValue = useWatch("agent_price", form);
@@ -66,7 +68,7 @@ export default function CreateAddSparePartsItemModal({
 
   return (
     <Modal
-      title="Add Item"
+      title={t("Add Item")}
       onCancel={handleClose}
       open={open}
       width={{ lg: "70%" }}
@@ -77,10 +79,10 @@ export default function CreateAddSparePartsItemModal({
           htmlType="button"
           onClick={() => form.submit()}
         >
-          Submit
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -100,14 +102,14 @@ export default function CreateAddSparePartsItemModal({
           <Item name="id" hidden />
           <Item
             name="item_code"
-            label="Item Code"
             className="grow"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Item Code")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               size="large"
-              placeholder="Item Code"
+              placeholder={t("Item Code")}
               options={
                 itemCodeOptions?.map(({ item_code }) => ({
                   label: item_code,
@@ -131,19 +133,19 @@ export default function CreateAddSparePartsItemModal({
 
         <Item
           name="item_name"
-          label="Item Name"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Item Name")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Item Name" disabled />
+          <Input size="large" placeholder={t("Item Name")} disabled />
         </Item>
 
         <Item
           name="quantity"
-          label="Quantity"
+          label={t("Quantity")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Quantity must be greater than zero",
+              message: t("Quantity must be greater than zero"),
               validator: (_, value) =>
                 Number(value) > 0
                   ? Promise.resolve()
@@ -151,16 +153,16 @@ export default function CreateAddSparePartsItemModal({
             },
           ]}
         >
-          <Input size="large" placeholder="Quantity" type="number" />
+          <Input size="large" placeholder={t("Quantity")} type="number" />
         </Item>
 
         <Item
           name="agent_price"
-          label="Supplier Price"
+          label={t("Supplier Price")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Supplier price must be greater than zero",
+              message: t("Supplier price must be greater than zero"),
               validator: (_, value) =>
                 Number(value) > 0
                   ? Promise.resolve()
@@ -168,23 +170,33 @@ export default function CreateAddSparePartsItemModal({
             },
           ]}
         >
-          <Input size="large" placeholder="Supplier Price" />
+          <Input size="large" placeholder={t("Supplier Price")} />
         </Item>
 
         <Item
           name="total_amount"
-          label="Total Amount"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Total Amount")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Balance" disabled type="number" />
+          <Input
+            disabled
+            size="large"
+            type="number"
+            placeholder={t("Total Amount")}
+          />
         </Item>
 
         <Item
           name="quantity"
-          label="Balance"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Balance")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Balance" type="number" size="large" disabled />
+          <Input
+            placeholder={t("Balance")}
+            type="number"
+            size="large"
+            disabled
+          />
         </Item>
       </Form>
 
