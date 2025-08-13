@@ -68,7 +68,7 @@ export function EarningsOverview({ t }) {
   ];
 
   return (
-    <ChartCardContainer label="Earnings Overview">
+    <ChartCardContainer label={t("Earnings Overview")}>
       <div>
         <div className="pb-5 pt-0">
           <div className="text-base font-medium text-[#757575]">

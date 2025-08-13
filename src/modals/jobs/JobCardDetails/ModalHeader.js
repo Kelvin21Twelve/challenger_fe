@@ -17,38 +17,36 @@ function Actions({ onClickCar, onClickCustomer, onClickPayments }) {
   }, [data]);
 
   return (
-    <div className="flex items-center gap-0.5">
-      <Button
-        type="primary"
-        className="[&_svg]:w-5 !rounded-tr-none !rounded-br-none"
-        onClick={onClickCar}
-      >
-        <CarsIcon />
-      </Button>
+    <div className="inline-flex">
+      <div className="inline-flex items-center gap-0.5 !rounded overflow-hidden">
+        <Button
+          type="primary"
+          className="[&_svg]:w-5 !rounded-none"
+          onClick={onClickCar}
+        >
+          <CarsIcon />
+        </Button>
 
-      <Button
-        type="primary"
-        onClick={onClickCustomer}
-        className="[&_svg]:w-5 !bg-[#17a2b8] !rounded-none"
-      >
-        <FontAwesomeIcon icon={faUser} className="!h-5" />
-      </Button>
+        <Button
+          type="primary"
+          onClick={onClickCustomer}
+          className="[&_svg]:w-5 !bg-[#17a2b8] !rounded-none"
+        >
+          <FontAwesomeIcon icon={faUser} className="!h-5" />
+        </Button>
 
-      <Button
-        type="primary"
-        className="!rounded-none"
-        onClick={onClickPayments}
-      >
-        <DollarIcon />
-      </Button>
+        <Button
+          type="primary"
+          className="!rounded-none"
+          onClick={onClickPayments}
+        >
+          <DollarIcon />
+        </Button>
 
-      <Button
-        type="primary"
-        onClick={mutate}
-        className="!rounded-tl-none !rounded-bl-none"
-      >
-        <PrintIcon />
-      </Button>
+        <Button type="primary" onClick={mutate} className="!rounded-none">
+          <PrintIcon />
+        </Button>
+      </div>
     </div>
   );
 }

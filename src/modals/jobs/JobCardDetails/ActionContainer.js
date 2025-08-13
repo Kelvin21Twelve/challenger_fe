@@ -116,7 +116,7 @@ export default function ActionContainer({ jobId, data, onChange }) {
         onValuesChange={onFormValuesChange}
       >
         <div className="relative">
-          <div className="absolute -top-4 -right-2 p-1">
+          <div className="absolute -top-4 -right-2 rtl:-left-2 rtl:right-auto p-1">
             <button
               type="button"
               onClick={toggleLocked}

@@ -207,7 +207,7 @@ export default function JobCardLabours({
   }, [queryClient, response]);
 
   return (
-    <FiledSet label="Labours">
+    <FiledSet label={t("Labours")}>
       <div className="py-1">
         <LabourForm
           jobId={jobId}

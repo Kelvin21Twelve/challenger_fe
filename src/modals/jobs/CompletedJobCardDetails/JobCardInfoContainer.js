@@ -21,7 +21,7 @@ export default function JobCardInfoContainer({ data }) {
   } = data;
 
   return (
-    <FiledSet label="Completed Job Card Details">
+    <FiledSet label={t("Completed Job Card Details")}>
       <div className="grid grid-cols-2 gap-4">
         <table>
           <thead className="hidden">
