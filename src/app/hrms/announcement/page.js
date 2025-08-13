@@ -1,8 +1,11 @@
 "use client";
 
+import Swal from "sweetalert2";
 import { redirect } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useContext, useEffect } from "react";
+import { faX } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, Typography, Table, Form, DatePicker } from "antd";
 
 import { SearchIcon } from "@/assets/icons";
@@ -11,15 +14,16 @@ import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 import { showConfirmBox, useTableSearch } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
-import { UserContext } from "@/contexts/UserContext";
 import { SearchBar } from "@/components/SearchBar";
+import { UserContext } from "@/contexts/UserContext";
 
 import CreateAnnouncementModal from "@/modals/hrms/CreateAnnouncement";
 
-const { Item } = Form;
+const { Item, useForm } = Form;
 const { Title } = Typography;
 
 export default function Page() {
+  const [form] = useForm();
   const t = useTranslations("announcement");
   const { permissions } = useContext(UserContext);
   const { mutate } = useCommonDelete("Announcement");
@@ -27,8 +31,19 @@ export default function Page() {
   const { setRecords, filteredData, isSearchLoading, setQueryValue } =
     useTableSearch(["ann_date", "description"]);
 
+  const [filterData, setFilterData] = useState();
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
+
+  const handleFinish = (values) => {
+    const { start_date, end_date } = values || {};
+    if (!start_date && !end_date) {
+      Swal.fire({ text: t("Please select at least one field") });
+      return;
+    }
+
+    setFilterData(values);
+  };
 
   useEffect(() => {
     setRecords(data?.data || []);
@@ -54,23 +69,40 @@ export default function Page() {
       </div>
 
       <div>
-        <Form layout="vertical">
+        <Form form={form} layout="vertical" onFinish={handleFinish}>
           <div className="flex gap-4">
-            <Item label={t("From Date")}>
+            <Item name="start_date" label={t("From Date")}>
               <DatePicker />
             </Item>
 
-            <Item label={t("To Date")}>
+            <Item name="end_date" label={t("To Date")}>
               <DatePicker />
             </Item>
 
-            <div className="pt-7">
-              <Button type="primary" size="small">
+            <div className="pt-7 flex items-start gap-2">
+              <Button type="primary" size="small" htmlType="submit">
                 <span className="[&_svg]:w-5">
                   <SearchIcon />
                 </span>
                 <span>{t("Search")}</span>
               </Button>
+
+              {filterData && (
+                <Button
+                  danger
+                  size="small"
+                  type="primary"
+                  onClick={() => {
+                    form.resetFields();
+                    setFilterData(null);
+                  }}
+                >
+                  <span className="[&_svg]:w-5">
+                    <FontAwesomeIcon icon={faX} />
+                  </span>
+                  <span>{t("Clear")}</span>
+                </Button>
+              )}
             </div>
           </div>
         </Form>
@@ -143,7 +175,20 @@ export default function Page() {
               }
             : null,
         ].filter((item) => !!item)}
-        dataSource={filteredData || []}
+        dataSource={
+          filterData
+            ? filteredData.filter(({ ann_date }) => {
+                const { start_date, end_date } = filterData;
+                const ad = new Date(ann_date).getTime();
+                const sd = new Date(start_date).getTime();
+                const ed = new Date(end_date).getTime();
+
+                if (start_date && !end_date) return ad >= sd;
+                if (!start_date && end_date) return ad <= ed;
+                if (start_date && end_date) return ad >= sd && ad <= ed;
+              })
+            : filteredData
+        }
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,

@@ -2,7 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { faX } from "@fortawesome/free-solid-svg-icons";
 import { useState, useContext, useEffect } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, Typography, Table, Form, DatePicker } from "antd";
 
 import { SearchIcon } from "@/assets/icons";
@@ -16,10 +18,11 @@ import { UserContext } from "@/contexts/UserContext";
 
 import CreateHolidaysModal from "@/modals/hrms/CreateHolidays";
 
-const { Item } = Form;
 const { Title } = Typography;
+const { Item, useForm } = Form;
 
 export default function Page() {
+  const [form] = useForm();
   const t = useTranslations("holidays");
   const { permissions } = useContext(UserContext);
   const { mutate } = useCommonDelete("Holyday");
@@ -27,8 +30,19 @@ export default function Page() {
   const { filteredData, isSearchLoading, setQueryValue, setRecords } =
     useTableSearch(["start_date", "end_date", "resume_date", "description"]);
 
+  const [filterData, setFilterData] = useState();
   const [modelData, setModelData] = useState(null);
   const [isModelOpen, setIsModelOpen] = useState(false);
+
+  const handleFinish = (values) => {
+    const { start_date, end_date } = values || {};
+    if (!start_date && !end_date) {
+      Swal.fire({ text: t("Please select at least one field") });
+      return;
+    }
+
+    setFilterData(values);
+  };
 
   useEffect(() => {
     if (!permissions.includes("holidays-view")) redirect("/hrms/announcement");
@@ -53,23 +67,40 @@ export default function Page() {
       </div>
 
       <div>
-        <Form layout="vertical">
+        <Form form={form} layout="vertical" onFinish={handleFinish}>
           <div className="flex gap-4">
-            <Item label={t("From Date")}>
+            <Item name="start_date" label={t("From Date")}>
               <DatePicker />
             </Item>
 
-            <Item label={t("To Date")}>
+            <Item name="end_date" label={t("To Date")}>
               <DatePicker />
             </Item>
 
-            <div className="pt-7">
-              <Button type="primary" size="small">
+            <div className="pt-7 flex items-start gap-2">
+              <Button type="primary" size="small" htmlType="submit">
                 <span className="[&_svg]:w-5">
                   <SearchIcon />
                 </span>
                 <span>{t("Search")}</span>
               </Button>
+
+              {filterData && (
+                <Button
+                  danger
+                  size="small"
+                  type="primary"
+                  onClick={() => {
+                    form.resetFields();
+                    setFilterData(null);
+                  }}
+                >
+                  <span className="[&_svg]:w-5">
+                    <FontAwesomeIcon icon={faX} />
+                  </span>
+                  <span>{t("Clear")}</span>
+                </Button>
+              )}
             </div>
           </div>
         </Form>
@@ -151,7 +182,22 @@ export default function Page() {
               }
             : null,
         ].filter((item) => !!item)}
-        dataSource={filteredData}
+        dataSource={
+          filterData
+            ? filteredData.filter((item) => {
+                const ied = new Date(item.end_date).getTime();
+                const isd = new Date(item.start_date).getTime();
+
+                const { start_date, end_date } = filterData;
+                const sd = new Date(start_date).getTime();
+                const ed = new Date(end_date).getTime();
+
+                if (start_date && !end_date) return isd >= sd;
+                if (!start_date && end_date) return ed >= ied;
+                if (start_date && end_date) return isd >= sd && ed >= ied;
+              })
+            : filteredData
+        }
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],

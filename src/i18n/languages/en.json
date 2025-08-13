@@ -842,6 +842,7 @@
     "Module": "Module",
     "Start Date": "Start Date",
     "End Date": "End Date",
-    "Amount To Pay": "Amount To Pay"
+    "Amount To Pay": "Amount To Pay",
+    "Clear": "Clear"
   }
 }
