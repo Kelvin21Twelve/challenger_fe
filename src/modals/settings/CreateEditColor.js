@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
@@ -10,6 +11,7 @@ const { Item, useForm } = Form;
 
 export default function CreateEditColor({ open, onClose, data, setResponse }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
 
   const { data: colors } = useSyncDbQuery("CarColor");
   const {
@@ -49,7 +51,7 @@ export default function CreateEditColor({ open, onClose, data, setResponse }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Color" : "Create Color"}
+      title={isEdit ? t("Edit Color") : t("Create Color")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -60,10 +62,10 @@ export default function CreateEditColor({ open, onClose, data, setResponse }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -71,11 +73,11 @@ export default function CreateEditColor({ open, onClose, data, setResponse }) {
         <Item name="id" hidden />
         <Item
           name="color"
-          label="Color"
+          label={t("Color")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Color is already exist",
+              message: t("Color is already exist"),
               validator: (_, value) => {
                 const fieldValue = String(value).trim().toLowerCase();
                 const isExist = colors?.data?.some(
@@ -102,7 +104,7 @@ export default function CreateEditColor({ open, onClose, data, setResponse }) {
             },
           ]}
         >
-          <Input size="large" placeholder="Color" />
+          <Input size="large" placeholder={t("Color")} />
         </Item>
       </Form>
     </Modal>

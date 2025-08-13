@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Form, DatePicker, Button } from "antd";
 import { faX } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -7,6 +8,7 @@ import { SearchIcon } from "@/assets/icons";
 const { Item, useForm } = Form;
 
 export function SearchForm({ onSubmit, onReset }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   return (
@@ -14,9 +16,9 @@ export function SearchForm({ onSubmit, onReset }) {
       <div className="grid grid-cols-3 items-start gap-6">
         <div className="grow">
           <Item
-            label="From Date"
             name="start_date"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("From Date")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <DatePicker size="large" className="w-full" />
           </Item>
@@ -24,9 +26,9 @@ export function SearchForm({ onSubmit, onReset }) {
 
         <div className="grow">
           <Item
-            label="To Date"
             name="end_date"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("To Date")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <DatePicker size="large" className="w-full" />
           </Item>

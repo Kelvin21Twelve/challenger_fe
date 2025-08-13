@@ -1,4 +1,5 @@
 import Swal from "sweetalert2";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useContext } from "react";
 import { Checkbox, Input, Form, Select, Spin } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -14,6 +15,7 @@ const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function ActionContainer({ jobId, data, onChange }) {
+  const t = useTranslations("modals");
   const { lock_card } = data || {};
 
   const [form] = useForm();
@@ -86,13 +88,13 @@ export default function ActionContainer({ jobId, data, onChange }) {
       Swal.fire({
         text:
           lock_card == "1"
-            ? "This job card is blocked"
-            : "This job card is unblocked",
+            ? t("This job card is blocked")
+            : t("This job card is unblocked"),
       });
       onChange?.();
       setLocked(lock_card == 1);
     }
-  }, [onChange, responseCardLockUnlock]);
+  }, [onChange, responseCardLockUnlock, t]);
 
   useEffect(() => {
     if (hasChanges) onChange?.();
@@ -114,7 +116,7 @@ export default function ActionContainer({ jobId, data, onChange }) {
         onValuesChange={onFormValuesChange}
       >
         <div className="relative">
-          <div className="absolute -top-4 -right-2 p-1">
+          <div className="absolute -top-4 -right-2 rtl:-left-2 rtl:right-auto p-1">
             <button
               type="button"
               onClick={toggleLocked}
@@ -142,17 +144,17 @@ export default function ActionContainer({ jobId, data, onChange }) {
           </div>
           <div className="flex gap-6 mb-2">
             <Item name="approved" noStyle valuePropName="checked">
-              <Checkbox className="font-semibold">Approved</Checkbox>
+              <Checkbox className="font-semibold">{t("Approved")}</Checkbox>
             </Item>
             <Item name="returned" noStyle valuePropName="checked">
-              <Checkbox className="font-semibold">Returned</Checkbox>
+              <Checkbox className="font-semibold">{t("Returned")}</Checkbox>
             </Item>
           </div>
 
           <div className="grid grid-cols-2 gap-y-2 gap-x-6">
             <div>
               <Item name="warranty" noStyle valuePropName="checked">
-                <Checkbox className="font-semibold">Warranty</Checkbox>
+                <Checkbox className="font-semibold">{t("Warranty")}</Checkbox>
               </Item>
               <div className="mt-2">
                 <Item name="warranty_days">
@@ -165,14 +167,14 @@ export default function ActionContainer({ jobId, data, onChange }) {
               <Item
                 className="!mb-0"
                 name="delivery_date"
-                label="Delivery Date"
+                label={t("Delivery Date")}
               >
-                <Input disabled placeholder="" className="w-full" />
+                <Input disabled className="w-full" />
               </Item>
             </div>
 
             <div>
-              <Item name="notes" label="Notes" className="!mb-0">
+              <Item name="notes" label={t("Notes")} className="!mb-0">
                 <TextArea rows={4} />
               </Item>
             </div>
@@ -181,14 +183,14 @@ export default function ActionContainer({ jobId, data, onChange }) {
               <Item
                 className="!mb-0"
                 name="requested_parts"
-                label="Requested Parts"
+                label={t("Requested Parts")}
               >
                 <TextArea rows={4} />
               </Item>
             </div>
 
             <div>
-              <Item label="Status" className="!mb-0">
+              <Item label={t("Status")} className="!mb-0">
                 <Select
                   className={isLoading ? "pointer-events-none" : ""}
                   value={response?.status || data?.status}
@@ -238,7 +240,10 @@ export default function ActionContainer({ jobId, data, onChange }) {
                       label: "Pending",
                       value: "pending",
                     },
-                  ]}
+                  ].map((item) => ({
+                    ...item,
+                    label: t(item.label),
+                  }))}
                   onChange={(value) => mutate({ status: value })}
                   filterOption={(input = "", { label = "" } = {}) =>
                     label.toLowerCase().includes(input.toLowerCase())
@@ -249,7 +254,7 @@ export default function ActionContainer({ jobId, data, onChange }) {
 
             {isLoading && (
               <div className="flex gap-2 justify-end items-end text-xs font-medium text-gray-500">
-                <span>Saving Changes...</span>
+                <span>{t("Saving Changes")}...</span>
                 <Spin size="small" />
               </div>
             )}

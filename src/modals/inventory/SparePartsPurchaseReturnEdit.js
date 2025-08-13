@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Input, Modal, Form, Button } from "antd";
 
@@ -14,7 +15,9 @@ export default function SparePartsPurchaseReturnEdit({
   onClose,
   onRemove,
 }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
+
   const { mutate, reset, data: response } = usePurchaseReturn();
   const isSuccess = !!response?.success;
 
@@ -67,13 +70,13 @@ export default function SparePartsPurchaseReturnEdit({
     <Modal
       open={open}
       onCancel={handleClose}
-      title="Spare Parts Purchase Return Edit"
+      title={t("Spare Parts Purchase Return Edit")}
       footer={[
         <Button key="submit" type="primary" onClick={() => form.submit()}>
-          Submit
+          {t("Submit")}
         </Button>,
         <Button key="close" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -84,22 +87,23 @@ export default function SparePartsPurchaseReturnEdit({
         className="grid grid-cols-2 gap-x-8"
       >
         <Item name="id" hidden />
-        <Item label="Inv No." name="inv_no">
+        <Item label={t("Inv No")} name="inv_no">
           <Input disabled size="large" />
         </Item>
 
-        <Item name="item_code" label="Item Code">
+        <Item name="item_code" label={t("Item Code")}>
           <Input disabled size="large" />
         </Item>
 
         <Item
           name="quantity"
-          label="Quantity"
+          label={t("Quantity")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message:
-                "Return quantity should be equal to or less than ordered quantity.",
+              message: t(
+                "Return quantity should be equal to or less than ordered quantity",
+              ),
               validator: (_, value) => {
                 const { balance } = form.getFieldsValue();
                 const condition = Number(value || 0) > Number(balance || 0);
@@ -107,7 +111,7 @@ export default function SparePartsPurchaseReturnEdit({
               },
             },
             {
-              message: "Quantity has to be grater than zero.",
+              message: t("Quantity has to be grater than zero"),
               validator: (_, value) => {
                 return !(value <= 0) ? Promise.resolve() : Promise.reject();
               },
@@ -117,11 +121,11 @@ export default function SparePartsPurchaseReturnEdit({
           <Input size="large" type="number" min={1} />
         </Item>
 
-        <Item name="total_amt" label="Price">
+        <Item name="total_amt" label={t("Price")}>
           <Input disabled size="large" />
         </Item>
 
-        <Item name="balance" label="Balance">
+        <Item name="balance" label={t("Balance")}>
           <Input disabled size="large" />
         </Item>
       </Form>

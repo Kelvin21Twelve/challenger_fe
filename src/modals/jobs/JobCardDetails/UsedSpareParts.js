@@ -1,5 +1,6 @@
-import { useState, useEffect, useContext } from "react";
+import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect, useContext } from "react";
 import { Table, Button, Input, Select, Form } from "antd";
 
 import { PlusIcon, TrashIcon, PencilIcon } from "@/assets/icons/actions";
@@ -22,6 +23,7 @@ const { Item, useForm } = Form;
 
 function SparePartsForm({ jobId, onClickAddNew }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const queryClient = useQueryClient();
 
   const { permissions } = useContext(UserContext);
@@ -59,7 +61,7 @@ function SparePartsForm({ jobId, onClickAddNew }) {
               showSearch
               className="min-w-80"
               loading={usedSparePartsLoading}
-              placeholder="Select Used Spare Parts"
+              placeholder={t("Select Used Spare Parts")}
               options={usedSpareParts?.data?.map((item) => ({
                 label: item.item_name,
                 value: item.id,
@@ -73,7 +75,7 @@ function SparePartsForm({ jobId, onClickAddNew }) {
         <div className="inline-flex gap-2">
           {permissions.includes("customers-used-spare-parts-add") && (
             <Button type="primary" htmlType="submit">
-              Add
+              {t("Add")}
             </Button>
           )}
 
@@ -87,6 +89,7 @@ function SparePartsForm({ jobId, onClickAddNew }) {
 }
 
 export default function UsedSpareParts({ onClickAddNew, jobId }) {
+  const t = useTranslations("modals");
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useSyncDbQuery("CustomersUsedSpareParts");
@@ -119,7 +122,7 @@ export default function UsedSpareParts({ onClickAddNew, jobId }) {
   }, [queryClient, response]);
 
   return (
-    <FiledSet label="Used Spare Parts">
+    <FiledSet label={t("Used Spare Parts")}>
       <div className="py-1">
         <SparePartsForm jobId={jobId} onClickAddNew={onClickAddNew} />
         <Table
@@ -174,7 +177,10 @@ export default function UsedSpareParts({ onClickAddNew, jobId }) {
                 </div>
               ),
             },
-          ]}
+          ].map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
           bordered
           size="small"
           pagination={false}
@@ -186,7 +192,7 @@ export default function UsedSpareParts({ onClickAddNew, jobId }) {
 
         <div className="flex justify-end pt-5">
           <div className="flex items-center gap-2">
-            <div className="whitespace-nowrap font-semibold">Total:</div>
+            <div className="whitespace-nowrap font-semibold">{t("Total:")}</div>
             <Input disabled value={total} />
           </div>
         </div>

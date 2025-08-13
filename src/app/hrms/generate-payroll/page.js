@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Form, Select } from "antd";
 
 import { useSearchPayroll } from "@/queries";
@@ -9,6 +10,7 @@ const { Title } = Typography;
 const { Item } = Form;
 
 export default function Page() {
+  const t = useTranslations("generate-payroll");
   const { mutate, isPending, isSuccess, isError } = useSearchPayroll();
   const isLoading = isPending && !isSuccess && !isError;
 
@@ -28,20 +30,20 @@ export default function Page() {
 
   return (
     <div>
-      <Title level={2}>Manage Payroll</Title>
+      <Title level={2}>{t("Manage Payroll")}</Title>
       <hr />
       <Form layout="vertical" onFinish={mutate}>
         <div className="flex gap-4">
           <Item
             name="year"
-            label="Year"
-            rules={[{ required: true, message: "This field is required!" }]}
+            label={t("Year")}
+            rules={[{ required: true, message: t("This field is required!") }]}
           >
             <Select
               showSearch
               className="min-w-40"
               options={yearOptions}
-              placeholder="Select Year"
+              placeholder={t("Select Year")}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
@@ -50,8 +52,8 @@ export default function Page() {
 
           <Item
             name="month"
-            label="Month"
-            rules={[{ required: true, message: "This field is required!" }]}
+            label={t("Month")}
+            rules={[{ required: true, message: t("This field is required!") }]}
           >
             <Select
               showSearch
@@ -63,7 +65,7 @@ export default function Page() {
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
-              placeholder="Select Year"
+              placeholder={t("Select Year")}
             />
           </Item>
 
@@ -75,7 +77,7 @@ export default function Page() {
               loading={isLoading}
               disabled={isLoading}
             >
-              Generate
+              {t("Generate")}
             </Button>
           </div>
         </div>

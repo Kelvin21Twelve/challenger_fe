@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Input } from "antd";
 
@@ -15,6 +16,7 @@ export default function CreateEditDepartment({
   onClose,
   onRefetch,
 }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const isEdit = !!data;
@@ -51,7 +53,7 @@ export default function CreateEditDepartment({
 
   return (
     <Modal
-      title={isEdit ? "Edit Roles" : "Create Roles"}
+      title={isEdit ? t("Edit Roles") : t("Create Roles")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -62,27 +64,27 @@ export default function CreateEditDepartment({
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <Item
           name="name"
-          label="Role Name"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Role Name")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Role Name" />
+          <Input size="large" placeholder={t("Role Name")} />
         </Item>
         <Item
           name="description"
-          label="Role Description"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Role Description")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <TextArea rows={2} size="large" placeholder="Role Description" />
+          <TextArea rows={2} size="large" placeholder={t("Role Description")} />
         </Item>
       </Form>
     </Modal>

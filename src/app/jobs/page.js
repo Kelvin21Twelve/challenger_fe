@@ -2,6 +2,7 @@
 
 import { Typography, Empty } from "antd";
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState, useContext, useEffect } from "react";
 
 import { getColorByStatus } from "@/utils";
@@ -18,6 +19,7 @@ import JobCardDetailsModal from "@/modals/jobs/JobCardDetails";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("jobs");
   const [customerIds, setCustomerIds] = useState(null);
 
   const [state, dispatch] = useContext(ModelContext);
@@ -77,10 +79,10 @@ export default function Page() {
 
   return (
     <div>
-      <Title level={2}>Manage Jobs</Title>
+      <Title level={2}>{t("Manage Jobs")}</Title>
 
       {!isLoading && array.length === 0 && (
-        <Empty description="No Result Found" />
+        <Empty description={t("No Result Found")} />
       )}
 
       <div className="grid grid-cols-6 gap-y-4 gap-x-10 pt-4">

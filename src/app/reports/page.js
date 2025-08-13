@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Typography, Button } from "antd";
+import { useTranslations } from "next-intl";
 
 import { PrintIcon } from "@/assets/icons/actions";
 
@@ -52,6 +53,7 @@ function OptionAndEmailAction(props) {
 }
 
 export default function Page() {
+  const t = useTranslations("reports");
   const [reportData, setReportData] = useState(null);
 
   const [viewAndSendEmailModal, setViewAndSendEmailModal] = useState(null);
@@ -63,7 +65,7 @@ export default function Page() {
     () => [
       {
         id: 1,
-        label: "Customer Details",
+        label: t("Customer Details"),
 
         viewEmailModule: "customer_details",
         viewFileEndpoint: "print_customer_details",
@@ -71,8 +73,7 @@ export default function Page() {
         sendEmailModule: "customer_detailsMail",
         sendEmailEndpoint: "mail_customer_details",
 
-        description:
-          "The “Customer Report” is related to the customer details like the Customer Name, Civil ID, Nationality and Mobile No.",
+        description: t("description1"),
         actions: (
           <Button type="primary" onClick={() => setViewAndSendEmailModal(1)}>
             <PrintIcon />
@@ -81,21 +82,20 @@ export default function Page() {
       },
       {
         id: 2,
-        label: "Job Cards",
-        description:
-          "The “Job Card Report “ related to the particular job card is assigned to the vehicle which type of the spare parts are used and the customer name and total amount this kind of details are displayed.",
+        label: t("Job Cards"),
+        description: t("description2"),
         actions: (
           <OptionAndEmailAction
             id={2}
-            label="Job Cards"
             defaultOption="all"
+            label={t("Job Cards")}
             onClick={(data) => {
               setReportData(data);
               setReportsFromModal(2);
             }}
             options={[
               {
-                label: "All",
+                label: t("All"),
                 value: "all",
 
                 viewModule: "all",
@@ -105,7 +105,7 @@ export default function Page() {
                 sendEmailEndpoint: "mail_all_job_card_details",
               },
               {
-                label: "Posted",
+                label: t("Posted"),
                 value: "posted",
 
                 viewModule: "posted",
@@ -115,7 +115,7 @@ export default function Page() {
                 sendEmailEndpoint: "mail_posted_card",
               },
               {
-                label: "Unposted",
+                label: t("Unposted"),
                 value: "unposted",
 
                 viewModule: "unposted",
@@ -125,7 +125,7 @@ export default function Page() {
                 sendEmailEndpoint: "mail_unposted_card",
               },
               {
-                label: "Cancelled",
+                label: t("Cancelled"),
                 value: "cancelled",
 
                 viewModule: "canceled",
@@ -135,7 +135,7 @@ export default function Page() {
                 sendEmailEndpoint: "mail_canceled_card",
               },
               {
-                label: "Labours",
+                label: t("Labours"),
                 value: "labours",
 
                 viewModule: "labours",
@@ -150,9 +150,8 @@ export default function Page() {
       },
       {
         id: 3,
-        label: "Spare Parts Sales",
-        description:
-          "The “Spare Parts Sales”contains the selling information regarding the spare parts.",
+        label: t("Spare Parts Sales"),
+        description: t("description3"),
         actions: (
           <OptionAndEmailAction
             id={3}
@@ -163,7 +162,7 @@ export default function Page() {
             }}
             options={[
               {
-                label: "All",
+                label: t("All"),
                 value: "all",
 
                 viewEmailEndpoint: "print_all_spare_parts_sale",
@@ -173,7 +172,7 @@ export default function Page() {
                 sendEmailModule: "allspsalesMail",
               },
               {
-                label: "With Job Card",
+                label: t("With Job Card"),
                 value: "with_job_card",
 
                 viewEmailEndpoint: "print_with_job_card",
@@ -183,7 +182,7 @@ export default function Page() {
                 sendEmailModule: "with_job_cardMail",
               },
               {
-                label: "Without Job Card",
+                label: t("Without Job Card"),
                 value: "without_job_card",
 
                 viewEmailEndpoint: "print_without_job_card",
@@ -198,20 +197,19 @@ export default function Page() {
       },
       {
         id: 4,
-        label: "Payment Report",
-        description:
-          "The “Payment report” is related to the employee details like the Employee Name, Type, Amount, Payment date.",
+        label: t("Payment Report"),
+        description: t("description4"),
         actions: (
           <OptionAndEmailAction
             id={4}
-            defaultOption="Daily Details"
+            defaultOption={t("Daily Details")}
             onClick={(data) => {
               setReportData(data);
               setReportsFromModal(4);
             }}
             options={[
               {
-                label: "Daily Details",
+                label: t("Daily Details"),
                 value: "daily_details",
 
                 sendEmailEndpoint: "mail_daily_details",
@@ -221,7 +219,7 @@ export default function Page() {
                 sendEmailModule: "daily_detailsMail",
               },
               {
-                label: "Daily Summary",
+                label: t("Daily Summary"),
                 value: "daily_summary",
 
                 viewEmailEndpoint: "print_daily_summery",
@@ -236,9 +234,8 @@ export default function Page() {
       },
       {
         id: 5,
-        label: "Spare Parts Purchase",
-        description:
-          "The “Spare Parts Purchase”contains the purchase information regarding the spare parts.",
+        label: t("Spare Parts Purchase"),
+        description: t("description5"),
         actions: (
           <OptionAndEmailAction
             id={5}
@@ -246,10 +243,10 @@ export default function Page() {
               setReportData(data);
               setReportsFromModal(5);
             }}
-            defaultOption="Daily Details"
+            defaultOption={t("Daily Details")}
             options={[
               {
-                label: "All",
+                label: t("All"),
                 value: "all",
 
                 sendEmailEndpoint: "mail_all_sp_part_purchase",
@@ -259,7 +256,7 @@ export default function Page() {
                 viewModule: "all_sp_part_purchase",
               },
               {
-                label: "Posted",
+                label: t("Posted"),
                 value: "posted",
 
                 sendEmailEndpoint: "print_post_sp_part_purchase",
@@ -269,7 +266,7 @@ export default function Page() {
                 viewModule: "post_sp_part_purchase",
               },
               {
-                label: "Unposted",
+                label: t("Unposted"),
                 value: "unposted",
 
                 sendEmailEndpoint: "mail_unpost_sp_part_purchase",
@@ -284,7 +281,7 @@ export default function Page() {
       },
       {
         id: 6,
-        label: "Employees Target Report",
+        label: t("Employees Target Report"),
 
         viewEmailModule: "users_target_report",
         viewFileEndpoint: "print_users_target_report",
@@ -292,8 +289,7 @@ export default function Page() {
         sendEmailModule: "users_target_reportMail",
         sendEmailEndpoint: "mail_users_target_report",
 
-        description:
-          "The “Employees Target Report” is related to the employee target.",
+        description: t("description6"),
         actions: (
           <Button type="primary" onClick={() => setViewAndSendEmailModal(6)}>
             <PrintIcon />
@@ -302,7 +298,7 @@ export default function Page() {
       },
       {
         id: 7,
-        label: "End Of Day",
+        label: t("End Of Day"),
 
         viewEmailModule: "end_of_day",
         viewFileEndpoint: "print_end_of_day",
@@ -310,8 +306,7 @@ export default function Page() {
         sendEmailModule: "mail_end_of_day",
         sendEmailEndpoint: "end_of_dayMail",
 
-        description:
-          "The “End of the day report” is related to the customer details like the shift date, Employee name, Payment type and Amount.",
+        description: t("description7"),
         actions: (
           <Button type="primary" onClick={() => setViewAndSendEmailModal(7)}>
             <PrintIcon />
@@ -320,9 +315,8 @@ export default function Page() {
       },
       {
         id: 8,
-        label: "Spare Parts Net Profit",
-        description:
-          "The “Spare Parts Net Profit”contains the information regarding the spare parts profit.",
+        label: t("Spare Parts Net Profit"),
+        description: t("description8"),
         actions: (
           <Button
             type="primary"
@@ -349,7 +343,7 @@ export default function Page() {
       },
       {
         id: 9,
-        label: "Inventory",
+        label: t("Inventory"),
 
         viewEmailModule: "inventory",
         viewFileEndpoint: "print_inventory",
@@ -357,8 +351,7 @@ export default function Page() {
         sendEmailModule: "inventoryMail",
         sendEmailEndpoint: "mail_inventory",
 
-        description:
-          "The “Inventory” it contains the information regarding to the Used spare parts as well New spare parts of the Item code, Name of the spare parts, Balance and Availability.",
+        description: t("description9"),
         actions: (
           <Button type="primary" onClick={() => setViewAndSendEmailModal(9)}>
             <PrintIcon />
@@ -367,9 +360,8 @@ export default function Page() {
       },
       {
         id: 10,
-        label: "Supplier",
-        description:
-          "The Supplier it contains the information regarding to the Used spare parts as well New spare parts of the supplier, Name of the spare parts, Balance and Availability.",
+        label: t("Supplier"),
+        description: t("description10"),
         actions: (
           <Button type="primary" onClick={() => setSupplierReportOpen(true)}>
             <PrintIcon />
@@ -378,9 +370,8 @@ export default function Page() {
       },
       {
         id: 11,
-        label: "Expense Report",
-        description:
-          "Make expense reporting for employees a cinch. They can create expense reports with all the important details they need. Download expense report PDFs, and streamline the reporting process with report types.",
+        label: t("Expense Report"),
+        description: t("description11"),
         actions: (
           <Button type="primary" onClick={() => setExpenseReportOpen(true)}>
             <PrintIcon />
@@ -388,12 +379,12 @@ export default function Page() {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   return (
     <div>
-      <Title level={2}>Reports</Title>
+      <Title level={2}>{t("Reports")}</Title>
 
       <div className="grid grid-cols-4 gap-8 flex-wrap pt-2">
         {items.map((item) => (

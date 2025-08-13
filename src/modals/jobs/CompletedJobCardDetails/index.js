@@ -1,6 +1,7 @@
 "use client";
 
 import { Modal } from "antd";
+import { useTranslations } from "next-intl";
 
 import { useGetCompleteJobDetails } from "@/queries/useGetCompleteJobDetails";
 
@@ -12,6 +13,7 @@ import SparePartsInvoice from "./SparePartsInvoice";
 import JobCardInfoContainer from "./JobCardInfoContainer";
 
 export default function JobCardDetails({ jobId, open, onClose }) {
+  const t = useTranslations("modals");
   const { data, isLoading, error, isError } = useGetCompleteJobDetails(jobId);
 
   const {
@@ -42,7 +44,7 @@ export default function JobCardDetails({ jobId, open, onClose }) {
       <div className="p-3 relative">
         {(isLoading || isError) && (
           <div className="absolute top-0 right-0 bottom-0 left-0 flex items-center justify-center z-10 bg-white text-2xl font-semibold">
-            {isLoading ? "Loading..." : ""}
+            {isLoading ? t("Loading") : ""}
             {error?.message}
           </div>
         )}

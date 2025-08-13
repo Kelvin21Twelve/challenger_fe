@@ -11,6 +11,7 @@ import {
 } from "antd";
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
 import { faSave } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -32,6 +33,7 @@ const { TextArea } = Input;
 const { Title } = Typography;
 
 function PartsForm({ form, onFinish }) {
+  const t = useTranslations("spare-parts-purchase");
   const [isSupplierModalOpen, setIsSupplierModalOpen] = useState(false);
 
   const { data: suppliers } = useSyncDbQuery("Supplier");
@@ -49,20 +51,24 @@ function PartsForm({ form, onFinish }) {
       >
         <Item
           name="date"
-          label="Date"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Date")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <DatePicker className="!w-full" placeholder="Date" size="large" />
+          <DatePicker
+            placeholder={t("Date")}
+            className="!w-full"
+            size="large"
+          />
         </Item>
 
         <Item
           name="inv_type"
-          label="Invoice Type"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Invoice Type")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             size="large"
-            placeholder="Invoice Type"
+            placeholder={t("Invoice Type")}
             filterOption={(input = "", { label = "" } = {}) =>
               label.toLowerCase().includes(input.toLowerCase())
             }
@@ -77,16 +83,16 @@ function PartsForm({ form, onFinish }) {
 
         <div className="flex gap-4 items-start">
           <Item
-            label="Supplier"
             className="grow"
             name="supplier_name"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Supplier")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               allowClear
               showSearch
               size="large"
-              placeholder="Supplier Name"
+              placeholder={t("Supplier Name")}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
@@ -110,14 +116,14 @@ function PartsForm({ form, onFinish }) {
 
         <Item
           name="inv_no"
-          label="Invoice No"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Invoice No")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Invoice No" size="large" type="number" />
+          <Input placeholder={t("Invoice No")} size="large" type="number" />
         </Item>
 
-        <Item name="notes" label="Notes">
-          <TextArea placeholder="Notes" size="large" />
+        <Item name="notes" label={t("Notes")}>
+          <TextArea placeholder={t("Notes")} size="large" />
         </Item>
       </Form>
 
@@ -137,6 +143,8 @@ function PartsForm({ form, onFinish }) {
 
 export default function Page() {
   const [form] = useForm();
+  const t = useTranslations("spare-parts-purchase");
+
   const [invoiceNo, setInvoiceNo] = useState();
   const supplierValue = useWatch("supplier_name", form);
 
@@ -211,7 +219,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center pb-4">
-        <Title level={2}>Spare Parts Purchase Form</Title>
+        <Title level={2}>{t("Spare Parts Purchase Form")}</Title>
 
         <div className="flex items-center gap-0.5">
           <Button
@@ -281,7 +289,10 @@ export default function Page() {
                   />
                 ),
               },
-            ]}
+            ].map((item) => ({
+              ...item,
+              title: t(item.title),
+            }))}
             pagination={{
               pageSize: 5,
               hideOnSinglePage: true,
@@ -297,7 +308,7 @@ export default function Page() {
 
       <div className="flex justify-end items-center gap-2">
         <Button type="primary" onClick={() => setAddItemOpen(true)}>
-          Add Item
+          {t("Add Item")}
         </Button>
       </div>
 
@@ -360,7 +371,10 @@ export default function Page() {
               />
             ),
           },
-        ]}
+        ].map((item) => ({
+          ...item,
+          title: t(item.title),
+        }))}
         pagination={{
           pageSize: 10,
           hideOnSinglePage: true,
@@ -372,7 +386,7 @@ export default function Page() {
 
       {records.length > 0 && (
         <div className="pt-4 flex items-center gap-2 text-2xl font-semibold">
-          <div className="">Total Amount: </div>
+          <div>{t("Total Amount:")} </div>
           <div>
             {records.reduceRight(
               (acc, item) => acc + Number(item.total_amount),

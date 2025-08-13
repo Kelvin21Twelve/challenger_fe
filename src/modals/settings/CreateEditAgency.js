@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
@@ -9,6 +10,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function CreateEditAgency({ open, onClose, data, setResponse }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: agency } = useSyncDbQuery("Agency");
@@ -47,7 +49,7 @@ export default function CreateEditAgency({ open, onClose, data, setResponse }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Agency" : "Create Agency"}
+      title={isEdit ? t("Edit Agency") : t("Create Agency")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -58,22 +60,22 @@ export default function CreateEditAgency({ open, onClose, data, setResponse }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <Item name="id" hidden />
         <Item
+          label={t("Agency")}
           name="agency"
-          label="Agency"
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Agency is already exist",
+              message: t("Agency is already exist"),
               validator: (_, value) => {
                 const fieldValue = String(value).trim().toLowerCase();
                 const isExist = agency?.data?.some(
@@ -100,7 +102,7 @@ export default function CreateEditAgency({ open, onClose, data, setResponse }) {
             },
           ]}
         >
-          <Input size="large" placeholder="Agency" />
+          <Input size="large" placeholder={t("Agency")} />
         </Item>
       </Form>
     </Modal>

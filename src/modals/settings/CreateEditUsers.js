@@ -1,16 +1,17 @@
 "use client";
 
 import Swal from "sweetalert2";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Select, Input, Radio } from "antd";
 
 import { handle422Errors } from "@/utils";
 import { useCreateEditSystemUser, useSyncDbQuery } from "@/queries";
 
-const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: user } = useSyncDbQuery("User");
@@ -57,7 +58,7 @@ export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Users" : "Create Users"}
+      title={isEdit ? t("Edit Users") : t("Create Users")}
       onCancel={handleClose}
       width={1000}
       open={open}
@@ -69,10 +70,10 @@ export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -82,11 +83,11 @@ export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
 
           <Item
             name="name"
-            label="Name"
+            label={t("Name")}
             rules={[
-              { required: true, message: "This field is required" },
+              { required: true, message: t("This field is required") },
               {
-                message: "Name is already exist",
+                message: t("Name is already exist"),
                 validator: (_, value) => {
                   const fieldValue = String(value).trim().toLowerCase();
                   const isExist = user?.data?.some(
@@ -113,40 +114,40 @@ export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
               },
             ]}
           >
-            <Input size="large" placeholder="Name" />
+            <Input size="large" placeholder={t("Name")} />
           </Item>
 
           <Item
             name="labour_desc"
-            label="Labour Disc"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Labour Disc")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Input
               rows={2}
               step={0.01}
               size="large"
               type="number"
-              placeholder="Labour Disc"
+              placeholder={t("Labour Disc")}
             />
           </Item>
 
           <Item
             name="email"
-            label="Email"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Email")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder="Email" />
+            <Input size="large" placeholder={t("Email")} />
           </Item>
 
           <Item
             name="department"
-            label="Department"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Department")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               size="large"
-              placeholder="Department"
+              placeholder={t("Department")}
               options={roleData?.data?.map(({ id, name }) => ({
                 label: name,
                 value: id,
@@ -157,39 +158,39 @@ export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
             />
           </Item>
 
-          <Item name="password" label="Password">
-            <Input size="large" placeholder="Password" type="password" />
+          <Item name="password" label={t("Password")}>
+            <Input size="large" placeholder={t("Password")} type="password" />
           </Item>
 
-          <Item name="acc_code" label="Acc. Code">
-            <Input size="large" placeholder="Acc Code" />
+          <Item name="acc_code" label={t("Acc Code")}>
+            <Input size="large" placeholder={t("Acc Code")} />
           </Item>
 
-          <Item name="Confirm_password" label="Confirm Password">
+          <Item name="Confirm_password" label={t("Confirm Password")}>
             <Input
               size="large"
               type="password"
-              placeholder="Confirm Password"
+              placeholder={t("Confirm Password")}
             />
           </Item>
 
-          <Item name="is_active" label="Active" layout="horizontal">
+          <Item name="is_active" label={t("Active")} layout="horizontal">
             <Radio.Group>
-              <Radio value={1}>Yes</Radio>
-              <Radio value={0}>No</Radio>
+              <Radio value={1}>{t("Yes")}</Radio>
+              <Radio value={0}>{t("No")}</Radio>
             </Radio.Group>
           </Item>
 
           <Item
             name="max_desc"
-            label="Max Disc"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Max Disc")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Input
               step={0.01}
               size="large"
               type="number"
-              placeholder="Max Disc"
+              placeholder={t("Max Disc")}
             />
           </Item>
         </div>

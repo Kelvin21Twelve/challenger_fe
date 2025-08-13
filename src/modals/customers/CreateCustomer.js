@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Select, Modal, Form, Input, Radio, Spin } from "antd";
 
@@ -16,6 +17,7 @@ export default function CreateCustomer({
   setResponse,
   isReadOnly = false,
 }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data, isLoading: isCustomerLoading } = useSyncDbQuery("Customer");
@@ -73,7 +75,7 @@ export default function CreateCustomer({
   return (
     <Modal
       open={open}
-      title={getTitle()}
+      title={t(getTitle())}
       width={{ xl: "80%" }}
       onCancel={handleClose}
       footer={[
@@ -85,11 +87,11 @@ export default function CreateCustomer({
             disabled={isLoading}
             onClick={() => form.submit()}
           >
-            {isLoading ? "Submitting" : "Submit"}
+            {t("Submit")}
           </Button>
         ) : null,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -100,12 +102,12 @@ export default function CreateCustomer({
               <Item name="id" hidden />
               <Item
                 name="cust_name"
-                label="Customer Name"
+                label={t("Customer Name")}
                 required
                 rules={[
-                  { required: true, message: "This field is required" },
+                  { required: true, message: t("This field is required") },
                   {
-                    message: "Customer name is already exists",
+                    message: t("Customer name is already exists"),
                     validator: (_, value) => {
                       const fieldValue = String(value).trim().toLowerCase();
                       const isExist = data?.data?.some(
@@ -137,29 +139,33 @@ export default function CreateCustomer({
                   },
                 ]}
               >
-                <Input placeholder="Customer Name" disabled={isReadOnly} />
+                <Input placeholder={t("Customer Name")} disabled={isReadOnly} />
               </Item>
 
               <Item
+                required
                 name="civil_id"
-                label="Civil ID"
-                required
-                rules={[{ required: true, message: "This field is required" }]}
+                label={t("Civil ID")}
+                rules={[
+                  { required: true, message: t("This field is required") },
+                ]}
               >
-                <Input placeholder="Civil ID" disabled={isReadOnly} />
+                <Input placeholder={t("Civil ID")} disabled={isReadOnly} />
               </Item>
 
               <Item
-                name="nationality"
-                label="Nationality"
                 required
-                rules={[{ required: true, message: "This field is required" }]}
+                name="nationality"
+                label={t("Nationality")}
+                rules={[
+                  { required: true, message: t("This field is required") },
+                ]}
               >
                 <Select
                   showSearch
                   disabled={isReadOnly}
                   loading={loadingNations}
-                  placeholder="Nationality"
+                  placeholder={t("Nationality")}
                   options={nationsArray.map(({ nationality, id }) => ({
                     label: nationality,
                     value: String(id),
@@ -171,20 +177,22 @@ export default function CreateCustomer({
               </Item>
 
               <Item
-                name="phone"
-                label="Mobile 1"
                 required
-                rules={[{ required: true, message: "This field is required" }]}
+                name="phone"
+                label={t("Mobile 1")}
+                rules={[
+                  { required: true, message: t("This field is required") },
+                ]}
               >
-                <Input placeholder="Mobile 1" disabled={isReadOnly} />
+                <Input placeholder={t("Mobile 1")} disabled={isReadOnly} />
               </Item>
 
-              <Item name="mobile" label="Mobile 2">
-                <Input placeholder="Mobile 2" disabled={isReadOnly} />
+              <Item name="mobile" label={t("Mobile 2")}>
+                <Input placeholder={t("Mobile 2")} disabled={isReadOnly} />
               </Item>
 
-              <Item name="mobile_three" label="Mobile 3">
-                <Input placeholder="Mobile 3" disabled={isReadOnly} />
+              <Item name="mobile_three" label={t("Mobile 3")}>
+                <Input placeholder={t("Mobile 3")} disabled={isReadOnly} />
               </Item>
             </div>
 
@@ -192,25 +200,27 @@ export default function CreateCustomer({
               <Item
                 required
                 name="is_company"
-                label="Is Company"
-                rules={[{ required: true, message: "This field is required" }]}
+                label={t("Is Company")}
+                rules={[
+                  { required: true, message: t("This field is required") },
+                ]}
               >
                 <Radio.Group disabled={isReadOnly}>
-                  <Radio value="1">Yes</Radio>
-                  <Radio value="0">No</Radio>
+                  <Radio value="1">{t("Yes")}</Radio>
+                  <Radio value="0">{t("No")}</Radio>
                 </Radio.Group>
               </Item>
 
-              <Item name="fax" label="Fax">
-                <Input placeholder="Fax" disabled={isReadOnly} />
+              <Item name="fax" label={t("Fax")}>
+                <Input placeholder={t("Fax")} disabled={isReadOnly} />
               </Item>
 
-              <Item name="notes" label="Notes">
-                <TextArea placeholder="Notes" disabled={isReadOnly} />
+              <Item name="notes" label={t("Notes")}>
+                <TextArea placeholder={t("Notes")} disabled={isReadOnly} />
               </Item>
 
-              <Item name="address" label="Address">
-                <TextArea placeholder="Address" disabled={isReadOnly} />
+              <Item name="address" label={t("Address")}>
+                <TextArea placeholder={t("Address")} disabled={isReadOnly} />
               </Item>
             </div>
           </div>

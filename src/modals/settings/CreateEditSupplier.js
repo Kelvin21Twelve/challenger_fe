@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Input } from "antd";
 
@@ -15,6 +16,7 @@ export default function CreateEditSupplier({
   onClose,
   setResponse,
 }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: supplier } = useSyncDbQuery("Supplier");
@@ -52,7 +54,7 @@ export default function CreateEditSupplier({
 
   return (
     <Modal
-      title={isEdit ? "Edit Supplier" : "Create Supplier"}
+      title={isEdit ? t("Edit Supplier") : t("Create Supplier")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -63,10 +65,10 @@ export default function CreateEditSupplier({
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -74,11 +76,11 @@ export default function CreateEditSupplier({
         <Item name="id" hidden />
         <Item
           name="name"
-          label="Name"
+          label={t("Name")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Name is already exist",
+              message: t("Name is already exist"),
               validator: (_, value) => {
                 const fieldValue = String(value).trim().toLowerCase();
                 const isExist = supplier?.data?.some(
@@ -105,43 +107,47 @@ export default function CreateEditSupplier({
             },
           ]}
         >
-          <Input size="large" placeholder="Name" />
+          <Input size="large" placeholder={t("Name")} />
         </Item>
         <Item
           name="phone"
-          label="Phone"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Phone")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Phone" />
+          <Input size="large" placeholder={t("Phone")} />
         </Item>
         <Item
           name="profit_perc"
-          label="Profit Percentage"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Profit Percentage")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Input
             step={0.01}
             size="large"
             type="number"
-            placeholder="Profit Percentage"
+            placeholder={t("Profit Percentage")}
           />
         </Item>
         <Item
           name="fax"
-          label="Fax"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Fax")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Fax" />
+          <Input size="large" placeholder={t("Fax")} />
         </Item>
         <Item
           name="account_no"
-          label="Account No."
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Account No")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder="Account No" />
+          <Input size="large" placeholder={t("Account No")} />
         </Item>
-        <Item name="address" label="Address">
-          <TextArea rows={2} size="large" placeholder="Address(Optional)" />
+        <Item name="address" label={t("Address")}>
+          <TextArea
+            rows={2}
+            size="large"
+            placeholder={t("Address(Optional)")}
+          />
         </Item>
       </Form>
     </Modal>

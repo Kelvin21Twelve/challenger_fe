@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button, Select, Modal, Form } from "antd";
 import { useCallback, useEffect, useContext } from "react";
 
@@ -10,6 +11,7 @@ import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 const { Item, useForm } = Form;
 
 export default function TransferCab({ open, onClose }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const [, dispatch] = useContext(ModelContext);
@@ -62,7 +64,7 @@ export default function TransferCab({ open, onClose }) {
 
   return (
     <Modal
-      title="Transfer Cab"
+      title={t("Transfer Cab")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -73,24 +75,24 @@ export default function TransferCab({ open, onClose }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Transferring" : "Transfer"}
+          {t("Transfer")}
         </Button>,
         <Button key="search" type="primary" danger onClick={onClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={mutate}>
         <Item
           name="from_cab"
-          label="From Cab"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("From Cab")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             showSearch
             size="large"
             loading={fromCabLoading}
-            placeholder="Select Cab No."
+            placeholder={t("From Cab")}
             options={
               fromCabs?.map((item) => ({
                 value: item.cab_no,
@@ -105,14 +107,14 @@ export default function TransferCab({ open, onClose }) {
 
         <Item
           name="to_cab"
-          label="To Cab"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("To Cab")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             showSearch
             size="large"
             loading={toCabsLoading}
-            placeholder="Select Cab No."
+            placeholder={t("To Cab")}
             options={
               toCabs?.map((item) => ({
                 value: item.cab_no,

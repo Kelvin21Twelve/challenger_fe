@@ -1,5 +1,6 @@
 import { Button } from "antd";
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 
 import { PrintIcon } from "@/assets/icons/other";
 
@@ -25,21 +26,23 @@ function Actions({ jobId }) {
 }
 
 function Information({ calculation, overdue }) {
+  const t = useTranslations("modals");
   const { grand_total, balance } = calculation || {};
+
   return (
     <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-lg font-bold">
       <div className="text-[#ff283c]">
-        <span>Paid:</span>
+        <span>{t("Paid:")}</span>
         <span className="font-medium pl-4">{overdue}</span>
       </div>
 
       <div>
-        <span>Balance:</span>
+        <span>{t("Balance:")}</span>
         <span className="font-medium pl-4">{balance}</span>
       </div>
 
       <div>
-        <span>Total:</span>
+        <span>{t("Total:")}</span>
         <span className="font-medium pl-4">{grand_total}</span>
       </div>
     </div>
@@ -47,9 +50,11 @@ function Information({ calculation, overdue }) {
 }
 
 export default function ModalHeader({ calculation, overdue, jobId }) {
+  const t = useTranslations("modals");
+
   return (
     <div className="grid grid-cols-3 items-start">
-      <div className="text-3xl">Completed Job Card Details</div>
+      <div className="text-3xl">{t("Completed Job Card Details")}</div>
       <Actions jobId={jobId} />
       <Information calculation={calculation} overdue={overdue} />
     </div>

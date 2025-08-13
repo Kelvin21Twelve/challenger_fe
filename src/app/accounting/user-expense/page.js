@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useState, useContext, useEffect, useMemo } from "react";
 
@@ -16,6 +17,7 @@ import CreateEditExpenseModal from "@/modals/accounts/CreateEditExpense";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("user-expense");
   const { permissions } = useContext(UserContext);
 
   const { mutate } = useCommonDelete("Expense");
@@ -52,7 +54,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>User Expense</Title>
+        <Title level={2}>{t("User Expense")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -62,7 +64,7 @@ export default function Page() {
 
           {permissions.includes("expense-add") && (
             <Button type="primary" onClick={() => setIsModelOpen(true)}>
-              Create
+              {t("Create")}
             </Button>
           )}
         </div>
@@ -122,7 +124,7 @@ export default function Page() {
                       setIsModelOpen(true);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -145,12 +147,17 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }
             : null,
-        ].filter((item) => !!item)}
+        ]
+          .filter((item) => !!item)
+          .map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
         dataSource={filteredData || []}
         pagination={{
           pageSize: 10,

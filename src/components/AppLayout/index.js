@@ -3,6 +3,7 @@
 import axios from "axios";
 import Swal from "sweetalert2";
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { usePathname, redirect } from "next/navigation";
 
 import ModelContextProvider from "@/contexts/ModelContexts";
@@ -15,6 +16,7 @@ import { OfflineBar } from "./OfflineBar";
 
 export default function AppLayout({ children }) {
   const pathName = usePathname();
+  const t = useTranslations("components");
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -36,7 +38,7 @@ export default function AppLayout({ children }) {
 
         if (status === 401) {
           Swal.fire({
-            text: "Your session is expired! Please login again to continue!",
+            text: t("Your session is expired! Please login again to continue!"),
           });
           localStorage.clear();
           setTimeout(() => redirect("/login"), 500);
@@ -45,7 +47,7 @@ export default function AppLayout({ children }) {
         return Promise.reject(error);
       },
     );
-  }, []);
+  }, [t]);
 
   if (pathName === "/login") return children;
 

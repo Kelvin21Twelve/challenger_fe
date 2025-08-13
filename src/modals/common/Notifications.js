@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Modal, Alert } from "antd";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useContext } from "react";
 
 import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
@@ -8,6 +9,7 @@ import { ModelContext, ACTIONS } from "@/contexts/ModelContexts";
 import { useNotifications } from "@/queries";
 
 export default function Notifications({ open, onClose }) {
+  const t = useTranslations("modals");
   const { data } = useNotifications();
   const { notifications = [], isExpired = false } = data || {};
 
@@ -42,7 +44,7 @@ export default function Notifications({ open, onClose }) {
     <Modal
       title={
         <div className="inline-flex gap-4">
-          <div>Notifications</div>
+          <div>{t("Notifications")}</div>
           {!isAllClear && (
             <Button
               size="small"
@@ -50,14 +52,14 @@ export default function Notifications({ open, onClose }) {
               onClick={handleClearAll}
               className="!h-auto !leading-none !text-sm"
             >
-              Clear All
+              {t("Clear All")}
             </Button>
           )}
         </div>
       }
       footer={[
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
       open={open}
@@ -69,8 +71,9 @@ export default function Notifications({ open, onClose }) {
             type="info"
             message={
               <div>
-                Info! <span className="font-semibold">Renew</span>. Your Visa,
-                Its about to Expire.
+                {t("Info!")}
+                <span className="font-semibold">{t("Renew")}</span>.{" "}
+                {t("Your Visa, Its about to Expire")}
               </div>
             }
           />
@@ -83,14 +86,15 @@ export default function Notifications({ open, onClose }) {
               type="info"
               message={
                 <div>
-                  Info! <span className="font-semibold">Add</span> Your Spare
-                  parts {item_name}, HUB min limit is reached.
+                  {t("Info!")} <span className="font-semibold">{t("Add")}</span>
+                  {t("Your Spare parts")} {item_name}
+                  {t(", HUB min limit is reached")}
                 </div>
               }
             />
           ))}
 
-        {isAllClear && "No notifications available at the moment."}
+        {isAllClear && t("No notifications available at the moment")}
       </div>
     </Modal>
   );

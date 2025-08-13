@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Select, Modal, Form, Input } from "antd";
 
@@ -9,6 +10,7 @@ const { Item, useForm, useWatch } = Form;
 
 export default function CreateCar({ open, data, onClose, onRefetch }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const paymentType = useWatch("payment_mode", form);
 
   const {
@@ -60,7 +62,7 @@ export default function CreateCar({ open, data, onClose, onRefetch }) {
 
   return (
     <Modal
-      title="Spare Part Payment"
+      title={t("Spare Part Payment")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -71,10 +73,10 @@ export default function CreateCar({ open, data, onClose, onRefetch }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -82,27 +84,27 @@ export default function CreateCar({ open, data, onClose, onRefetch }) {
         <div className="flex flex-col">
           <Item
             name="payment_mode"
-            label="Payment Type"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Payment Type")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               options={[
                 {
-                  label: "Cash",
+                  label: t("Cash"),
                   value: "Cash",
                 },
                 {
-                  label: "Visa",
+                  label: t("Visa"),
                   value: "Visa",
                 },
                 {
-                  label: "Cheque",
+                  label: t("Cheque"),
                   value: "Cheque",
                 },
               ]}
               size="large"
-              placeholder="Payment Type"
+              placeholder={t("Payment Type")}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
@@ -111,31 +113,31 @@ export default function CreateCar({ open, data, onClose, onRefetch }) {
 
           <Item
             name="check_no"
-            label="Cheque No."
+            label={t("Cheque No")}
             rules={
               paymentType === "Cheque"
-                ? [{ required: true, message: "This field is required" }]
+                ? [{ required: true, message: t("This field is required") }]
                 : []
             }
             hidden={paymentType !== "Cheque"}
           >
-            <Input placeholder="Cheque No" size="large" />
+            <Input placeholder={t("Cheque No")} size="large" />
           </Item>
 
           <Item
             name="total_amount"
-            label="Total Amount"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Total Amount")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input placeholder="Total Amount" size="large" disabled />
+            <Input placeholder={t("Total Amount")} size="large" disabled />
           </Item>
 
           <Item
             name="amount"
-            label="Amount"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Amount")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input placeholder="Amount" size="large" />
+            <Input placeholder={t("Amount")} size="large" />
           </Item>
         </div>
       </Form>

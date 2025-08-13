@@ -1,6 +1,7 @@
 "use client";
 
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useState, useEffect, useContext, useMemo } from "react";
 
@@ -16,6 +17,7 @@ import { UserContext } from "@/contexts/UserContext";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("settings");
   const { permissions } = useContext(UserContext);
 
   const { mutate } = useCommonDelete("CarEngine");
@@ -56,7 +58,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Engine Type</Title>
+        <Title level={2}>{t("Manage Engine Type")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -66,7 +68,7 @@ export default function Page() {
 
           {permissions.includes("engine-menu-add") && (
             <Button type="primary" onClick={() => setIsPopupVisible(true)}>
-              Create New
+              {t("Create New")}
             </Button>
           )}
         </div>
@@ -80,26 +82,26 @@ export default function Page() {
         columns={[
           {
             key: "make",
-            title: "Make",
+            title: t("Make"),
             dataIndex: "make_name",
             sorter: (a, b) => String(a.make_name).localeCompare(b.make_name),
           },
           {
             key: "model",
-            title: "Model",
+            title: t("Model"),
             dataIndex: "model_name",
             sorter: (a, b) => String(a.model_name).localeCompare(b.model_name),
           },
           {
             key: "engine",
-            title: "Engine",
+            title: t("Engine"),
             dataIndex: "engine_type",
             sorter: (a, b) =>
               String(a.engine_type).localeCompare(b.engine_type),
           },
           {
             key: "liter",
-            title: "Liter",
+            title: t("Liter"),
             dataIndex: "liter",
             sorter: (a, b) => String(a.liter).localeCompare(b.liter),
           },
@@ -107,7 +109,7 @@ export default function Page() {
             ? {
                 width: 200,
                 key: "edit",
-                title: "Edit",
+                title: t("Edit"),
                 dataIndex: "edit",
                 render: (_, item) => (
                   <Button
@@ -119,7 +121,7 @@ export default function Page() {
                       setIsPopupVisible(true);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -128,7 +130,7 @@ export default function Page() {
             ? {
                 width: 200,
                 key: "delete",
-                title: "Delete",
+                title: t("Delete"),
                 dataIndex: "delete",
                 render: (_, item) => (
                   <Button
@@ -142,7 +144,7 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }

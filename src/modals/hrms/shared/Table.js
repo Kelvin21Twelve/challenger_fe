@@ -1,5 +1,6 @@
-import { useMemo, useEffect } from "react";
 import { Table, Button } from "antd";
+import { useMemo, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { ViewIcon } from "@/assets/icons/actions";
 import { faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -17,6 +18,7 @@ export function ModalTable({
   onClickView,
   rowId = "id",
 }) {
+  const t = useTranslations("modals");
   const { mutate: handleDelete } = useCommonDelete(deleteModal);
 
   const { setRecords, filteredData, isSearchLoading, setQueryValue } =
@@ -31,7 +33,7 @@ export function ModalTable({
       ...columns,
       {
         key: "action",
-        title: "Action",
+        title: t("Action"),
         dataIndex: "action",
         render: (_, item) => (
           <div className="flex gap-2">
@@ -58,7 +60,7 @@ export function ModalTable({
         ),
       },
     ],
-    [columns, handleDelete, onClickView],
+    [columns, handleDelete, onClickView, t],
   );
 
   return (

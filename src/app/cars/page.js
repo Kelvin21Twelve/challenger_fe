@@ -1,6 +1,7 @@
 "use client";
 
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, useContext } from "react";
@@ -17,6 +18,7 @@ import { useGetCarDetails, useCommonDelete } from "@/queries";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("cars");
   const queryClient = useQueryClient();
   const { permissions } = useContext(UserContext);
   const { data, isLoading, refetch } = useGetCarDetails();
@@ -62,7 +64,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Cars</Title>
+        <Title level={2}>{t("Manage Cars")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -72,7 +74,7 @@ export default function Page() {
 
           {permissions.includes("car-add") && (
             <Button type="primary" onClick={() => setIsCreateCarOpen(true)}>
-              Create Car
+              {t("Create Car")}
             </Button>
           )}
         </div>
@@ -85,7 +87,7 @@ export default function Page() {
         className="mt-3 border-[#dfe0e1]"
         columns={[
           {
-            title: "Plate No.",
+            title: "Plate No",
             dataIndex: "plate_no",
             sorter: (a, b) => String(a.plate_no).localeCompare(b.plate_no),
           },
@@ -139,7 +141,7 @@ export default function Page() {
                       setIsCreateCarOpen(true);
                     }}
                   >
-                    Edit
+                    {t("Edit")}
                   </Button>
                 ),
               }
@@ -162,12 +164,17 @@ export default function Page() {
                       )
                     }
                   >
-                    Delete
+                    {t("Delete")}
                   </Button>
                 ),
               }
             : null,
-        ].filter((item) => !!item)}
+        ]
+          .filter((item) => !!item)
+          .map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

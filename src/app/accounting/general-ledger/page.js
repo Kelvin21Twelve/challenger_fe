@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table, Form, DatePicker } from "antd";
 import { useCallback, useEffect, useState, useContext } from "react";
 
@@ -20,6 +21,7 @@ const { Item } = Form;
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("general-ledger");
   const { permissions } = useContext(UserContext);
 
   const [formData, setFormData] = useState(null);
@@ -47,12 +49,12 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage General Ledger</Title>
+        <Title level={2}>{t("Manage General Ledger")}</Title>
 
         {permissions.includes("account-add") && (
           <div className="flex items-center gap-3">
             <Button onClick={() => setIsModalOpen(true)} type="primary">
-              Create
+              {t("Create")}
             </Button>
           </div>
         )}
@@ -62,17 +64,17 @@ export default function Page() {
         <Form layout="vertical" onFinish={setFormData}>
           <div className="flex items-start gap-3">
             <Item
-              label="From Date"
               name="from_date"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("From Date")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <DatePicker size="large" />
             </Item>
 
             <Item
-              label="To Date"
               name="to_date"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("To Date")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <DatePicker size="large" />
             </Item>
@@ -144,7 +146,7 @@ export default function Page() {
                   setIsModalOpen(true);
                 }}
               >
-                Edit
+                {t("Edit")}
               </Button>
             ),
           },
@@ -165,11 +167,14 @@ export default function Page() {
                   )
                 }
               >
-                Delete
+                {t("Delete")}
               </Button>
             ),
           },
-        ]}
+        ].map((item) => ({
+          ...item,
+          title: t(item.title),
+        }))}
         dataSource={data?.data || []}
         pagination={{
           pageSize: 10,

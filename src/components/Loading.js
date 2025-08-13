@@ -1,6 +1,9 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 
 export default function Loading() {
+  const t = useTranslations("components");
+
   return (
     <div
       className="
@@ -19,7 +22,8 @@ export default function Loading() {
               style={{ maxWidth: 60 }}
             />
           </div>
-          <div className="pt-3 text-gray-500">Loading...</div>
+
+          <div className="pt-3 text-gray-500">{t("Loading")}</div>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useEffect } from "react";
 import { Button, Typography, Table, Select } from "antd";
 
@@ -15,6 +16,7 @@ import CompletedJobCardDetailsModal from "@/modals/jobs/CompletedJobCardDetails"
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("cab-history");
   const [cabNo, setCabNo] = useState("All");
   const [jobId, setJobId] = useState(null);
 
@@ -39,23 +41,25 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Cab History</Title>
+        <Title level={2}>{t("Cab History")}</Title>
 
         <div className="flex items-center gap-5">
           <div className="inline-flex gap-2 py-2">
-            <div className="whitespace-nowrap font-semibold">Cab Number:</div>
+            <div className="whitespace-nowrap font-semibold">
+              {t("Cab Number:")}
+            </div>
             <div className="min-w-[100px]">
               <Select
                 showSearch
-                defaultValue="All"
                 className="w-full"
+                defaultValue={t("All")}
                 onChange={setCabNo}
                 filterOption={(input = "", { label = "" } = {}) =>
                   label.toLowerCase().includes(input.toLowerCase())
                 }
                 options={[
                   {
-                    label: "All",
+                    label: t("All"),
                     value: "All",
                   },
                   ...Array.from({ length: 200 }).map((_, index) => ({
@@ -151,11 +155,14 @@ export default function Page() {
                 icon={<ViewIcon />}
                 onClick={() => setJobId(item.id)}
               >
-                View
+                {t("View")}
               </Button>
             ),
           },
-        ]}
+        ].map((item) => ({
+          ...item,
+          title: t(item.title),
+        }))}
         dataSource={filteredData || []}
         pagination={{
           pageSize: 10,

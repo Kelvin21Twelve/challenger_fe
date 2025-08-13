@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
@@ -9,6 +10,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function CreateEditBrand({ open, onClose, data, setResponse }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: brand } = useSyncDbQuery("Brand");
@@ -46,7 +48,7 @@ export default function CreateEditBrand({ open, onClose, data, setResponse }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Brand" : "Create Brand"}
+      title={isEdit ? t("Edit Brand") : t("Create Brand")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -57,22 +59,22 @@ export default function CreateEditBrand({ open, onClose, data, setResponse }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
         <Item name="id" hidden />
         <Item
-          label="Brand"
+          label={t("Brand")}
           name="brand_name"
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Brand is already exist",
+              message: t("Brand is already exist"),
               validator: (_, value) => {
                 const fieldValue = String(value).trim().toLowerCase();
                 const isExist = brand?.data?.some(
@@ -99,7 +101,7 @@ export default function CreateEditBrand({ open, onClose, data, setResponse }) {
             },
           ]}
         >
-          <Input size="large" placeholder="Brand" />
+          <Input size="large" placeholder={t("Brand")} />
         </Item>
       </Form>
     </Modal>

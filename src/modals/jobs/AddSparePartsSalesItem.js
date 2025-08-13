@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { v4 as uuid } from "uuid";
+import { useTranslations } from "next-intl";
 import { Button, Select, Modal, Form, Input } from "antd";
 
 import { useGetItemCode } from "@/queries";
@@ -10,6 +11,7 @@ const { Item, useForm, useWatch } = Form;
 
 export default function AddSparePartsSalesItem({ open, onClose, onAddNew }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const item_code_id = useWatch("id", form);
   const item_quantity = useWatch("quantity", form);
   const item_discount = useWatch("discount", form);
@@ -63,7 +65,7 @@ export default function AddSparePartsSalesItem({ open, onClose, onAddNew }) {
 
   return (
     <Modal
-      title="Add Spare Part Sales Item"
+      title={t("Add Spare Part Sales Item")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -73,10 +75,10 @@ export default function AddSparePartsSalesItem({ open, onClose, onAddNew }) {
           htmlType="button"
           onClick={() => form.submit()}
         >
-          Submit
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -89,14 +91,14 @@ export default function AddSparePartsSalesItem({ open, onClose, onAddNew }) {
         <Item name="item_code" hidden />
         <Item
           name="id"
-          label="Item Code"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Item Code")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             showSearch
             allowClear
             options={itemsOptions}
-            placeholder="Item Code"
+            placeholder={t("Item Code")}
             filterOption={(input = "", { label = "" } = {}) =>
               label.toLowerCase().includes(input.toLowerCase())
             }
@@ -105,42 +107,42 @@ export default function AddSparePartsSalesItem({ open, onClose, onAddNew }) {
 
         <Item
           name="item_name"
-          label="Item Name"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Item Name")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Item Name" disabled />
+          <Input placeholder={t("Item Name")} disabled />
         </Item>
 
         <Item
           name="quantity"
-          label="Quantity"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Quantity")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Quantity" type="number" step={0.01} />
+          <Input placeholder={t("Quantity")} type="number" step={0.01} />
         </Item>
 
         <Item
+          label={t("Price")}
           name="sale_price"
-          label="Price"
-          rules={[{ required: true, message: "This field is required" }]}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Price" type="number" step={0.01} disabled />
+          <Input placeholder={t("Price")} type="number" step={0.01} disabled />
         </Item>
 
         <Item
           name="discount"
-          label="Discount"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Discount")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Discount" type="number" step={0.01} />
+          <Input placeholder={t("Discount")} type="number" step={0.01} />
         </Item>
 
         <Item
           name="total"
-          label="Total"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Total")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Total" disabled type="number" step={0.01} />
+          <Input placeholder={t("Total")} disabled type="number" step={0.01} />
         </Item>
       </Form>
     </Modal>

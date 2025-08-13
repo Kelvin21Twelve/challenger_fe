@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
@@ -9,6 +10,7 @@ import { useCommonInsertUpdate, useSyncDbQuery } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function CreateEditModal({ open, onClose, data, setResponse }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: modelData } = useSyncDbQuery("CarModel");
@@ -59,7 +61,7 @@ export default function CreateEditModal({ open, onClose, data, setResponse }) {
 
   return (
     <Modal
-      title={isEdit ? "Edit Model" : "Create Model"}
+      title={isEdit ? t("Edit Model") : t("Create Model")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -70,10 +72,10 @@ export default function CreateEditModal({ open, onClose, data, setResponse }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -81,13 +83,13 @@ export default function CreateEditModal({ open, onClose, data, setResponse }) {
         <Item name="id" hidden />
         <Item
           name="make"
-          label="Make"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Make")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             showSearch
             size="large"
-            placeholder="Make"
+            placeholder={t("Make")}
             options={makeOptions}
             filterOption={(input = "", { label = "" } = {}) =>
               label.toLowerCase().includes(input.toLowerCase())
@@ -98,28 +100,28 @@ export default function CreateEditModal({ open, onClose, data, setResponse }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Item
             name="from_model_year"
-            label="From Year"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("From Year")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder="From Year" />
+            <Input size="large" placeholder={t("From Year")} />
           </Item>
 
           <Item
             name="to_model_year"
-            label="To  Year"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("To Year")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder="To Year" />
+            <Input size="large" placeholder={t("To Year")} />
           </Item>
         </div>
 
         <Item
           name="model"
-          label="Model"
+          label={t("Model")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Model already exists",
+              message: t("Model already exists"),
               validator: (_, value) => {
                 const fieldValue = String(value).trim().toLowerCase();
                 const makeValue = form.getFieldValue("make");
@@ -149,7 +151,7 @@ export default function CreateEditModal({ open, onClose, data, setResponse }) {
             },
           ]}
         >
-          <Input showSearch size="large" placeholder="Model" />
+          <Input showSearch size="large" placeholder={t("Model")} />
         </Item>
       </Form>
     </Modal>

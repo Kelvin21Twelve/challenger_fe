@@ -2,6 +2,7 @@
 
 import dayjs from "dayjs";
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Button, Input, Modal, Form, Table, DatePicker } from "antd";
 
 import { SearchBar } from "@/components/SearchBar";
@@ -17,6 +18,7 @@ export default function SparePartsSalesSearchFormModal({
   onAddItem,
 }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const { mutate, reset, data } = useSearchSparePartsSold();
 
   const { filteredData, isSearchLoading, setQueryValue, setRecords } =
@@ -44,7 +46,7 @@ export default function SparePartsSalesSearchFormModal({
 
   return (
     <Modal
-      title="Spare Parts Sales Search Form"
+      title={t("Spare Parts Sales Search Form")}
       style={{ minWidth: 800 }}
       onCancel={handleClose}
       footer={null}
@@ -54,26 +56,30 @@ export default function SparePartsSalesSearchFormModal({
         <div className="grid grid-cols-2 gap-x-6 gap-y-0">
           <Item
             name="date1"
-            label="From Date"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("From Date")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <DatePicker
               size="large"
-              placeholder="From Date"
               className="w-full"
+              placeholder={t("From Date")}
             />
           </Item>
 
           <Item
             name="date2"
-            label="To Date"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("To Date")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <DatePicker size="large" placeholder="To Date" className="w-full" />
+            <DatePicker
+              size="large"
+              className="w-full"
+              placeholder={t("To Date")}
+            />
           </Item>
 
-          <Item name="InvNo" label="Job ID">
-            <Input size="large" placeholder="Job Id" className="w-full" />
+          <Item name="InvNo" label={t("Job ID")}>
+            <Input size="large" placeholder={t("Job ID")} className="w-full" />
           </Item>
         </div>
 
@@ -81,10 +87,10 @@ export default function SparePartsSalesSearchFormModal({
 
         <div className="flex justify-end gap-2">
           <Button type="primary" htmlType="submit">
-            Submit
+            {t("Submit")}
           </Button>
           <Button type="primary" danger onClick={handleClose}>
-            Close
+            {t("Close")}
           </Button>
         </div>
       </Form>
@@ -105,7 +111,7 @@ export default function SparePartsSalesSearchFormModal({
           columns={[
             {
               key: "job_id",
-              title: "Job Id",
+              title: "Job ID",
               dataIndex: "job_id",
               sorter: (a, b) => String(a.job_id).localeCompare(b.job_id),
             },
@@ -150,11 +156,14 @@ export default function SparePartsSalesSearchFormModal({
                     handleClose();
                   }}
                 >
-                  Add
+                  {t("Add")}
                 </Button>
               ),
             },
-          ]}
+          ].map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
           dataSource={filteredData}
           pagination={{
             pageSize: 5,

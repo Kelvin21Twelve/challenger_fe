@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useContext, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
+import { useState, useContext, useEffect } from "react";
 
 import CreateEditAccountModal from "@/modals/accounts/CreateEditAccount";
 
@@ -16,6 +17,7 @@ import { useSyncDbQuery, useCommonDelete } from "@/queries";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("tree-of-accounts");
   const { permissions } = useContext(UserContext);
   const { mutate } = useCommonDelete("Account");
   const { data, isLoading } = useSyncDbQuery("Account");
@@ -40,7 +42,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Manage Accounts</Title>
+        <Title level={2}>{t("Manage Accounts")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -50,7 +52,7 @@ export default function Page() {
 
           {permissions.includes("account-add") && (
             <Button onClick={() => setIsModelOpen(true)} type="primary">
-              Create
+              {t("Create")}
             </Button>
           )}
         </div>
@@ -147,7 +149,12 @@ export default function Page() {
                 ),
               }
             : null,
-        ].filter((item) => !!item)}
+        ]
+          .filter((item) => !!item)
+          .map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

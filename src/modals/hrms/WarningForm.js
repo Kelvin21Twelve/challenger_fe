@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import { useMemo, useCallback } from "react";
 import { Input, Modal, Form, DatePicker } from "antd";
 
@@ -18,7 +19,7 @@ const { Item, useWatch } = Form;
 
 const modelFormId = "UsersWarnings";
 
-function ActionForm({ form, onSubmit, isFormLock }) {
+function ActionForm({ t, form, onSubmit, isFormLock }) {
   return (
     <Form
       form={form}
@@ -29,25 +30,26 @@ function ActionForm({ form, onSubmit, isFormLock }) {
     >
       <Item name="warnings_id" hidden />
       <Item
-        label="Date"
+        label={t("Date")}
         name="warnings_on_date"
-        rules={[{ required: true, message: "This field is required" }]}
+        rules={[{ required: true, message: t("This field is required") }]}
       >
-        <DatePicker className="w-full" />
+        <DatePicker placeholder={t("Date")} className="w-full" />
       </Item>
 
       <Item
-        label="Description"
+        label={t("Description")}
         name="warnings_description"
-        rules={[{ required: true, message: "This field is required" }]}
+        rules={[{ required: true, message: t("This field is required") }]}
       >
-        <TextArea placeholder="Description" />
+        <TextArea placeholder={t("Description")} />
       </Item>
     </Form>
   );
 }
 
 export default function VacationFormModal({ employeeId, open, onClose }) {
+  const t = useTranslations("modals");
   const { data, isLoading, refetch } = useSyncDbQuery(modelFormId);
   const { mutate, data: response } = useCreateEditHrms("ewarnings");
 
@@ -116,9 +118,9 @@ export default function VacationFormModal({ employeeId, open, onClose }) {
       title={
         <ModalTitle
           recordId={recordId}
-          title="Warnings Form"
           isFormLock={isFormLock}
           onAction={handleActions}
+          title={t("Warnings Form")}
         />
       }
       open={open}
@@ -126,7 +128,12 @@ export default function VacationFormModal({ employeeId, open, onClose }) {
       width={{ lg: "80%" }}
       onCancel={handleClose}
     >
-      <ActionForm form={form} onSubmit={handleSubmit} isFormLock={isFormLock} />
+      <ActionForm
+        t={t}
+        form={form}
+        onSubmit={handleSubmit}
+        isFormLock={isFormLock}
+      />
 
       <hr />
 
@@ -144,24 +151,28 @@ export default function VacationFormModal({ employeeId, open, onClose }) {
 
       <ModalTable
         columns={useMemo(
-          () => [
-            {
-              key: "id",
-              title: "Id",
-              dataIndex: "id",
-            },
-            {
-              key: "description",
-              title: "Description",
-              dataIndex: "description",
-            },
-            {
-              title: "Date",
-              key: "on_date",
-              dataIndex: "on_date",
-            },
-          ],
-          [],
+          () =>
+            [
+              {
+                key: "id",
+                title: "Id",
+                dataIndex: "id",
+              },
+              {
+                key: "description",
+                title: "Description",
+                dataIndex: "description",
+              },
+              {
+                title: "Date",
+                key: "on_date",
+                dataIndex: "on_date",
+              },
+            ].map((item) => ({
+              ...item,
+              title: t(item.title),
+            })),
+          [t],
         )}
         loading={isLoading}
         dataSource={tableData}

@@ -4,7 +4,7 @@ import { useSyncDbQuery } from "@/queries";
 
 const { Item } = Form;
 
-export function EmployeeForm({ form, isFormLock, onSubmit }) {
+export function EmployeeForm({ form, isFormLock, onSubmit, t }) {
   const { data: visaTypes, isLoading: visaTypesLoading } =
     useSyncDbQuery("VisaType");
 
@@ -25,49 +25,49 @@ export function EmployeeForm({ form, isFormLock, onSubmit }) {
         <div className="grid grid-cols-3 gap-x-8 gap-y-0">
           <Item name="id" hidden />
           <Item
-            label="ID"
+            label={t("ID")}
             name="unique_code"
-            rules={[{ required: true, message: "This field is required" }]}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input placeholder="ID" />
+            <Input placeholder={t("ID")} />
           </Item>
           <Item
-            label="Name"
             name="name"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Name")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input placeholder="Name" />
+            <Input placeholder={t("Name")} />
           </Item>
           <Item
-            label="Name in Arabic"
             name="name_in_arabic"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Name in Arabic")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input placeholder="Name in Arabic" />
+            <Input placeholder={t("Name in Arabic")} />
           </Item>
           <Item
-            label="Civil ID"
             name="civil_id"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Civil ID")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input placeholder="Civil ID" />
+            <Input placeholder={t("Civil ID")} />
           </Item>
           <Item
-            label="D.O.B."
             name="dob"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("DOB")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <DatePicker className="w-full" placeholder="D.O.B." />
+            <DatePicker className="w-full" placeholder={t("DOB")} />
           </Item>
           <Item
-            label="Job Title"
             name="job_title"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Job Title")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
-              placeholder="Job Title"
               loading={jobTitleLoading}
+              placeholder={t("Job Title")}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
@@ -78,61 +78,63 @@ export function EmployeeForm({ form, isFormLock, onSubmit }) {
             />
           </Item>
           <Item
-            label="Join Date"
             name="join_date"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Join Date")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <DatePicker className="w-full" placeholder="Join Date" />
+            <DatePicker className="w-full" placeholder={t("Join Date")} />
           </Item>
           <Item
-            label="Nationality"
             name="nationality"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Nationality")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
-              placeholder="Nationality"
               loading={nationalityLoading}
+              placeholder={t("Nationality")}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
-              options={nationality?.data?.map((item) => ({
-                label: item.nationality,
-                value: item.id,
-              }))}
+              options={
+                nationality?.data?.map((item) => ({
+                  label: item.nationality,
+                  value: item.id,
+                })) || []
+              }
             />
           </Item>
           <Item
-            label="Salary"
             name="salary"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Salary")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input placeholder="Salary" />
+            <Input placeholder={t("Salary")} />
           </Item>
           <Item
-            label="Email"
             name="email"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Email")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input placeholder="Email" />
+            <Input placeholder={t("Email")} />
           </Item>
 
           <Item
-            label="Password"
             name="password"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Password")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input placeholder="Password" type="password" />
+            <Input placeholder={t("Password")} type="password" />
           </Item>
 
           <Item
-            label="Visa Type"
             name="visa_type"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Visa Type")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
-              placeholder="Visa Type"
+              placeholder={t("Visa Type")}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
               }
@@ -145,39 +147,39 @@ export function EmployeeForm({ form, isFormLock, onSubmit }) {
           </Item>
 
           <Item
-            label="Visa Start"
             name="visa_start"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Visa Start")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <DatePicker className="w-full" placeholder="Visa Start" />
+            <DatePicker className="w-full" placeholder={t("Visa Start")} />
           </Item>
           <Item
-            label="Visa End"
             name="visa_end"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Visa End")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <DatePicker className="w-full" placeholder="Visa End" />
+            <DatePicker className="w-full" placeholder={t("Visa End")} />
           </Item>
           <Item
-            label="Pass No"
             name="pass_no"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Pass No")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input placeholder="Pass No" />
+            <Input placeholder={t("Pass No")} />
           </Item>
           <Item
-            label="Pass Start"
             name="pass_start"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Pass Start")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <DatePicker className="w-full" placeholder="Pass Start" />
+            <DatePicker className="w-full" placeholder={t("Pass Start")} />
           </Item>
           <Item
             name="pass_end"
-            label="Pass End"
-            rules={[{ required: true, message: "This field is required" }]}
+            label={t("Pass End")}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
-            <DatePicker className="w-full" placeholder="Pass End" />
+            <DatePicker className="w-full" placeholder={t("Pass End")} />
           </Item>
         </div>
       </Form>

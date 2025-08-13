@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Select, Modal, Form, Input, DatePicker } from "antd";
 
@@ -10,6 +11,7 @@ const { TextArea } = Input;
 const { Item, useForm } = Form;
 
 export default function CreateEditExpenseModal({ open, onClose, data }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data: expenseType } = useSyncDbQuery("ExpenseType");
@@ -45,7 +47,7 @@ export default function CreateEditExpenseModal({ open, onClose, data }) {
 
   return (
     <Modal
-      title={!isEdit ? "Create Expense" : "Edit Expense"}
+      title={!isEdit ? t("Create Expense") : t("Edit Expense")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -56,10 +58,10 @@ export default function CreateEditExpenseModal({ open, onClose, data }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -71,41 +73,41 @@ export default function CreateEditExpenseModal({ open, onClose, data }) {
       >
         <Item name="id" hidden />
         <Item
-          label="Date"
           name="exp_date"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Date")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <DatePicker placeholder="Date" className="w-full" disabled />
+          <DatePicker placeholder={t("Date")} className="w-full" disabled />
         </Item>
 
         <Item
           name="amount"
-          label="Amount"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Amount")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Amount" />
+          <Input placeholder={t("Amount")} />
         </Item>
 
         <Item
           name="user_account"
-          label="Account Name"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Account Name")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Account Name" />
+          <Input placeholder={t("Account Name")} />
         </Item>
 
         <Item
           name="vendor"
-          label="Account Number"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Account Number")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder="Account Number" />
+          <Input placeholder={t("Account Number")} />
         </Item>
 
         <Item
           name="expense_type"
-          label="Expense Type"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Expense Type")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             showSearch
@@ -117,15 +119,15 @@ export default function CreateEditExpenseModal({ open, onClose, data }) {
                 }))
                 ?.filter((item) => !!item.label) || []
             }
-            placeholder="Expense Type"
+            placeholder={t("Expense Type")}
             filterOption={(input = "", { label = "" } = {}) =>
               label.toLowerCase().includes(input.toLowerCase())
             }
           />
         </Item>
 
-        <Item name="note" label="Notes">
-          <TextArea placeholder="Notes" />
+        <Item name="note" label={t("Notes")}>
+          <TextArea placeholder={t("Notes")} />
         </Item>
       </Form>
     </Modal>

@@ -1,6 +1,6 @@
 import { Card } from "./Card";
 
-export function StatisticsCard({ data, isLoading }) {
+export function StatisticsCard({ t, data, isLoading }) {
   const {
     jobs_cancelled,
     jobs_running,
@@ -13,42 +13,42 @@ export function StatisticsCard({ data, isLoading }) {
   const items = [
     {
       color: "text-[#007bff]",
-      label: "Customers",
+      label: t("Customers"),
       value: Customer,
     },
     {
       color: "text-[#28a745]",
-      label: "Customer Accounts",
+      label: t("Customer Accounts"),
       value: Account,
     },
     {
       color: "text-[#17a2b8]",
-      label: "Total jobs",
+      label: t("Total jobs"),
       value: jobs_total,
     },
     {
       color: "text-[#ffc107]",
-      label: "Used Spare Parts",
+      label: t("Used Spare Parts"),
       value: data?.["old"],
     },
     {
       color: "text-[#ffc107]",
-      label: "New Spare Parts",
+      label: t("New Spare Parts"),
       value: data?.["new"],
     },
     {
       color: "text-[#007bff]",
-      label: "Running",
+      label: t("Running"),
       value: jobs_running,
     },
     {
       color: "text-[#007bff]",
-      label: "Delivery",
+      label: t("Delivery"),
       value: jobs_done,
     },
     {
       color: "text-[#007bff]",
-      label: "Cancelled",
+      label: t("Cancelled"),
       value: jobs_cancelled,
     },
   ];

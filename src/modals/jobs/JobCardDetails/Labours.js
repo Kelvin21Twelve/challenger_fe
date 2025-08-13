@@ -1,5 +1,6 @@
-import { useState, useEffect, useContext } from "react";
+import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect, useContext } from "react";
 import { Table, Button, Input, Select, Form } from "antd";
 
 import {
@@ -29,6 +30,7 @@ import UpdateLabourModal from "./UpdateLabourModal";
 const { Item, useForm, useWatch } = Form;
 
 function LabourForm({ onClickAddNew, carType, jobId }) {
+  const t = useTranslations("modals");
   const queryClient = useQueryClient();
 
   const { permissions } = useContext(UserContext);
@@ -77,13 +79,13 @@ function LabourForm({ onClickAddNew, carType, jobId }) {
           <Item name="job_id" initialValue={jobId} hidden />
           <Item
             name="labour"
-            rules={[{ required: true, message: "Field is required" }]}
+            rules={[{ required: true, message: t("This field is required") }]}
           >
             <Select
               showSearch
               allowClear
               className="min-w-64"
-              placeholder="Select Labour"
+              placeholder={t("Select Labour")}
               loading={laboursDropdownListLoading}
               options={laboursDropdownList?.map((item) => ({
                 value: item.id,
@@ -97,7 +99,7 @@ function LabourForm({ onClickAddNew, carType, jobId }) {
           <Item
             name="price"
             rules={[
-              { required: true, message: "This field is required" },
+              { required: true, message: t("This field is required") },
               {
                 validator: (_, value) => {
                   const isValid = value > 0;
@@ -105,11 +107,11 @@ function LabourForm({ onClickAddNew, carType, jobId }) {
                     ? Promise.resolve()
                     : Promise.reject(new Error(""));
                 },
-                message: "Please enter valid price",
+                message: t("Please enter valid price"),
               },
             ]}
           >
-            <Input placeholder="Price" />
+            <Input placeholder={t("Price")} />
           </Item>
         </div>
         <div className="inline-flex gap-2">
@@ -121,7 +123,7 @@ function LabourForm({ onClickAddNew, carType, jobId }) {
               loading={isLoading}
               disabled={isLoading}
             >
-              Add
+              {t("Add")}
             </Button>
           )}
 
@@ -142,6 +144,7 @@ export default function JobCardLabours({
   onClickAddNew,
 }) {
   const queryClient = useQueryClient();
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const { data, isLoading } = useGetJobCardLabours(jobId);
@@ -204,7 +207,7 @@ export default function JobCardLabours({
   }, [queryClient, response]);
 
   return (
-    <FiledSet label="Labours">
+    <FiledSet label={t("Labours")}>
       <div className="py-1">
         <LabourForm
           jobId={jobId}
@@ -263,7 +266,10 @@ export default function JobCardLabours({
                 </div>
               ),
             },
-          ]}
+          ].map((item) => ({
+            ...item,
+            title: t(item.title),
+          }))}
           bordered
           size="small"
           pagination={false}
@@ -276,17 +282,17 @@ export default function JobCardLabours({
         <Form form={form} onFinish={handleDiscountSubmit}>
           <div className="flex justify-between py-8 gap-8">
             <div className="text-[#ff0000] font-bold">
-              Labour discount should be greater 0% or less then 10%
+              {t("Labour discount should be greater 0% or less then 10%")}
             </div>
             <div className="inline-flex items-center gap-4">
               <div className="whitespace-nowrap font-semibold">
-                Labour discount:
+                {t("Labour discount:")}
               </div>
               <Item
                 name="discount"
                 noStyle
                 rules={[
-                  { required: true, message: "Field is required" },
+                  { required: true, message: t("This field is required") },
                   {
                     validator: (_, value) => {
                       const isValid = value > 0 && value <= 10;
@@ -320,7 +326,7 @@ export default function JobCardLabours({
 
         <div className="flex justify-end">
           <div className="flex items-center gap-2">
-            <div className="font-bold pr-2 leading-none">Total:</div>
+            <div className="font-bold pr-2 leading-none">{t("Total:")}</div>
             <Input value={discountedTotal} disabled />
           </div>
         </div>

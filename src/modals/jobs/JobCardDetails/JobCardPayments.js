@@ -3,6 +3,7 @@
 import { Modal, Form, Table, Input, Select, Button } from "antd";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClose } from "@fortawesome/free-solid-svg-icons";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import Swal from "sweetalert2";
 
@@ -32,6 +33,7 @@ export default function CreateJobCard({
   refetchCalculations,
 }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const payBy = useWatch("pay_by", form);
 
   const { filteredData, isSearchLoading, setQueryValue, setRecords } =
@@ -96,12 +98,12 @@ export default function CreateJobCard({
       open={open}
       width={1024}
       footer={null}
-      title="Payments"
+      title={t("Payments")}
       onCancel={handleClose}
     >
       <div className="grid grid-cols-2 gap-5 pt-5">
         <div>
-          <FiledSet label="All Payment List">
+          <FiledSet label={t("All Payment List")}>
             <div>
               <div className="pb-2">
                 <SearchBar
@@ -135,7 +137,10 @@ export default function CreateJobCard({
                       typeof item.remaining === "number" ? item.remaining : "-",
                     sorter: (a, b) => Number(a.remaining) - Number(b.remaining),
                   },
-                ]}
+                ].map((item) => ({
+                  ...item,
+                  title: t(item.title),
+                }))}
                 bordered
                 size="small"
                 pagination={false}
@@ -148,7 +153,7 @@ export default function CreateJobCard({
           </FiledSet>
         </div>
         <div>
-          <FiledSet label="Form">
+          <FiledSet label={t("Form")}>
             <Form
               form={form}
               onFinish={mutate}
@@ -164,20 +169,20 @@ export default function CreateJobCard({
               className="[&_label]:w-full [&_label]:!h-full [&_label]:whitespace-break-spaces [&_label]:text-left"
             >
               <Item name="job_id" hidden />
-              <Item name="amount" label="Amount To Pay" colon={false}>
+              <Item name="amount" label={t("Amount To Pay")} colon={false}>
                 <Input
                   min={0}
                   size="large"
                   type="number"
-                  placeholder="Amount"
+                  placeholder={t("Amount")}
                 />
               </Item>
 
-              <Item label="Pay By" name="pay_by" colon={false}>
+              <Item label={t("Pay By")} name="pay_by" colon={false}>
                 <Select
                   showSearch
                   size="large"
-                  placeholder="Pay By"
+                  placeholder={t("Pay By")}
                   filterOption={(input = "", { label = "" } = {}) =>
                     label.toLowerCase().includes(input.toLowerCase())
                   }
@@ -190,21 +195,29 @@ export default function CreateJobCard({
               </Item>
 
               {["2", "3", "4"].includes(payBy) && (
-                <Item label="Authorization Code" name="auth_code" colon={false}>
-                  <Input placeholder="Total" size="large" />
+                <Item
+                  label={t("Authorization Code")}
+                  name="auth_code"
+                  colon={false}
+                >
+                  <Input placeholder={t("Authorization Code")} size="large" />
                 </Item>
               )}
 
-              <Item label="Total" name="grand_total" colon={false}>
-                <Input placeholder="Total" disabled size="large" />
+              <Item label={t("Total")} name="grand_total" colon={false}>
+                <Input placeholder={t("Total")} disabled size="large" />
               </Item>
 
-              <Item name="balance" label="Balance" colon={false}>
-                <Input placeholder="Balance" size="large" />
+              <Item name="balance" label={t("Balance")} colon={false}>
+                <Input placeholder={t("Balance")} size="large" />
               </Item>
 
-              <Item name="overdue" label="Overdue Amount" colon={false}>
-                <Input placeholder="Overdue Amount" disabled size="large" />
+              <Item name="overdue" label={t("Overdue Amount")} colon={false}>
+                <Input
+                  placeholder={t("Overdue Amount")}
+                  size="large"
+                  disabled
+                />
               </Item>
 
               <div className="flex items-start gap-1.5 justify-end [&_svg]:w-5 [&_button]:min-w-10">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useCallback, useMemo } from "react";
 import { Button, Modal, Form, Select, Input } from "antd";
 
@@ -14,6 +15,7 @@ export default function CreateEditEngineType({
   onClose,
   setResponse,
 }) {
+  const t = useTranslations("modals");
   const isEdit = !!data?.id;
 
   const [form] = useForm();
@@ -73,7 +75,7 @@ export default function CreateEditEngineType({
 
   return (
     <Modal
-      title={isEdit ? "Edit Engine Type" : "Create Engine Type"}
+      title={isEdit ? t("Edit Engine Type") : t("Create Engine Type")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -84,10 +86,10 @@ export default function CreateEditEngineType({
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -95,14 +97,14 @@ export default function CreateEditEngineType({
         <Item name="id" hidden />
         <Item
           name="make"
-          label="Make"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Make")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             size="large"
             showSearch
             disabled={isEdit}
-            placeholder="Make"
+            placeholder={t("Make")}
             loading={make?.isLoading}
             options={make?.data?.map((item) => ({
               label: item.make,
@@ -115,14 +117,14 @@ export default function CreateEditEngineType({
         </Item>
         <Item
           name="model"
-          label="Model"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Model")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
           <Select
             showSearch
             size="large"
             disabled={isEdit}
-            placeholder="Model"
+            placeholder={t("Model")}
             loading={model?.isLoading}
             options={modelData.map((item) => ({
               label: item.model,
@@ -136,11 +138,11 @@ export default function CreateEditEngineType({
 
         <Item
           name="engine_type"
-          label="Engine Type"
+          label={t("Engine Type")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Engine type already exists",
+              message: t("Engine type already exists"),
               validator: (_, value) => {
                 const makeValue = form.getFieldValue("make");
                 const modelValue = form.getFieldValue("model");
@@ -175,15 +177,15 @@ export default function CreateEditEngineType({
             },
           ]}
         >
-          <Input size="large" placeholder="Engine Type" />
+          <Input size="large" placeholder={t("Engine Type")} />
         </Item>
-        <Item name="liter" label="Liter">
+        <Item name="liter" label={t("Liter")}>
           <Input
             showSearch
             step={0.01}
             size="large"
             type="number"
-            placeholder="Liter"
+            placeholder={t("Liter")}
           />
         </Item>
       </Form>

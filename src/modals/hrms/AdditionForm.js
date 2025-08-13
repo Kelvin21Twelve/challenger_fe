@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 import { Input, Modal, Form, Select, DatePicker } from "antd";
 
@@ -19,7 +20,7 @@ const { Item, useWatch } = Form;
 
 const modelFormId = "UsersAdditions";
 
-function ActionForm({ form, isFormLock, onSubmit }) {
+function ActionForm({ t, form, isFormLock, onSubmit }) {
   return (
     <Form
       form={form}
@@ -31,13 +32,13 @@ function ActionForm({ form, isFormLock, onSubmit }) {
       <Item name="additions_id" hidden />
       <Item name="additions_end_date" hidden />
       <Item
-        label="Type"
+        label={t("Type")}
         name="additions_type"
-        rules={[{ required: true, message: "This field is required" }]}
+        rules={[{ required: true, message: t("This field is required") }]}
       >
         <Select
-          placeholder="Type"
           options={typeOptions}
+          placeholder={t("Type")}
           filterOption={(input = "", { label = "" } = {}) =>
             label.toLowerCase().includes(input.toLowerCase())
           }
@@ -45,33 +46,34 @@ function ActionForm({ form, isFormLock, onSubmit }) {
       </Item>
 
       <Item
-        label="Amount"
+        label={t("Amount")}
         name="additions_amount"
-        rules={[{ required: true, message: "This field is required" }]}
+        rules={[{ required: true, message: t("This field is required") }]}
       >
-        <Input placeholder="Amount" />
+        <Input placeholder={t("Amount")} />
       </Item>
 
       <Item
-        label="Date"
+        label={t("Date")}
         name="additions_date"
-        rules={[{ required: true, message: "This field is required" }]}
+        rules={[{ required: true, message: t("This field is required") }]}
       >
         <DatePicker placeholder="Date" className="w-full" />
       </Item>
 
       <Item
-        label="Description"
+        label={t("Description")}
         name="additions_description"
-        rules={[{ required: true, message: "This field is required" }]}
+        rules={[{ required: true, message: t("This field is required") }]}
       >
-        <TextArea placeholder="Description" />
+        <TextArea placeholder={t("Description")} />
       </Item>
     </Form>
   );
 }
 
 export default function AdditionFormModal({ employeeId, open, onClose }) {
+  const t = useTranslations("modals");
   const { data, isLoading, refetch } = useSyncDbQuery(modelFormId);
   const { mutate, data: response } = useCreateEditHrms("eadditions");
 
@@ -145,9 +147,9 @@ export default function AdditionFormModal({ employeeId, open, onClose }) {
       title={
         <ModalTitle
           recordId={recordId}
-          title="Additions Form"
           isFormLock={isFormLock}
           onAction={handleActions}
+          title={t("Additions Form")}
         />
       }
       open={open}
@@ -155,7 +157,12 @@ export default function AdditionFormModal({ employeeId, open, onClose }) {
       width={{ lg: "80%" }}
       onCancel={handleClose}
     >
-      <ActionForm form={form} onSubmit={handleSubmit} isFormLock={isFormLock} />
+      <ActionForm
+        t={t}
+        form={form}
+        onSubmit={handleSubmit}
+        isFormLock={isFormLock}
+      />
 
       <hr />
 
@@ -173,29 +180,33 @@ export default function AdditionFormModal({ employeeId, open, onClose }) {
 
       <ModalTable
         columns={useMemo(
-          () => [
-            {
-              key: "id",
-              title: "Id",
-              dataIndex: "id",
-            },
-            {
-              key: "description",
-              title: "Description",
-              dataIndex: "description",
-            },
-            {
-              title: "Date",
-              key: "start_date",
-              dataIndex: "start_date",
-            },
-            {
-              key: "amount",
-              title: "Amount",
-              dataIndex: "amount",
-            },
-          ],
-          [],
+          () =>
+            [
+              {
+                key: "id",
+                title: "Id",
+                dataIndex: "id",
+              },
+              {
+                key: "description",
+                title: "Description",
+                dataIndex: "description",
+              },
+              {
+                title: "Date",
+                key: "start_date",
+                dataIndex: "start_date",
+              },
+              {
+                key: "amount",
+                title: "Amount",
+                dataIndex: "amount",
+              },
+            ].map((item) => ({
+              ...item,
+              title: t(item.title),
+            })),
+          [t],
         )}
         loading={isLoading}
         dataSource={tableData}

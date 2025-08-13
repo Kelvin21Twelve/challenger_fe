@@ -1,6 +1,7 @@
 "use client";
 
 import Swal from "sweetalert2";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Input, Modal, Form } from "antd";
 
@@ -10,6 +11,7 @@ import { useChangePassword } from "@/queries";
 const { Item, useForm } = Form;
 
 export default function ChangePassword({ open, onClose }) {
+  const t = useTranslations("modals");
   const [form] = useForm();
 
   const {
@@ -48,7 +50,7 @@ export default function ChangePassword({ open, onClose }) {
 
   return (
     <Modal
-      title="Change Password"
+      title={t("Change Password")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -59,28 +61,28 @@ export default function ChangePassword({ open, onClose }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          Submit
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleSubmit}>
         <Item
           name="user_old_password"
-          label="Old Password"
-          rules={[{ required: true, message: "This field is required" }]}
+          label={t("Old Password")}
+          rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" type="password" placeholder="Old Password" />
+          <Input size="large" type="password" placeholder={t("Old Password")} />
         </Item>
         <Item
           name="user_new_password"
-          label="New Password"
+          label={t("New Password")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "New password must be at least six characters long",
+              message: t("New password must be at least six characters long"),
               validator: (_, value) =>
                 String(value).length < 6
                   ? Promise.reject(new Error(""))
@@ -88,15 +90,15 @@ export default function ChangePassword({ open, onClose }) {
             },
           ]}
         >
-          <Input size="large" type="password" placeholder="New Password" />
+          <Input size="large" type="password" placeholder={t("New Password")} />
         </Item>
         <Item
           name="user_confirm_password"
-          label="Confirm New Password"
+          label={t("Confirm New Password")}
           rules={[
-            { required: true, message: "This field is required" },
+            { required: true, message: t("This field is required") },
             {
-              message: "Confirm password does not match",
+              message: t("Confirm password does not match"),
               validator: (_, value) => {
                 const newPass = form.getFieldValue("user_new_password");
                 if (String(newPass).localeCompare(String(value)) === 0)
@@ -109,7 +111,7 @@ export default function ChangePassword({ open, onClose }) {
           <Input
             size="large"
             type="password"
-            placeholder="Confirm New Password"
+            placeholder={t("Confirm New Password")}
           />
         </Item>
       </Form>

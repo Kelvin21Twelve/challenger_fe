@@ -1,6 +1,6 @@
 import { Button } from "antd";
 
-export function Sidebar({ onAction }) {
+export function Sidebar({ t, onAction }) {
   return (
     <div className="flex flex-col gap-1 w-48">
       <div className="border rounded h-28 mb-4 border-[#e5e5e5]" />
@@ -11,7 +11,7 @@ export function Sidebar({ onAction }) {
         type="primary"
         block
       >
-        Additions
+        {t("Additions")}
       </Button>
 
       <Button
@@ -20,7 +20,7 @@ export function Sidebar({ onAction }) {
         type="primary"
         block
       >
-        Deductions
+        {t("Deductions")}
       </Button>
 
       <Button
@@ -29,7 +29,7 @@ export function Sidebar({ onAction }) {
         type="primary"
         block
       >
-        Vacations
+        {t("Vacations")}
       </Button>
 
       <Button
@@ -38,7 +38,7 @@ export function Sidebar({ onAction }) {
         type="primary"
         block
       >
-        Excuses
+        {t("Excuses")}
       </Button>
 
       <Button
@@ -47,7 +47,7 @@ export function Sidebar({ onAction }) {
         type="primary"
         block
       >
-        Absences
+        {t("Absences")}
       </Button>
 
       <Button
@@ -56,7 +56,7 @@ export function Sidebar({ onAction }) {
         type="primary"
         block
       >
-        Warnings
+        {t("Warnings")}
       </Button>
 
       <Button
@@ -65,7 +65,7 @@ export function Sidebar({ onAction }) {
         type="primary"
         block
       >
-        Salary Rel
+        {t("Salary Rel")}
       </Button>
     </div>
   );

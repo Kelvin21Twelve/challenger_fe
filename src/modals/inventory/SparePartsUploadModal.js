@@ -2,6 +2,7 @@
 
 import Swal from "sweetalert2";
 import { Button, Modal, Form } from "antd";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 
 import { useUploadSparePartsData } from "@/queries";
@@ -10,6 +11,7 @@ const { Item, useForm } = Form;
 
 export default function SparePartsUploadModal({ open, onClose }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const [file, setFile] = useState(false);
 
   const { isError, isPending, reset, mutate, data } = useUploadSparePartsData();
@@ -21,7 +23,7 @@ export default function SparePartsUploadModal({ open, onClose }) {
       form.setFields([
         {
           name: "file",
-          errors: ["Please choose a file"],
+          errors: [t("Please choose a file")],
         },
       ]);
       return;
@@ -48,18 +50,18 @@ export default function SparePartsUploadModal({ open, onClose }) {
   useEffect(() => {
     if (isSuccess) {
       Swal.fire({
-        title: "Success",
-        text: "File imported successfully",
+        title: t("Success"),
+        text: t("File imported successfully"),
       });
 
       handleClose();
     }
-  }, [handleClose, isSuccess]);
+  }, [handleClose, isSuccess, t]);
 
   return (
     <Modal
+      title={t("Upload File")}
       onCancel={handleClose}
-      title="Upload File"
       open={open}
       footer={[
         <Button
@@ -69,17 +71,17 @@ export default function SparePartsUploadModal({ open, onClose }) {
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
       <Form form={form} layout="vertical" onFinish={handleFinish}>
-        <Item name="file" label="Choose File">
+        <Item name="file" label={t("Choose File")}>
           <label htmlFor="file-upload">
-            <span className="hidden">Choose File</span>
+            <span className="hidden">{t("Choose File")}</span>
             <input
               type="file"
               id="file-upload"
@@ -90,7 +92,7 @@ export default function SparePartsUploadModal({ open, onClose }) {
         </Item>
 
         <a target="_blank" href={process.env.NEXT_PUBLIC_EXCEL_URL}>
-          Click here to download the sample file
+          {t("Click here to download the sample file")}
         </a>
       </Form>
     </Modal>

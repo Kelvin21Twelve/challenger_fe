@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Pie,
   Cell,
@@ -10,35 +10,38 @@ import {
 
 import { ChartCardContainer } from "./ChartCardContainer";
 
-export function ResourceRevenue({ data }) {
+export function ResourceRevenue({ t, data }) {
   const [width, setWidth] = useState(0);
 
   const { jobs_assigned, jobs_done, jobs_total } = data || {};
 
-  const chartData = [
-    {
-      name: "Job Assigned",
-      value: jobs_assigned || 0,
-      color: "#dc3912",
-    },
-    {
-      name: "Job Completed",
-      value: jobs_done || 0,
-      color: "#3871cf",
-    },
-    {
-      name: "Total Jobs",
-      value: jobs_total - (jobs_assigned + jobs_done),
-      color: "#f4b400",
-    },
-  ];
+  const chartData = useMemo(
+    () => [
+      {
+        name: t("Job Assigned"),
+        value: jobs_assigned || 0,
+        color: "#dc3912",
+      },
+      {
+        name: t("Job Completed"),
+        value: jobs_done || 0,
+        color: "#3871cf",
+      },
+      {
+        name: t("Total Jobs"),
+        value: jobs_total - (jobs_assigned + jobs_done),
+        color: "#f4b400",
+      },
+    ],
+    [jobs_assigned, jobs_done, jobs_total, t],
+  );
 
   return (
-    <ChartCardContainer label="Revenue Sources">
+    <ChartCardContainer label={t("Revenue Sources")}>
       <div>
         <div className="pb-5 pt-0">
           <div className="text-sm font-bold text-[#757575]">
-            My Daily Actives
+            {t("My Daily Actives")}
           </div>
         </div>
         <div ref={(ref) => setWidth(ref?.clientWidth || 0)}>

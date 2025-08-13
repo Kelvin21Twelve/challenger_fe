@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 
 import SparePartsPaymentsModal from "@/modals/accounts/SparePartsPayment";
@@ -13,6 +14,7 @@ import { SearchBar } from "@/components/SearchBar";
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("supplier-payment");
   const { data, isLoading, refetch } = useSupplierPayments();
   const { setRecords, filteredData, isSearchLoading, setQueryValue } =
     useTableSearch([
@@ -35,7 +37,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Supplier Payment</Title>
+        <Title level={2}>{t("Supplier Payment")}</Title>
 
         <div className="flex items-center gap-3">
           <SearchBar
@@ -102,11 +104,14 @@ export default function Page() {
                     setIsOpenForm(true);
                   }}
                 >
-                  Pay
+                  {t("Pay")}
                 </Button>
               ),
           },
-        ]}
+        ].map((item) => ({
+          ...item,
+          title: t(item.title),
+        }))}
         dataSource={filteredData}
         pagination={{
           pageSize: 10,

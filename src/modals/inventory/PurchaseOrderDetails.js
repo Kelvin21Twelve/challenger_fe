@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Button, Modal, Table } from "antd";
 
 import { SearchBar } from "@/components/SearchBar";
@@ -10,7 +11,7 @@ import { useOrderHistory, usePrintInvoiceDetails } from "@/queries";
 
 import { PrintIcon } from "@/assets/icons";
 
-function PurchaseDetailsTable({ data, invoiceNo, isLoading }) {
+function PurchaseDetailsTable({ t, data, invoiceNo, isLoading }) {
   const { order, total_amt } = data || {};
 
   const { mutate } = usePrintInvoiceDetails(invoiceNo);
@@ -33,7 +34,7 @@ function PurchaseDetailsTable({ data, invoiceNo, isLoading }) {
   return (
     <div>
       <div className="flex items-start gap-3 pb-4 justify-between">
-        <div className="text-2xl font-medium">Purchase Details</div>
+        <div className="text-2xl font-medium">{t("Purchase Details")}</div>
         <div className="flex items-center gap-4">
           <div>
             <SearchBar
@@ -99,15 +100,21 @@ function PurchaseDetailsTable({ data, invoiceNo, isLoading }) {
             title: "Date",
             dataIndex: "date",
           },
-        ]}
+        ].map((item) => ({
+          ...item,
+          title: t(item.title),
+        }))}
       />
 
-      <div className="mt-2 text-xl font-medium">Total Amount: {total_amt}</div>
+      <div className="mt-2 text-xl font-medium">
+        {t("Total Amount:")}
+        {total_amt}
+      </div>
     </div>
   );
 }
 
-function ReturnDetailsTable({ data, isLoading }) {
+function ReturnDetailsTable({ t, data, isLoading }) {
   const { return: returnData } = data || {};
 
   const { setRecords, filteredData, isSearchLoading, setQueryValue } =
@@ -120,7 +127,7 @@ function ReturnDetailsTable({ data, isLoading }) {
   return (
     <div>
       <div className="flex items-start gap-3 pb-4 justify-between">
-        <div className="text-2xl font-medium">Return Details</div>
+        <div className="text-2xl font-medium">{t("Return Details")}</div>
         <SearchBar
           setQueryValue={setQueryValue}
           isSearchLoading={isSearchLoading}
@@ -143,8 +150,8 @@ function ReturnDetailsTable({ data, isLoading }) {
           },
           {
             key: "item",
-            title: "Item Name",
             dataIndex: "item",
+            title: "Item Name",
           },
           {
             key: "quantity",
@@ -156,13 +163,17 @@ function ReturnDetailsTable({ data, isLoading }) {
             title: "Date",
             dataIndex: "date",
           },
-        ]}
+        ].map((item) => ({
+          ...item,
+          title: t(item.title),
+        }))}
       />
     </div>
   );
 }
 
 export default function PurchaseOrderDetails({ open, onClose, invoiceNo }) {
+  const t = useTranslations("modals");
   const { data, isLoading } = useOrderHistory(invoiceNo);
 
   const handleClose = () => onClose();
@@ -172,16 +183,20 @@ export default function PurchaseOrderDetails({ open, onClose, invoiceNo }) {
       open={open}
       footer={null}
       width={{ lg: "70%" }}
-      title="Order Details"
+      title={t("Order Details")}
       onCancel={handleClose}
     >
       <PurchaseDetailsTable
+        t={t}
         data={data}
         invoiceNo={invoiceNo}
         isLoading={isLoading}
       />
+
       <hr />
+
       <ReturnDetailsTable
+        t={t}
         data={data}
         invoiceNo={invoiceNo}
         isLoading={isLoading}

@@ -1,5 +1,9 @@
+"use client";
+
 import { clsx } from "clsx";
 import Link from "next/link";
+
+import { useTranslations } from "next-intl";
 
 function ItemWrapper({ icon, label, isActive }) {
   return (
@@ -30,6 +34,7 @@ function ItemWrapper({ icon, label, isActive }) {
 }
 
 export default function MenuItem(props) {
+  const t = useTranslations("sidebar");
   const {
     label,
     isLabel,
@@ -51,7 +56,7 @@ export default function MenuItem(props) {
           "flex items-center gap-1 group",
         )}
       >
-        {label}
+        {t(label)}
       </div>
     );
   }
@@ -59,13 +64,13 @@ export default function MenuItem(props) {
   if (href === "#")
     return (
       <button type="button" onClick={onClick} className="w-full">
-        <ItemWrapper {...props} />
+        <ItemWrapper {...props} label={t(label)} />
       </button>
     );
 
   return (
     <Link href={href}>
-      <ItemWrapper {...props} />
+      <ItemWrapper {...props} label={t(label)} />
     </Link>
   );
 }

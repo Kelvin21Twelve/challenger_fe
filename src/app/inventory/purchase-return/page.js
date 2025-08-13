@@ -2,6 +2,7 @@
 
 import Swal from "sweetalert2";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 
 import ReturnPurchaseFormModal from "@/modals/inventory/ReturnPurchaseForm";
@@ -10,6 +11,8 @@ import SparePartsPurchaseReturnEditModal from "@/modals/inventory/SparePartsPurc
 const { Title } = Typography;
 
 export default function Page() {
+  const t = useTranslations("purchase-return");
+
   const [records, setRecords] = useState([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [returnItemData, setReturnItemData] = useState(null);
@@ -17,7 +20,7 @@ export default function Page() {
   return (
     <div>
       <div className="flex justify-between items-center">
-        <Title level={2}>Return Purchase Form</Title>
+        <Title level={2}>{t("Return Purchase Form")}</Title>
 
         <div className="flex items-center gap-0.5">
           <Button
@@ -25,7 +28,7 @@ export default function Page() {
             onClick={() => setIsFormOpen(true)}
             className="!bg-[#6c757d] !rounded-none"
           >
-            Purchase Return Form
+            {t("Purchase Return Form")}
           </Button>
         </div>
       </div>
@@ -65,11 +68,14 @@ export default function Page() {
                 type="primary"
                 onClick={() => setReturnItemData(item)}
               >
-                Return
+                {t("Return")}
               </Button>
             ),
           },
-        ]}
+        ].map((item) => ({
+          ...item,
+          title: t(item.title),
+        }))}
         dataSource={records}
         pagination={{
           pageSize: 10,
@@ -92,8 +98,8 @@ export default function Page() {
         onRemove={(data) => {
           setRecords((prev) => prev.filter((item) => item.id != data.id));
           Swal.fire({
-            title: "Success",
-            text: "Purchased Item is removed!",
+            title: t("Success"),
+            text: t("Purchased Item is removed!"),
           });
         }}
       />

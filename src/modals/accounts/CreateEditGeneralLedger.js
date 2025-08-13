@@ -1,6 +1,7 @@
 "use client";
 
 import dayjs from "dayjs";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo } from "react";
 import { Button, Select, Modal, Form, Input, DatePicker } from "antd";
 
@@ -20,6 +21,7 @@ export default function CreateEditGeneralLedger({
   onRefetch,
 }) {
   const [form] = useForm();
+  const t = useTranslations("modals");
   const toAccountNo = useWatch("to_acc_no", form);
   const fromAccountNo = useWatch("from_acc_no", form);
 
@@ -100,7 +102,7 @@ export default function CreateEditGeneralLedger({
 
   return (
     <Modal
-      title={!isEdit ? "Create General Ledger" : "Edit General Ledger"}
+      title={!isEdit ? t("Create General Ledger") : t("Edit General Ledger")}
       onCancel={handleClose}
       open={open}
       footer={[
@@ -111,10 +113,10 @@ export default function CreateEditGeneralLedger({
           disabled={isLoading}
           onClick={() => form.submit()}
         >
-          {isLoading ? "Submitting" : "Submit"}
+          {t("Submit")}
         </Button>,
         <Button key="search" type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>,
       ]}
     >
@@ -124,13 +126,13 @@ export default function CreateEditGeneralLedger({
             <Item name="id" hidden />
             <Item
               name="from_acc_no"
-              label="From Account No"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("From Account No")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <Select
                 showSearch
                 options={accountOptions}
-                placeholder="From Account No"
+                placeholder={t("From Account No")}
                 filterOption={(input = "", { label = "" } = {}) =>
                   label.toLowerCase().includes(input.toLowerCase())
                 }
@@ -139,13 +141,13 @@ export default function CreateEditGeneralLedger({
 
             <Item
               name="to_acc_no"
-              label="To Account No"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("To Account No")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <Select
                 showSearch
                 options={accountOptions}
-                placeholder="To Account No"
+                placeholder={t("To Account No")}
                 filterOption={(input = "", { label = "" } = {}) =>
                   label.toLowerCase().includes(input.toLowerCase())
                 }
@@ -154,48 +156,48 @@ export default function CreateEditGeneralLedger({
 
             <Item
               name="date"
-              label="Date"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Date")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <DatePicker className="w-full" placeholder="Date" />
+              <DatePicker className="w-full" placeholder={t("Date")} />
             </Item>
 
             <Item
               name="amount"
-              label="Amount"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Amount")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input className="w-full" placeholder="Amount" />
+              <Input className="w-full" placeholder={t("Amount")} />
             </Item>
           </div>
 
           <div className="flex flex-col">
-            <Item name="from_acc_name" label="From Account Name">
-              <Input placeholder="From Account Name" disabled />
+            <Item name="from_acc_name" label={t("From Account Name")}>
+              <Input placeholder={t("From Account Name")} disabled />
             </Item>
 
-            <Item name="to_acc_name" label="To Account Name">
-              <Input placeholder="To Account Name" disabled />
+            <Item name="to_acc_name" label={t("To Account Name")}>
+              <Input placeholder={t("To Account Name")} disabled />
             </Item>
 
             <Item
               name="type"
-              label="Type"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Type")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
               <Select
                 showSearch
                 options={[
                   {
-                    label: "Type 1",
+                    label: t("Type 1"),
                     value: "1",
                   },
                   {
-                    label: "Type 2",
+                    label: t("Type 2"),
                     value: "2",
                   },
                 ]}
-                placeholder="Type"
+                placeholder={t("Type")}
                 filterOption={(input = "", { label = "" } = {}) =>
                   label.toLowerCase().includes(input.toLowerCase())
                 }
@@ -204,10 +206,10 @@ export default function CreateEditGeneralLedger({
 
             <Item
               name="description"
-              label="Description"
-              rules={[{ required: true, message: "This field is required" }]}
+              label={t("Description")}
+              rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input className="w-full" placeholder="Description" />
+              <Input className="w-full" placeholder={t("Description")} />
             </Item>
           </div>
         </div>
