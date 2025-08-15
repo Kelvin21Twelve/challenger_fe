@@ -121,6 +121,7 @@ export default function CreateUsedSparePartsModal({
         form={form}
         layout="vertical"
         onFinish={mutate}
+        initialValues={{ sale_price: 0 }}
         className="grid grid-cols-2 gap-x-6 gap-y-0"
       >
         <div>

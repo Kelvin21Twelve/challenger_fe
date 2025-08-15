@@ -115,7 +115,7 @@ export default function Page() {
                 style={{ backgroundColor: getColorByStatus(status) }}
                 className="
                   p-6 min-h-[210px] text-white flex
-                  cursor-pointer rounded shadow flex-col 
+                  cursor-pointer rounded shadow flex-col hover:shadow-xl
                 "
               >
                 <div>

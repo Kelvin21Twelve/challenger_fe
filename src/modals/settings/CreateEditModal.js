@@ -97,24 +97,6 @@ export default function CreateEditModal({ open, onClose, data, setResponse }) {
           />
         </Item>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Item
-            name="from_model_year"
-            label={t("From Year")}
-            rules={[{ required: true, message: t("This field is required") }]}
-          >
-            <Input size="large" placeholder={t("From Year")} />
-          </Item>
-
-          <Item
-            name="to_model_year"
-            label={t("To Year")}
-            rules={[{ required: true, message: t("This field is required") }]}
-          >
-            <Input size="large" placeholder={t("To Year")} />
-          </Item>
-        </div>
-
         <Item
           name="model"
           label={t("Model")}
@@ -153,6 +135,24 @@ export default function CreateEditModal({ open, onClose, data, setResponse }) {
         >
           <Input showSearch size="large" placeholder={t("Model")} />
         </Item>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Item
+            name="from_model_year"
+            label={t("From Year")}
+            rules={[{ required: true, message: t("This field is required") }]}
+          >
+            <Input size="large" placeholder={t("From Year")} />
+          </Item>
+
+          <Item
+            name="to_model_year"
+            label={t("To Year")}
+            rules={[{ required: true, message: t("This field is required") }]}
+          >
+            <Input size="large" placeholder={t("To Year")} />
+          </Item>
+        </div>
       </Form>
     </Modal>
   );

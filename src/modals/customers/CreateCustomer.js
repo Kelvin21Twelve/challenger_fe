@@ -96,7 +96,15 @@ export default function CreateCustomer({
       ]}
     >
       <div className="relative">
-        <Form form={form} layout="vertical" onFinish={handleFinish}>
+        <Form
+          form={form}
+          layout="vertical"
+          disabled={isReadOnly}
+          onFinish={handleFinish}
+          initialValues={{
+            is_company: "0",
+          }}
+        >
           <div className="grid grid-cols-2 gap-x-8 gap-y-0">
             <div className="flex flex-col">
               <Item name="id" hidden />
