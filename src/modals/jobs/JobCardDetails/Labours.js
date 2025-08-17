@@ -148,7 +148,13 @@ export default function JobCardLabours({
   const [form] = useForm();
 
   const { data, isLoading } = useGetJobCardLabours(jobId);
-  const { mutate: submitDiscount } = useInsertLabourDiscount();
+  const {
+    mutate: submitDiscount,
+    isError,
+    isPending,
+    isSuccess,
+  } = useInsertLabourDiscount();
+  const isDiscountSubmitting = isPending && !isSuccess && !isError;
   const { mutate, data: response } = useCommonDelete("CustomersLabour");
 
   const [deleteId, setDeleteId] = useState(null);
@@ -214,6 +220,7 @@ export default function JobCardLabours({
           carType={carType}
           onClickAddNew={onClickAddNew}
         />
+
         <Table
           rowId="id"
           columns={[
@@ -279,10 +286,15 @@ export default function JobCardLabours({
           className="border-[#dfe0e1]"
         />
 
-        <Form form={form} onFinish={handleDiscountSubmit}>
+        <Form
+          form={form}
+          onFinish={handleDiscountSubmit}
+          disabled={isDiscountSubmitting || discount > 0}
+        >
           <div className="flex justify-between py-8 gap-8">
             <div className="text-[#ff0000] font-bold">
-              {t("Labour discount should be greater 0% or less then 10%")}
+              {discount === 0 &&
+                t("Labour discount should be greater 0% or less then 10%")}
             </div>
             <div className="inline-flex items-center gap-4">
               <div className="whitespace-nowrap font-semibold">
@@ -312,14 +324,16 @@ export default function JobCardLabours({
                 />
               </Item>
 
-              <Button
-                size="small"
-                type="primary"
-                htmlType="submit"
-                className="!bg-[#28a745] [&_svg]:!h-5"
-              >
-                <RoundTickIcon />
-              </Button>
+              {discount === 0 && (
+                <Button
+                  size="small"
+                  type="primary"
+                  htmlType="submit"
+                  className="!bg-[#28a745] [&_svg]:!h-5"
+                >
+                  <RoundTickIcon />
+                </Button>
+              )}
             </div>
           </div>
         </Form>

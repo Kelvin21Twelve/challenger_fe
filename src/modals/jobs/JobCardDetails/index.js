@@ -27,6 +27,8 @@ export default function JobCardDetails({
 }) {
   const { permissions } = useContext(UserContext);
 
+  const { data: vehicleList } = useSyncDbQuery("Vehicle");
+
   const {
     data: calculations,
     refetch: refetchCalculations,
@@ -59,6 +61,10 @@ export default function JobCardDetails({
 
   const jobCalculation = calculations?.data?.find(
     (item) => item.job_id == jobId,
+  );
+
+  const selectedVehicle = vehicleList?.data?.find(
+    (item) => item.id == data?.vehicle_id,
   );
 
   const handleDeleteSpareParts = useCallback(
@@ -98,6 +104,7 @@ export default function JobCardDetails({
         <div className="grid grid-cols-2 gap-8">
           <div className="flex flex-col gap-8">
             <JobCardInfoContainer data={combinedInfo} />
+
             {permissions.includes("customers-new-spare-parts-view") && (
               <SparePartsInvoice
                 jobId={jobId}
@@ -105,12 +112,13 @@ export default function JobCardDetails({
                 onDelete={handleDeleteSpareParts}
               />
             )}
+
             {permissions.includes("customers-labour-view") && (
               <Labours
                 jobId={jobId}
                 carType={carType}
                 calculations={jobCalculation}
-                discount={Number(combinedInfo.labour_desc || 0)}
+                discount={Number(combinedInfo?.labour_desc || 0)}
                 onClickAddNew={() => setIsCreateLabourModalOpen(true)}
               />
             )}
@@ -150,11 +158,23 @@ export default function JobCardDetails({
 
       <CreateEditLabour
         open={isCreateLabourModalOpen}
+        data={
+          !!selectedVehicle && {
+            car_view: Number(selectedVehicle?.car_view),
+            car_type: Number(selectedVehicle?.car_type),
+          }
+        }
         onClose={() => setIsCreateLabourModalOpen(false)}
       />
 
       <CreateUsedSparePartsModal
         open={isCreateUsedSparePartsOpen}
+        partialData={
+          !!selectedVehicle && {
+            car_view: String(selectedVehicle?.car_view),
+            car_type: String(selectedVehicle?.car_type),
+          }
+        }
         onClose={() => setIsCreateUsedSparePartsOpen(false)}
       />
 

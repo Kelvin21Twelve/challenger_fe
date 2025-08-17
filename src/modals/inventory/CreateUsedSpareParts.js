@@ -14,6 +14,7 @@ export default function CreateUsedSparePartsModal({
   dataId,
   onClose,
   onRefetch,
+  partialData,
 }) {
   const [form] = useForm();
   const t = useTranslations("modals");
@@ -94,6 +95,10 @@ export default function CreateUsedSparePartsModal({
     if (!filteredModelOptions?.some((item) => item.value == modelValue))
       form.setFieldValue("car_type");
   }, [filteredModelOptions, form, makeValue, modelData, modelValue]);
+
+  useEffect(() => {
+    if (partialData && open) form.setFieldsValue(partialData);
+  }, [form, open, partialData]);
 
   return (
     <Modal
