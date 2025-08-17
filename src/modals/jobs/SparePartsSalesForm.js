@@ -146,7 +146,7 @@ export default function SparePartsSalesFormModal({ open, onClose }) {
         form={form}
         layout="vertical"
         onFinish={handleFinish}
-        initialValues={{ date: dayjs() }}
+        initialValues={{ date: dayjs(), notes: "" }}
       >
         <Row gutter={[24, 8]}>
           <Col span={6}>

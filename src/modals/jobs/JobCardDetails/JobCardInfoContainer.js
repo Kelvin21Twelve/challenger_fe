@@ -93,7 +93,7 @@ export default function JobCardInfoContainer({ data }) {
               <td>{kilo_meters}</td>
             </tr>
             <tr>
-              <td>{t("Created By")} :</td>``
+              <td>{t("Created By")} :</td>
               <td>{createdBy}</td>
             </tr>
             <tr>

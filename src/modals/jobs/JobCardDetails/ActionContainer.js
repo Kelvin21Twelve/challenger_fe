@@ -70,6 +70,7 @@ export default function ActionContainer({ jobId, data, onChange }) {
 
         mutate({
           ...data,
+          notes: String(data?.notes || "").trim(),
           approved: data.approved ? "yes" : "",
           returned: data.returned ? "yes" : "",
           warranty: data.warranty ? "yes" : "",

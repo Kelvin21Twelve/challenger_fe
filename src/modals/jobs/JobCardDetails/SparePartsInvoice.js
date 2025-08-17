@@ -12,7 +12,7 @@ import { TrashIcon } from "@/assets/icons/actions";
 
 import FiledSet from "@/components/FiledSet";
 
-export default function SparePartsInvoice({ jobId }) {
+export default function SparePartsInvoice({ jobId, onDelete }) {
   const queryClient = useQueryClient();
   const t = useTranslations("modals");
   const { data, isLoading } = useGetSparePartsInvoices(jobId || "");
@@ -37,8 +37,9 @@ export default function SparePartsInvoice({ jobId }) {
       );
 
       setDeleteId(null);
+      onDelete();
     }
-  }, [deleteId, jobId, queryClient, response]);
+  }, [deleteId, jobId, onDelete, queryClient, response]);
 
   useEffect(() => {
     if (response?.success) {

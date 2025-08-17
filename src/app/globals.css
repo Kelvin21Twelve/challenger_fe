@@ -75,3 +75,7 @@ hr {
 .ant-form-item-label {
   font-weight: 500;
 }
+
+.swal2-container {
+  z-index: 10000;
+}

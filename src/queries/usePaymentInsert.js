@@ -13,7 +13,7 @@ export function usePaymentInsert() {
       return response?.data;
     },
     onSuccess: (response) => {
-      if (!response.success) return;
+      if (!response?.success) return;
 
       try {
         queryClient.setQueryData(["sync-db", "JobCardPayment"], (oldData) => ({

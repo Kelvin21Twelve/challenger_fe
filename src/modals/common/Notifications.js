@@ -71,8 +71,7 @@ export default function Notifications({ open, onClose }) {
             type="info"
             message={
               <div>
-                {t("Info!")}
-                <span className="font-semibold">{t("Renew")}</span>.{" "}
+                {t("Info!")} <span className="font-semibold">{t("Renew")}</span>{" "}
                 {t("Your Visa, Its about to Expire")}
               </div>
             }

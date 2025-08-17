@@ -1,7 +1,7 @@
 "use client";
 
 import { Modal } from "antd";
-import { useState, useContext, useCallback } from "react";
+import { useState, useContext, useCallback, useEffect } from "react";
 
 import CreateCarModal from "@/modals/cars/CreateCar";
 import CreateEditLabour from "@/modals/settings/CreateEditLabour";
@@ -27,9 +27,13 @@ export default function JobCardDetails({
 }) {
   const { permissions } = useContext(UserContext);
 
-  const { data: calculations, refetch: refetchCalculations } = useSyncDbQuery(
-    "JobCardsCalculation",
-  );
+  const {
+    data: calculations,
+    refetch: refetchCalculations,
+    isFetched: isCalculationsFetched,
+    isLoading: isCalculationsLoading,
+    isRefetching: isCalculationsRefetching,
+  } = useSyncDbQuery("JobCardsCalculation");
   const { data: jobCreatedDetails } = useGetJobCardCreatedDetails(data.job_no);
 
   const [hasChange, setHasChange] = useState(false);
@@ -45,6 +49,9 @@ export default function JobCardDetails({
 
   const { id: jobId, type: carType } = data || {};
 
+  const isCalculationInProgress =
+    isCalculationsLoading || isCalculationsRefetching;
+
   const combinedInfo = {
     ...data,
     ...jobCreatedDetails,
@@ -54,10 +61,19 @@ export default function JobCardDetails({
     (item) => item.job_id == jobId,
   );
 
+  const handleDeleteSpareParts = useCallback(
+    () => refetchCalculations(),
+    [refetchCalculations],
+  );
+
   const handleClose = useCallback(() => {
     if (hasChange) onRefetch();
     onClose();
   }, [hasChange, onClose, onRefetch]);
+
+  useEffect(() => {
+    if (open && isCalculationsFetched) refetchCalculations();
+  }, [open, refetchCalculations, isCalculationsFetched]);
 
   return (
     <Modal
@@ -67,6 +83,7 @@ export default function JobCardDetails({
             ...jobCalculation,
             paid_amount: paidAmount,
           }}
+          isCalculationLoading={isCalculationInProgress}
           onClickCar={() => setIsCreateCarModalOpen(true)}
           onClickPayments={() => setIsCreatePaymentModalOpen(true)}
           onClickCustomer={() => setIsCreateCustomerModalOpen(true)}
@@ -82,7 +99,11 @@ export default function JobCardDetails({
           <div className="flex flex-col gap-8">
             <JobCardInfoContainer data={combinedInfo} />
             {permissions.includes("customers-new-spare-parts-view") && (
-              <SparePartsInvoice calculations={jobCalculation} jobId={jobId} />
+              <SparePartsInvoice
+                jobId={jobId}
+                calculations={jobCalculation}
+                onDelete={handleDeleteSpareParts}
+              />
             )}
             {permissions.includes("customers-labour-view") && (
               <Labours

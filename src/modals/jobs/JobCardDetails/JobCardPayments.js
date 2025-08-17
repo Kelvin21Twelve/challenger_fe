@@ -39,7 +39,15 @@ export default function CreateJobCard({
   const { filteredData, isSearchLoading, setQueryValue, setRecords } =
     useTableSearch(["amount", "pay_by", "remaining"]);
 
-  const { mutate, data: response } = usePaymentInsert();
+  const {
+    reset,
+    mutate,
+    isError,
+    isPending,
+    isSuccess,
+    data: response,
+  } = usePaymentInsert();
+  const paymentLoading = isPending && !isSuccess && !isError;
   const { data, isLoading, refetch } = useGetJobCardPaymentList(jobNo);
   const { mutate: handlePrint, data: printData } =
     useJobCardPaymentsPrint(jobId);
@@ -79,15 +87,21 @@ export default function CreateJobCard({
 
   useEffect(() => {
     if (response?.success) {
+      reset();
       refetch();
       refetchCalculations();
+      form.setFieldValue("amount");
+      form.setFieldValue("pay_by");
     }
-  }, [response, refetch, refetchCalculations]);
+  }, [response, refetch, refetchCalculations, form, reset]);
 
   useEffect(() => {
     const { error, data } = response || {};
-    if (error) Swal.fire({ text: data });
-  }, [form, response]);
+    if (error) {
+      Swal.fire({ text: data });
+      reset();
+    }
+  }, [form, reset, response]);
 
   useEffect(() => {
     setRecords(data?.data || []);
@@ -158,6 +172,7 @@ export default function CreateJobCard({
               form={form}
               onFinish={mutate}
               labelCol={{ span: 8 }}
+              disabled={paymentLoading}
               initialValues={{
                 amount: 0,
                 balance: 0,
