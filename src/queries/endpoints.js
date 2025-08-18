@@ -91,3 +91,4 @@ export const searchPayrollEndpoint = "/search_payroll";
 export const getPayrollEndpoint = "/get_payroll";
 export const printPayrollEndpoint = "/print_payroll_details";
 export const getMeDetailsEndpoint = "/details";
+export const soldSparePartsToReturnEndpoint = "/spare_part_to_return";

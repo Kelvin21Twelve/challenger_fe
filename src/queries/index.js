@@ -69,3 +69,4 @@ export * from "./useCreateEditHrms";
 export * from "./useGetSalaryPrint";
 export * from "./useSearchPayroll";
 export * from "./useMe";
+export * from "./useSoldSparePartsToReturn";

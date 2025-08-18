@@ -9,7 +9,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
 
 import { useTableSearch } from "@/utils";
-import { useSparePartsToReturnTable, useSparePartsToReturn } from "@/queries";
+import { useSoldSparePartsToReturn, useSparePartsToReturn } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
 
@@ -98,7 +98,7 @@ export default function Page() {
       "total",
     ]);
 
-  const { mutate: mutateReport, data: response } = useSparePartsToReturnTable();
+  const { mutate: mutateReport, data: response } = useSoldSparePartsToReturn();
   const { success } = response || {};
 
   const [isSparePartsSalesSearchFormOpen, setIsSparePartsSalesSearchFormOpen] =
