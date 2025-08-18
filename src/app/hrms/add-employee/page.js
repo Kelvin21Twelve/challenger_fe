@@ -240,6 +240,7 @@ export default function Page() {
           form={form}
           isFormLock={isFormLock}
           onSubmit={handleSubmit}
+          hasSelectedEmployee={!!selectedEmployee}
         />
 
         <Sidebar t={t} onAction={handleSidebarAction} />

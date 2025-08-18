@@ -4,7 +4,13 @@ import { useSyncDbQuery } from "@/queries";
 
 const { Item } = Form;
 
-export function EmployeeForm({ form, isFormLock, onSubmit, t }) {
+export function EmployeeForm({
+  t,
+  form,
+  onSubmit,
+  isFormLock,
+  hasSelectedEmployee,
+}) {
   const { data: visaTypes, isLoading: visaTypesLoading } =
     useSyncDbQuery("VisaType");
 
@@ -119,13 +125,15 @@ export function EmployeeForm({ form, isFormLock, onSubmit, t }) {
             <Input placeholder={t("Email")} />
           </Item>
 
-          <Item
-            name="password"
-            label={t("Password")}
-            rules={[{ required: true, message: t("This field is required") }]}
-          >
-            <Input placeholder={t("Password")} type="password" />
-          </Item>
+          {!hasSelectedEmployee && (
+            <Item
+              name="password"
+              label={t("Password")}
+              rules={[{ required: true, message: t("This field is required") }]}
+            >
+              <Input placeholder={t("Password")} type="password" />
+            </Item>
+          )}
 
           <Item
             name="visa_type"
