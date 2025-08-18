@@ -144,9 +144,11 @@ export default function ActionContainer({ jobId, data, onChange }) {
             </button>
           </div>
           <div className="flex gap-6 mb-2">
+            {/* 
             <Item name="approved" noStyle valuePropName="checked">
               <Checkbox className="font-semibold">{t("Approved")}</Checkbox>
             </Item>
+            */}
             <Item name="returned" noStyle valuePropName="checked">
               <Checkbox className="font-semibold">{t("Returned")}</Checkbox>
             </Item>
