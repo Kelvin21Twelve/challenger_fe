@@ -7,7 +7,7 @@ import { useState, useEffect, useContext } from "react";
 
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { showConfirmBox, useTableSearch } from "@/utils";
+import { showConfirmBox, useTableSearch, showTotal } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
@@ -179,8 +179,7 @@ export default function Page() {
           pageSize: 10,
           hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
+          showTotal,
         }}
       />
 

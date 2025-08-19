@@ -12,7 +12,7 @@ import CreateEditMakeModal from "@/modals/settings/CreateEditMake";
 import { SearchBar } from "@/components/SearchBar";
 import { UserContext } from "@/contexts/UserContext";
 
-import { showConfirmBox, useTableSearch } from "@/utils";
+import { showConfirmBox, useTableSearch, showTotal } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 const { Title } = Typography;
@@ -127,8 +127,7 @@ export default function Page() {
           pageSize: 10,
           hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
+          showTotal,
         }}
       />
 

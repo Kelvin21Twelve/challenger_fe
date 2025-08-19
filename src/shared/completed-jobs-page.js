@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 
-import { useTableSearch } from "@/utils";
+import { useTableSearch, showTotal } from "@/utils";
 import { useGetCompleteJobs } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
@@ -139,8 +139,7 @@ export default function Page() {
           pageSize: 10,
           hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
+          showTotal,
         }}
       />
 

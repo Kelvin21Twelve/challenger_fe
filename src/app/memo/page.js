@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useEffect, useState, useContext } from "react";
 
-import { useTableSearch, showConfirmBox } from "@/utils";
+import { useTableSearch, showConfirmBox, showTotal } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 import { UserContext } from "@/contexts/UserContext";
@@ -148,8 +148,7 @@ export default function Page() {
           pageSize: 10,
           hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
+          showTotal,
         }}
       />
 

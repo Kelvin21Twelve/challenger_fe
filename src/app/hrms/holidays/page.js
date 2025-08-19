@@ -10,7 +10,7 @@ import { Button, Typography, Table, Form, DatePicker } from "antd";
 import { SearchIcon } from "@/assets/icons";
 import { PencilIcon, TrashIcon } from "@/assets/icons/actions";
 
-import { showConfirmBox, useTableSearch } from "@/utils";
+import { showConfirmBox, useTableSearch, showTotal } from "@/utils";
 import { useSyncDbQuery, useCommonDelete } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
@@ -201,8 +201,7 @@ export default function Page() {
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
+          showTotal,
         }}
       />
 

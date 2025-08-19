@@ -8,6 +8,8 @@ import { Button, Typography, Table } from "antd";
 import ReturnPurchaseFormModal from "@/modals/inventory/ReturnPurchaseForm";
 import SparePartsPurchaseReturnEditModal from "@/modals/inventory/SparePartsPurchaseReturnEdit";
 
+import { showTotal } from "@/utils";
+
 const { Title } = Typography;
 
 export default function Page() {
@@ -80,8 +82,7 @@ export default function Page() {
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
+          showTotal,
         }}
       />
 

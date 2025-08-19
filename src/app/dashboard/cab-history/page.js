@@ -8,7 +8,7 @@ import { ViewIcon } from "@/assets/icons/actions";
 
 import { SearchBar } from "@/components/SearchBar";
 
-import { useTableSearch } from "@/utils";
+import { useTableSearch, showTotal } from "@/utils";
 import { useCabHistory } from "@/queries";
 
 import CompletedJobCardDetailsModal from "@/modals/jobs/CompletedJobCardDetails";
@@ -167,8 +167,7 @@ export default function Page() {
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
+          showTotal,
         }}
       />
 

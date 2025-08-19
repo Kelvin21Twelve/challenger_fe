@@ -277,3 +277,6 @@ export const handle422Errors = (form, response) => {
 
   return true;
 };
+
+export const showTotal = (total, range) =>
+  `Showing ${range[0]}-${range[1]} of ${total} data`;

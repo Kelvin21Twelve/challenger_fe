@@ -8,7 +8,7 @@ import { faSave } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Button, Typography, Table, Input, Form, DatePicker } from "antd";
 
-import { useTableSearch } from "@/utils";
+import { useTableSearch, showTotal } from "@/utils";
 import { useSoldSparePartsToReturn, useSparePartsToReturn } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
@@ -232,8 +232,7 @@ export default function Page() {
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
+          showTotal,
         }}
       />
 

@@ -27,6 +27,7 @@ import {
   useSparePartsHistory,
   useAddSparePartsPurchase,
 } from "@/queries";
+import { showTotal } from "@/utils";
 
 const { Item, useForm, useWatch } = Form;
 const { TextArea } = Input;
@@ -379,8 +380,7 @@ export default function Page() {
           pageSize: 10,
           hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
+          showTotal,
         }}
       />
 

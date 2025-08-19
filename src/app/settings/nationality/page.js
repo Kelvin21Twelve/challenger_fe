@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button, Typography, Table } from "antd";
 import { useState, useContext, useEffect } from "react";
 
-import { showConfirmBox, useTableSearch } from "@/utils";
+import { showConfirmBox, useTableSearch, showTotal } from "@/utils";
 import { useCommonDelete, useSyncDbQuery } from "@/queries";
 
 import { SearchBar } from "@/components/SearchBar";
@@ -123,8 +123,7 @@ export default function Page() {
         pagination={{
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
+          showTotal,
         }}
       />
 

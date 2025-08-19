@@ -15,7 +15,7 @@ import {
   useDeleteGeneralLedger,
   useGeneralLedgerSearchMutation,
 } from "@/queries";
-import { showConfirmBox } from "@/utils";
+import { showConfirmBox, showTotal } from "@/utils";
 
 const { Item } = Form;
 const { Title } = Typography;
@@ -177,11 +177,10 @@ export default function Page() {
         }))}
         dataSource={data?.data || []}
         pagination={{
+          showTotal,
           pageSize: 10,
           hideOnSinglePage: true,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
 

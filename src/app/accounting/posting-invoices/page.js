@@ -9,8 +9,8 @@ import { SearchIcon } from "@/assets/icons";
 
 import { SearchBar } from "@/components/SearchBar";
 
-import { useTableSearch } from "@/utils";
 import { useSearchPastInvoice } from "@/queries";
+import { useTableSearch, showTotal } from "@/utils";
 
 const { Item } = Form;
 const { Title } = Typography;
@@ -150,10 +150,9 @@ export default function Page() {
         ]}
         dataSource={filteredData}
         pagination={{
+          showTotal,
           pageSize: 10,
           pageSizeOptions: [10, 25, 50, 100],
-          showTotal: (total, range) =>
-            `Showing ${range[0]}-${range[1]} of ${total} data`,
         }}
       />
     </div>
