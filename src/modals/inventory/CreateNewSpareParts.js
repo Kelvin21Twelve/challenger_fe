@@ -98,7 +98,12 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
           label={t("Sales Price")}
           rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder={t("Sales Price")} />
+          <Input
+            placeholder={t("Sales Price")}
+            type="number"
+            size="large"
+            step={0.01}
+          />
         </Item>
 
         <Item
@@ -114,7 +119,12 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
           label={t("Balance")}
           rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder={t("Balance")} />
+          <Input
+            placeholder={t("Balance")}
+            type="number"
+            size="large"
+            step={0.01}
+          />
         </Item>
 
         <Item
@@ -142,7 +152,12 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
           label={t("Average Cost")}
           rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder={t("Average Cost")} />
+          <Input
+            placeholder={t("Average Cost")}
+            type="number"
+            size="large"
+            step={0.01}
+          />
         </Item>
 
         <div className="flex items-start gap-2">
@@ -182,7 +197,12 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
           label={t("Min Limit")}
           rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder={t("Min Limit")} />
+          <Input
+            placeholder={t("Min Limit")}
+            type="number"
+            size="large"
+            step={0.01}
+          />
         </Item>
 
         <Item
@@ -190,7 +210,12 @@ export default function CreateNewSparePartsModal({ open, onClose, data }) {
           label={t("Supplier Price")}
           rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input size="large" placeholder={t("Supplier Price")} />
+          <Input
+            size="large"
+            placeholder={t("Supplier Price")}
+            type="number"
+            step={0.01}
+          />
         </Item>
 
         <div className="flex items-start gap-2">

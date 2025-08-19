@@ -214,7 +214,12 @@ export default function CreateUsedSparePartsModal({
             label={t("Sales Price")}
             rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder={t("Sales Price")} />
+            <Input
+              placeholder={t("Sales Price")}
+              type="number"
+              size="large"
+              step={0.01}
+            />
           </Item>
 
           <Item
@@ -222,7 +227,12 @@ export default function CreateUsedSparePartsModal({
             label={t("Balance")}
             rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder={t("Balance")} />
+            <Input
+              placeholder={t("Balance")}
+              type="number"
+              size="large"
+              step={0.01}
+            />
           </Item>
 
           <Item
@@ -230,7 +240,12 @@ export default function CreateUsedSparePartsModal({
             label={t("Min Limit")}
             rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder={t("Min Limit")} />
+            <Input
+              placeholder={t("Min Limit")}
+              type="number"
+              size="large"
+              step={0.01}
+            />
           </Item>
         </div>
       </Form>

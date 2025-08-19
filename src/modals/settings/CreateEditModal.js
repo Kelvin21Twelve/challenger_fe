@@ -142,7 +142,7 @@ export default function CreateEditModal({ open, onClose, data, setResponse }) {
             label={t("From Year")}
             rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder={t("From Year")} />
+            <Input type="number" size="large" placeholder={t("From Year")} />
           </Item>
 
           <Item
@@ -150,7 +150,7 @@ export default function CreateEditModal({ open, onClose, data, setResponse }) {
             label={t("To Year")}
             rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder={t("To Year")} />
+            <Input type="number" size="large" placeholder={t("To Year")} />
           </Item>
         </div>
       </Form>

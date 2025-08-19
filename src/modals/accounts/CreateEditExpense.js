@@ -85,7 +85,7 @@ export default function CreateEditExpenseModal({ open, onClose, data }) {
           label={t("Amount")}
           rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder={t("Amount")} />
+          <Input placeholder={t("Amount")} type="number" step={0.01} />
         </Item>
 
         <Item

@@ -127,7 +127,7 @@ export default function CreateEditLabour({ open, onClose, data }) {
             label={t("Price")}
             rules={[{ required: true, message: t("This field is required") }]}
           >
-            <Input size="large" placeholder={t("Price")} />
+            <Input type="number" size="large" placeholder={t("Price")} />
           </Item>
           <Item
             name="car_type"

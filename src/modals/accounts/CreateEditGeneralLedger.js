@@ -167,7 +167,12 @@ export default function CreateEditGeneralLedger({
               label={t("Amount")}
               rules={[{ required: true, message: t("This field is required") }]}
             >
-              <Input className="w-full" placeholder={t("Amount")} />
+              <Input
+                placeholder={t("Amount")}
+                className="w-full"
+                type="number"
+                step={0.01}
+              />
             </Item>
           </div>
 
