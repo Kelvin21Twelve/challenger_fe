@@ -843,6 +843,10 @@
     "Start Date": "تاريخ البدء",
     "End Date": "تاريخ الانتهاء",
     "Amount To Pay": "مبلغ الدفع",
-    "Clear": "واضح"
+    "Clear": "واضح",
+    "Are you sure?": "هل أنت متأكد؟",
+    "Yes, delete it!": "نعم احذفه!",
+    "You won't be able to revert this!": "لن تتمكن من التراجع عن هذا!",
+    "Cancel": "يلغي"
   }
 }

@@ -180,7 +180,9 @@ export const permissions = [
   },
 ].map((item) => ({
   ...item,
-  slugs: item.actions.map((action) => `${item.baseValue}-${action}`),
+  slugs: item.actions
+    .map((action) => (action != "-" ? `${item.baseValue}-${action}` : ""))
+    .filter((slug) => !!slug),
 }));
 
 export const paymentMethodOptions = [

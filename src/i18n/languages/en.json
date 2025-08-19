@@ -843,6 +843,10 @@
     "Start Date": "Start Date",
     "End Date": "End Date",
     "Amount To Pay": "Amount To Pay",
-    "Clear": "Clear"
+    "Clear": "Clear",
+    "Are you sure?": "Are you sure?",
+    "Yes, delete it!": "Yes, delete it!",
+    "You won't be able to revert this!": "You won't be able to revert this!",
+    "Cancel": "Cancel"
   }
 }

@@ -2,6 +2,7 @@
 
 import axios from "axios";
 import Swal from "sweetalert2";
+import { useTranslations } from "next-intl";
 import { createContext, useReducer } from "react";
 
 export const ModelContext = createContext();
@@ -23,37 +24,37 @@ export const ACTIONS = {
   clearInventoryAction: "CIA",
 };
 
-const handleResetSystemToDefaultAction = async () => {
+const handleResetSystemToDefaultAction = async (t) => {
   const { isConfirmed } = await Swal.fire({
     icon: "warning",
+    title: t("Are you sure?"),
     showCancelButton: true,
-    cancelButtonText: "Cancel",
+    cancelButtonText: t("Cancel"),
     confirmButtonColor: "#007bff",
-    confirmButtonText: "Yes, delete it!",
+    confirmButtonText: t("Yes, delete it!"),
     cancelButtonColor: "rgb(221, 51, 51)",
-    title: "Are you sure?",
-    text: "You won't be able to revert this!",
+    text: t("You won't be able to revert this!"),
   });
 
   if (isConfirmed) axios.post("/clear_all_tables");
 };
 
-const handleClearInventoryAction = async () => {
+const handleClearInventoryAction = async (t) => {
   const { isConfirmed } = await Swal.fire({
     icon: "warning",
+    title: t("Are you sure?"),
     showCancelButton: true,
-    cancelButtonText: "Cancel",
+    cancelButtonText: t("Cancel"),
     confirmButtonColor: "#007bff",
-    confirmButtonText: "Yes, delete it!",
+    confirmButtonText: t("Yes, delete it!"),
     cancelButtonColor: "rgb(221, 51, 51)",
-    title: "Are you sure?",
-    text: "You won't be able to revert this!",
+    text: t("You won't be able to revert this!"),
   });
 
   if (isConfirmed) axios.post("/clear_inventory");
 };
 
-function reducer(state, { type, payload }) {
+function reducer(state, { type, payload }, t) {
   if (type === ACTIONS.toggleSparePartsSalesFormModal) {
     return {
       ...state,
@@ -76,9 +77,9 @@ function reducer(state, { type, payload }) {
   }
 
   if (type === ACTIONS.resetSystemToDefaultAction)
-    handleResetSystemToDefaultAction();
+    handleResetSystemToDefaultAction(t);
 
-  if (type === ACTIONS.clearInventoryAction) handleClearInventoryAction();
+  if (type === ACTIONS.clearInventoryAction) handleClearInventoryAction(t);
 
   if (type === ACTIONS.setJobCardListFetchStatus) {
     return {
@@ -141,7 +142,8 @@ function reducer(state, { type, payload }) {
 }
 
 export default function ModelProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, {
+  const t = useTranslations("modals");
+  const [state, dispatch] = useReducer((...props) => reducer(...props, t), {
     isSparePartsSalesFormModalOpen: false,
     isGeneratePayrollModalOpen: false,
     isChangePasswordModalOpen: false,
