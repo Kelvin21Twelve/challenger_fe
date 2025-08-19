@@ -72,11 +72,11 @@ export default function Page() {
         <Form form={form} layout="vertical" onFinish={handleFinish}>
           <div className="flex gap-4">
             <Item name="start_date" label={t("From Date")}>
-              <DatePicker />
+              <DatePicker placeholder={t("From Date")} />
             </Item>
 
             <Item name="end_date" label={t("To Date")}>
-              <DatePicker />
+              <DatePicker placeholder={t("To Date")} />
             </Item>
 
             <div className="pt-7 flex items-start gap-2">

@@ -68,7 +68,7 @@ export default function Page() {
               label={t("From Date")}
               rules={[{ required: true, message: t("This field is required") }]}
             >
-              <DatePicker size="large" />
+              <DatePicker size="large" placeholder={t("From Date")} />
             </Item>
 
             <Item
@@ -76,7 +76,7 @@ export default function Page() {
               label={t("To Date")}
               rules={[{ required: true, message: t("This field is required") }]}
             >
-              <DatePicker size="large" />
+              <DatePicker size="large" placeholder={t("To Date")} />
             </Item>
 
             <div className="pt-8">

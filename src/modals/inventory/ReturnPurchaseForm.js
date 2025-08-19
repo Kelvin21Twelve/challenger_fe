@@ -13,7 +13,7 @@ import SparePartsPurchaseDetailsModal from "./SparePartsPurchaseDetails";
 
 const { Item, useForm } = Form;
 
-function SearchFrom({ mutate, form, handleClose }) {
+function SearchFrom({ t, mutate, form, handleClose }) {
   const { data: supplier, isLoading: supplierLoading } =
     useSyncDbQuery("Supplier");
 
@@ -31,14 +31,14 @@ function SearchFrom({ mutate, form, handleClose }) {
     <Form form={form} layout="vertical" onFinish={handleFinish}>
       <div className="grid grid-cols-2 gap-x-6 gap-y-0">
         <Item
-          label="Supplier"
+          label={t("Supplier")}
           name="supp_name"
           rules={[{ required: true, message: "This field is required" }]}
         >
           <Select
             showSearch
             size="large"
-            placeholder="Supplier"
+            placeholder={t("Supplier")}
             loading={supplierLoading}
             options={
               supplier?.data?.map(({ name }) => ({
@@ -52,33 +52,41 @@ function SearchFrom({ mutate, form, handleClose }) {
           />
         </Item>
 
-        <Item name="InvNo" label="Invoice No">
-          <Input size="large" placeholder="Invoice No" />
+        <Item name="InvNo" label={t("Invoice No")}>
+          <Input size="large" placeholder={t("Invoice No")} />
         </Item>
 
         <Item
           name="date1"
-          label="From Date"
+          label={t("From Date")}
           rules={[{ required: true, message: "This field is required" }]}
         >
-          <DatePicker size="large" className="w-full" placeholder="From Date" />
+          <DatePicker
+            size="large"
+            className="w-full"
+            placeholder={t("From Date")}
+          />
         </Item>
 
         <Item
           name="date2"
-          label="To Date"
+          label={t("To Date")}
           rules={[{ required: true, message: "This field is required" }]}
         >
-          <DatePicker size="large" className="w-full" placeholder="To Date" />
+          <DatePicker
+            size="large"
+            className="w-full"
+            placeholder={t("To Date")}
+          />
         </Item>
       </div>
 
       <div className="flex justify-end gap-2">
         <Button type="primary" htmlType="submit">
-          Submit
+          {t("Submit")}
         </Button>
         <Button type="primary" danger onClick={handleClose}>
-          Close
+          {t("Close")}
         </Button>
       </div>
     </Form>

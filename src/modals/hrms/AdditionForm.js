@@ -58,7 +58,7 @@ function ActionForm({ t, form, isFormLock, onSubmit }) {
         name="additions_date"
         rules={[{ required: true, message: t("This field is required") }]}
       >
-        <DatePicker placeholder="Date" className="w-full" />
+        <DatePicker placeholder={t("Date")} className="w-full" />
       </Item>
 
       <Item

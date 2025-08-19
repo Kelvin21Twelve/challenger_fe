@@ -20,7 +20,11 @@ export function SearchForm({ onSubmit, onReset }) {
             label={t("From Date")}
             rules={[{ required: true, message: t("This field is required") }]}
           >
-            <DatePicker size="large" className="w-full" />
+            <DatePicker
+              size="large"
+              className="w-full"
+              placeholder={t("From Date")}
+            />
           </Item>
         </div>
 
@@ -30,7 +34,11 @@ export function SearchForm({ onSubmit, onReset }) {
             label={t("To Date")}
             rules={[{ required: true, message: t("This field is required") }]}
           >
-            <DatePicker size="large" className="w-full" />
+            <DatePicker
+              size="large"
+              className="w-full"
+              placeholder={t("To Date")}
+            />
           </Item>
         </div>
 

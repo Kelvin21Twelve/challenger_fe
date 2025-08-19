@@ -34,7 +34,7 @@ function ActionForm({ t, form, onSubmit, isFormLock }) {
         name="absences_on_date"
         rules={[{ required: true, message: t("This field is required") }]}
       >
-        <DatePicker className="w-full" />
+        <DatePicker className="w-full" placeholder={t("Date")} />
       </Item>
 
       <Item
@@ -42,7 +42,7 @@ function ActionForm({ t, form, onSubmit, isFormLock }) {
         name="absences_description"
         rules={[{ required: true, message: t("This field is required") }]}
       >
-        <TextArea placeholder="Description" />
+        <TextArea placeholder={t("Description")} />
       </Item>
     </Form>
   );
