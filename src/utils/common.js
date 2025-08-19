@@ -2,14 +2,14 @@ import Swal from "sweetalert2";
 
 export const showConfirmBox = async () =>
   Swal.fire({
-    title: "Are you sure?",
     showCancelButton: true,
     showConfirmButton: true,
-    cancelButtonText: "Cancel",
-    confirmButtonText: "Yes, delete it!",
+    title: modalsT("Are you sure?"),
+    cancelButtonText: modalsT("Cancel"),
     cancelButtonColor: "rgb(221, 51, 51)",
+    confirmButtonText: modalsT("Yes, delete it!"),
     confirmButtonColor: "rgb(48, 133, 214)",
-    text: "You won't be able to revert this!",
+    text: modalsT("You won't be able to revert this!"),
   });
 
 export const permissions = [
@@ -279,4 +279,4 @@ export const handle422Errors = (form, response) => {
 };
 
 export const showTotal = (total, range) =>
-  `Showing ${range[0]}-${range[1]} of ${total} data`;
+  `${modalsT("Showing")} ${range[0]}-${range[1]} ${modalsT("of")} ${total} ${modalsT("data")}`;

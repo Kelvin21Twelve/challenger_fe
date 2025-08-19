@@ -847,6 +847,9 @@
     "Are you sure?": "Are you sure?",
     "Yes, delete it!": "Yes, delete it!",
     "You won't be able to revert this!": "You won't be able to revert this!",
-    "Cancel": "Cancel"
+    "Cancel": "Cancel",
+    "Showing": "Showing",
+    "of": "of",
+    "data": "data"
   }
 }

@@ -847,6 +847,9 @@
     "Are you sure?": "هل أنت متأكد؟",
     "Yes, delete it!": "نعم احذفه!",
     "You won't be able to revert this!": "لن تتمكن من التراجع عن هذا!",
-    "Cancel": "يلغي"
+    "Cancel": "يلغي",
+    "Showing": "عرض",
+    "of": "ل",
+    "data": "بيانات"
   }
 }
