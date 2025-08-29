@@ -33,6 +33,8 @@ export default function Page() {
       "car_make",
       "car_color",
       "car_engine",
+      "civil_id",
+      "phone",
     ]);
 
   const [dataId, setDataId] = useState(false);

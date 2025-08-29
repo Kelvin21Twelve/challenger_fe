@@ -4,27 +4,27 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Input } from "antd";
 
-import { useUpdateJobCardLabour } from "@/queries";
+import { useJobCardUsedPartsInsert } from "@/queries";
 
 const { Item, useForm } = Form;
 
-// TODO: API not found
 export default function UpdateLabourModal({ data, open, onClose }) {
   const t = useTranslations("modals");
   const [form] = useForm();
 
   const {
+    mutate,
     isError,
     isPending,
     isSuccess,
     data: response,
-  } = useUpdateJobCardLabour(data?.id || "");
+  } = useJobCardUsedPartsInsert(data?.id || "");
 
   const isLoading = isPending && !isSuccess && !isError;
 
-  const handleFinish = () => {
-    window.alert("API not found");
-    // mutate();
+  const handleFinish = (data) => {
+    const { price, quantity } = data || {};
+    mutate({ price, quantity });
   };
 
   const handleClose = useCallback(() => {

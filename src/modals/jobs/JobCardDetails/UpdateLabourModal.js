@@ -8,7 +8,6 @@ import { useUpdateJobCardLabour } from "@/queries";
 
 const { Item, useForm } = Form;
 
-// TODO: API giving error
 export default function UpdateLabourModal({ data, open, onClose }) {
   const t = useTranslations("modals");
   const [form] = useForm();

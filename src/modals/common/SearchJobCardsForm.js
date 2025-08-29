@@ -171,7 +171,7 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
           job_card_no: "",
         }}
       >
-        <Row gutter={[24, 8]} align="middle">
+        <Row gutter={[24, 8]} align="top">
           <Col span={12}>
             <Item name="is_date_btw" hidden />
             <Item name="cust_name" label={t("Customer Name")}>
@@ -192,6 +192,54 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
 
             <Item name="plate_no" label={t("Plate No")}>
               <Input placeholder={t("Plate No")} />
+            </Item>
+
+            <Item name="status" label={t("Cab Status")}>
+              <Select
+                showSearch
+                placeholder={t("Cab Status")}
+                options={[
+                  {
+                    label: "Under Test",
+                    value: "under_test",
+                  },
+                  {
+                    label: "Working",
+                    value: "working",
+                  },
+                  {
+                    label: "Delay",
+                    value: "delay",
+                  },
+                  {
+                    label: "Paint",
+                    value: "paint",
+                  },
+                  {
+                    label: "Print Request",
+                    value: "print_req",
+                  },
+                  {
+                    label: "Paid Wait",
+                    value: "paid_wait",
+                  },
+                  {
+                    label: "Clean Polish",
+                    value: "clean_polish",
+                  },
+                  {
+                    label: "On Change",
+                    value: "on_change",
+                  },
+                  {
+                    label: "Cancel Request",
+                    value: "cancel_req",
+                  },
+                ]}
+                filterOption={(input = "", { label = "" } = {}) =>
+                  label.toLowerCase().includes(input.toLowerCase())
+                }
+              />
             </Item>
 
             <Item
@@ -255,6 +303,8 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
                 }
               />
             </Item>
+
+            <div className="h-14" />
 
             <Item
               name="to_date"
