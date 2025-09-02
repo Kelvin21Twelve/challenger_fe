@@ -51,6 +51,8 @@ export default function ReportOptionModal({
         dayjs(payload.from_date).format("YYYY-MM-DD"),
       );
 
+      if (payload?.send_to) form.set("data[send_to]", payload?.send_to);
+
       const p1 = axios
         .post(viewEndpoint, form, {
           headers: {
