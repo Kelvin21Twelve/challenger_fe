@@ -1,17 +1,22 @@
 import axios from "axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { jobUsedPartsInsertEndpoint } from "./endpoints";
+import {
+  jobUsedPartsInsertEndpoint,
+  jobUsedPartsUpdateEndpoint,
+} from "./endpoints";
 
 export function useJobCardUsedPartsInsert(id) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ["job-card-used-parts-insert", id],
     mutationFn: async (payload) => {
-      const response = await axios.post(
-        jobUsedPartsInsertEndpoint + (id ? `/${id}` : ""),
-        payload,
-      );
+      const endpoint = id
+        ? jobUsedPartsUpdateEndpoint.replace(":id", id)
+        : jobUsedPartsInsertEndpoint;
+
+      const callback = id ? axios.put : axios.post;
+      const response = await callback(endpoint, payload);
 
       return response.data;
     },

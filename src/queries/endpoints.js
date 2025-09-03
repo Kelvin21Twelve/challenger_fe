@@ -38,6 +38,7 @@ export const jobCardLabourDiscountUpdateEndpoint =
 export const jobCardPaymentInsertEndpoint = "/payment_insert";
 export const jobPrintCustomerPaymentsEndpoint = "/print_customer_payment";
 export const jobUsedPartsInsertEndpoint = "/cust_used_spare_parts_insert";
+export const jobUsedPartsUpdateEndpoint = "/cust_used_spare_parts_update/:id";
 export const jobCardPaymentsTableEndpoint = "/get_payment_details";
 export const jobCardLockUnlockEndpoint = "/lock_unlock_jobcard";
 

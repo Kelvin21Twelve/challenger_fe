@@ -6,6 +6,8 @@ import { Button, Modal, Form, Input } from "antd";
 
 import { useJobCardUsedPartsInsert } from "@/queries";
 
+import { updateCommonJobCardCalculation } from "./common";
+
 const { Item, useForm } = Form;
 
 export default function UpdateLabourModal({ data, open, onClose }) {
@@ -39,6 +41,13 @@ export default function UpdateLabourModal({ data, open, onClose }) {
   useEffect(() => {
     if (response?.success) handleClose();
   }, [handleClose, response]);
+
+  useEffect(() => {
+    const { success, used_part_calc } = response || {};
+    if (success && used_part_calc) {
+      updateCommonJobCardCalculation(queryClient, used_part_calc);
+    }
+  }, [response]);
 
   return (
     <Modal
