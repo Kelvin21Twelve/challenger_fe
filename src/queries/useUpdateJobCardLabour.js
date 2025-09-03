@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { jobCardAddLabourEndpoint } from "./endpoints";
+import { jobCardUpdateLabourEndpoint } from "./endpoints";
 
 export function useUpdateJobCardLabour(id) {
   const queryClient = useQueryClient();
@@ -14,8 +14,8 @@ export function useUpdateJobCardLabour(id) {
         form.set(key, payload[key]);
       });
 
-      const response = await axios.post(
-        jobCardAddLabourEndpoint.replace(":id", id),
+      const response = await axios.put(
+        jobCardUpdateLabourEndpoint.replace(":id", id),
         form,
         {
           headers: {
