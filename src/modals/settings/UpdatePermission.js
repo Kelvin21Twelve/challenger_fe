@@ -8,7 +8,12 @@ import { useUpdatePermissions } from "@/queries";
 
 import { permissions } from "@/utils";
 
-export default function UpdatePermissionModal({ open, data, onClose }) {
+export default function UpdatePermissionModal({
+  open,
+  data,
+  onClose,
+  onRefetch,
+}) {
   const t = useTranslations("modals");
   const [selections, setSelections] = useState([]);
 
@@ -71,8 +76,11 @@ export default function UpdatePermissionModal({ open, data, onClose }) {
   }, [data]);
 
   useEffect(() => {
-    if (response?.success) handleClose();
-  }, [handleClose, response]);
+    if (response?.success) {
+      onRefetch();
+      handleClose();
+    }
+  }, [handleClose, onRefetch, response]);
 
   return (
     <Modal

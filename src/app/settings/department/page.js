@@ -102,6 +102,7 @@ export default function Page() {
 
       <UpdatePermissionModal
         data={roleData}
+        onRefetch={refetch}
         open={isUpdateRoleOpen}
         onClose={() => {
           setRoleData(null);
