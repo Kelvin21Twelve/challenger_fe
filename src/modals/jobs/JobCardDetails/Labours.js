@@ -29,7 +29,7 @@ import UpdateLabourModal from "./UpdateLabourModal";
 
 const { Item, useForm, useWatch } = Form;
 
-function LabourForm({ onClickAddNew, carType, jobId }) {
+function LabourForm({ onClickAddNew, carType, jobId, refetchFlag }) {
   const t = useTranslations("modals");
   const queryClient = useQueryClient();
 
@@ -47,8 +47,15 @@ function LabourForm({ onClickAddNew, carType, jobId }) {
   } = useAddJobCardLabour();
   const isLoading = isPending && !isSuccess && !isError;
 
-  const { data: laboursDropdownList, isLoading: laboursDropdownListLoading } =
-    useGetJobCardLabourList(carType);
+  const {
+    data: laboursDropdownList,
+    isLoading: laboursDropdownListLoading,
+    refetch,
+  } = useGetJobCardLabourList(carType);
+
+  useEffect(() => {
+    if (refetchFlag) refetch();
+  }, [refetch, refetchFlag]);
 
   useEffect(() => {
     if (selectedId) {
@@ -148,7 +155,7 @@ export default function JobCardLabours({
   const t = useTranslations("modals");
   const [form] = useForm();
 
-  const { data, isLoading, refetch } = useGetJobCardLabours(jobId);
+  const { data, isLoading } = useGetJobCardLabours(jobId);
   const {
     isError,
     isPending,
@@ -187,10 +194,6 @@ export default function JobCardLabours({
   };
 
   useEffect(() => {
-    if (refetchFlag) refetch();
-  }, [refetch, refetchFlag]);
-
-  useEffect(() => {
     if (deleteId) mutate(deleteId);
   }, [deleteId, mutate]);
 
@@ -223,6 +226,7 @@ export default function JobCardLabours({
         <LabourForm
           jobId={jobId}
           carType={carType}
+          refetchFlag={refetchFlag}
           onClickAddNew={onClickAddNew}
         />
 
