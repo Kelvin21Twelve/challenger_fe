@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { Button, Modal, Form, Input } from "antd";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { useJobCardUsedPartsInsert } from "@/queries";
 
@@ -11,6 +12,7 @@ import { updateCommonJobCardCalculation } from "./common";
 const { Item, useForm } = Form;
 
 export default function UpdateLabourModal({ data, open, onClose }) {
+  const queryClient = useQueryClient();
   const t = useTranslations("modals");
   const [form] = useForm();
 
@@ -47,7 +49,7 @@ export default function UpdateLabourModal({ data, open, onClose }) {
     if (success && used_part_calc) {
       updateCommonJobCardCalculation(queryClient, used_part_calc);
     }
-  }, [response]);
+  }, [queryClient, response]);
 
   return (
     <Modal
