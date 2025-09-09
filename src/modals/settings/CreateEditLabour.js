@@ -9,7 +9,7 @@ import { useSyncDbQuery, useCommonInsertUpdate } from "@/queries";
 
 const { Item, useForm, useWatch } = Form;
 
-export default function CreateEditLabour({ open, onClose, data }) {
+export default function CreateEditLabour({ open, onClose, data, onRefetch }) {
   const [form] = useForm();
   const t = useTranslations("modals");
   const makeValue = useWatch("car_view", form);
@@ -62,8 +62,11 @@ export default function CreateEditLabour({ open, onClose, data }) {
   }, [form, response]);
 
   useEffect(() => {
-    if (isSuccess) handleClose();
-  }, [handleClose, isSuccess]);
+    if (isSuccess) {
+      onRefetch?.();
+      handleClose();
+    }
+  }, [handleClose, isSuccess, onRefetch]);
 
   const filteredModels = useMemo(
     () => modelData?.data?.filter((item) => item.make == makeValue) || [],

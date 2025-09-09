@@ -38,6 +38,8 @@ export default function JobCardDetails({
   } = useSyncDbQuery("JobCardsCalculation");
   const { data: jobCreatedDetails } = useGetJobCardCreatedDetails(data.job_no);
 
+  const [isCustLabourUpdated, setIsCustLabourUpdated] = useState(false);
+
   const [hasChange, setHasChange] = useState(false);
   const [paidAmount, setPaidAmount] = useState(0);
   const [isCreatePaymentModalOpen, setIsCreatePaymentModalOpen] =
@@ -118,6 +120,7 @@ export default function JobCardDetails({
                 jobId={jobId}
                 carType={carType}
                 calculations={jobCalculation}
+                refetchFlag={isCustLabourUpdated}
                 discount={Number(combinedInfo?.labour_desc || 0)}
                 onClickAddNew={() => setIsCreateLabourModalOpen(true)}
               />
@@ -164,6 +167,12 @@ export default function JobCardDetails({
             car_type: Number(selectedVehicle?.car_type),
           }
         }
+        onRefetch={() => {
+          setTimeout(() => {
+            setIsCustLabourUpdated(true);
+            setTimeout(() => setIsCustLabourUpdated(false), 500);
+          }, 200);
+        }}
         onClose={() => setIsCreateLabourModalOpen(false)}
       />
 

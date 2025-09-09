@@ -140,6 +140,7 @@ export default function JobCardLabours({
   jobId,
   carType,
   discount,
+  refetchFlag,
   calculations,
   onClickAddNew,
 }) {
@@ -147,12 +148,12 @@ export default function JobCardLabours({
   const t = useTranslations("modals");
   const [form] = useForm();
 
-  const { data, isLoading } = useGetJobCardLabours(jobId);
+  const { data, isLoading, refetch } = useGetJobCardLabours(jobId);
   const {
-    mutate: submitDiscount,
     isError,
     isPending,
     isSuccess,
+    mutate: submitDiscount,
   } = useInsertLabourDiscount();
   const isDiscountSubmitting = isPending && !isSuccess && !isError;
   const { mutate, data: response } = useCommonDelete("CustomersLabour");
@@ -184,6 +185,10 @@ export default function JobCardLabours({
       minus_count: discountedTotal,
     });
   };
+
+  useEffect(() => {
+    if (refetchFlag) refetch();
+  }, [refetch, refetchFlag]);
 
   useEffect(() => {
     if (deleteId) mutate(deleteId);
