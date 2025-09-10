@@ -451,7 +451,11 @@ export default function SearchJobCardsFormModal({ open, onClose }) {
               title: t("Status"),
               dataIndex: "status",
               sorter: (a, b) => a.status.localeCompare(b.status),
-              render: (status) => String(status).split("_").join(" "),
+              render: (status) => (
+                <div className="capitalize">
+                  {String(status).split("_").join(" ")}
+                </div>
+              ),
             },
           ]}
         />
