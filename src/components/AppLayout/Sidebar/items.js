@@ -237,14 +237,14 @@ const menuItems = [
         slug: "vacation-type-view",
       },
       {
-        label: "Manage Labours",
-        href: "/settings/labour",
-        slug: "labour-view",
-      },
-      {
         label: "Manage Service Type",
         href: "/settings/service-type",
         slug: "service-menu-visible",
+      },
+      {
+        label: "Manage Labours",
+        href: "/settings/labour",
+        slug: "labour-view",
       },
       {
         label: "Manage Supplier",
