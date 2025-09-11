@@ -307,10 +307,10 @@ function CreateForm({ form, handleFinish, data, onOpenVehicle }) {
 
         <Item
           name="kilo_meters"
-          label={t("Odometer")}
+          label={t("Odometer") + " KM"}
           rules={[{ required: true, message: t("This field is required") }]}
         >
-          <Input placeholder={t("Odometer")} size="large" />
+          <Input placeholder={t("Odometer") + " KM"} size="large" />
         </Item>
       </div>
     </Form>
