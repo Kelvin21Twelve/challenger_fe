@@ -27,6 +27,7 @@ export default function Page() {
 
   const { data, isLoading } = useSyncDbQuery("Labour");
   const { mutate, data: response } = useCommonDelete("Labour");
+  const { data: serviceTypes } = useSyncDbQuery("LabourServiceType");
 
   const { setRecords, filteredData, isSearchLoading, setQueryValue } =
     useTableSearch(["name", "price", "labour_service", "print_adoption"]);
@@ -88,9 +89,12 @@ export default function Page() {
           {
             key: "service_type",
             title: "Service Type",
-            dataIndex: "labour_service",
+            dataIndex: "service_type",
+            render: (service_type) =>
+              serviceTypes?.data?.find((item) => item.id == service_type)
+                ?.type || "",
             sorter: (a, b) =>
-              String(a.labour_service).localeCompare(b.labour_service),
+              String(a.service_type).localeCompare(b.service_type),
           },
           {
             key: "print_adoption",
