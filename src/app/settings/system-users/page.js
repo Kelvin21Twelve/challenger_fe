@@ -32,8 +32,9 @@ export default function Page() {
     () =>
       data?.data?.map((item) => ({
         ...item,
-        department: roleData?.data?.find((role) => role.id == item.department)
-          ?.name,
+        department_name: roleData?.data?.find(
+          (role) => role.id == item.department,
+        )?.name,
       })) || [],
     [data?.data, roleData?.data],
   );
@@ -109,10 +110,11 @@ export default function Page() {
               String(a.labour_desc).localeCompare(b.labour_desc),
           },
           {
-            key: "department",
             title: "Department",
-            dataIndex: "department",
-            sorter: (a, b) => String(a.department).localeCompare(b.department),
+            key: "department_name",
+            dataIndex: "department_name",
+            sorter: (a, b) =>
+              String(a.department_name).localeCompare(b.department_name),
           },
           {
             key: "active",

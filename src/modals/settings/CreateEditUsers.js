@@ -150,7 +150,7 @@ export default function CreateEditUsers({ open, onClose, data, onRefetch }) {
               placeholder={t("Department")}
               options={roleData?.data?.map(({ id, name }) => ({
                 label: name,
-                value: id,
+                value: String(id),
               }))}
               filterOption={(input = "", { label = "" } = {}) =>
                 label.toLowerCase().includes(input.toLowerCase())
