@@ -135,7 +135,10 @@ export default function Page() {
       <CreateEditInvoiceType
         open={isPopupVisible}
         data={invoiceTypeData}
-        onClose={() => setIsPopupVisible(false)}
+        onClose={() => {
+          setIsPopupVisible(false);
+          setInvoiceTypeData(null);
+        }}
       />
     </div>
   );
