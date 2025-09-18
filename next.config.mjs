@@ -9,7 +9,9 @@ const nextConfig = {
     styledComponents: true,
   },
   images: {
-    remotePatterns: [new URL("http://127.0.0.1/**")],
+    remotePatterns: [
+      new URL("http://127.0.0.1/**", "https://grp.challenger-co.com/**"),
+    ],
   },
 };
 
